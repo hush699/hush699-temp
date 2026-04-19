@@ -1,0 +1,98 @@
+Build Log
+=========
+
+Current status
+- Repository initialized with the required `src/` skeleton and `tests/`.
+- A minimal fixed pipeline is implemented for:
+  `Code Generator -> Initial Triage -> Evidence Agent -> Visual Judge -> Code Repair -> Post-Repair Judge`.
+- `PipelineController` is the only orchestrator that decides the module execution order.
+- Structured schemas are implemented with dataclasses in `src/schemas/core.py` and `src/schemas/model.py`.
+- `CodeGenerator` now supports real model-backed generation through an OpenAI-compatible HTTP client and prompt builder.
+- The model prompt now requests only `generated_code`, and `CodeGenerator` reads PNG input from `data/<dataset_name>/<source_png_name>`.
+- `CodeGenerator` now sends multimodal requests with text plus an inlined PNG data URL and persists generated Python code to `output/<experiment_name>/<source_png_stem>/direct_<source_png_stem>.py`.
+- `CodeRunner` executes generated code in a subprocess, saves a rendered PNG, and builds a side-by-side comparison image with gt on the left and generated output on the right.
+- A command-line entry point is available through `python -m src.main --dataset <dataset> --image <png> --exp <experiment>`.
+- Tool outputs still flow through `ToolRunner` and `ToolOutputVerifier` before becoming evidence.
+- `EvidenceMemory` and `RepairMemory` remain separate stores.
+- Structured logging helpers are present and used across public modules.
+- Smoke and interface tests pass for one evidence goal, one repair round, one post-repair check, and code generator parsing behavior.
+
+Files created or changed
+- `AGENTS.md`
+- `build.txt`
+- `src/__init__.py`
+- `src/execution/__init__.py`
+- `src/execution/config.py`
+- `src/execution/code_runner.py`
+- `src/execution/logging_utils.py`
+- `src/execution/model_client.py`
+- `.env`
+- `.gitignore`
+- `src/schemas/__init__.py`
+- `src/schemas/core.py`
+- `src/schemas/model.py`
+- `src/memory/__init__.py`
+- `src/memory/evidence_memory.py`
+- `src/memory/repair_memory.py`
+- `src/tools/__init__.py`
+- `src/tools/tool_runner.py`
+- `src/verification/__init__.py`
+- `src/verification/tool_output_verifier.py`
+- `src/grounding/__init__.py`
+- `src/grounding/grounding_service.py`
+- `src/modules/__init__.py`
+- `src/modules/code_generator.py`
+- `src/modules/initial_triage.py`
+- `src/modules/evidence_agent.py`
+- `src/modules/visual_judge.py`
+- `src/modules/code_repair.py`
+- `src/modules/post_repair_judge.py`
+- `src/main.py`
+- `src/pipeline/__init__.py`
+- `src/pipeline/controller.py`
+- `src/prompts/__init__.py`
+- `src/prompts/code_generator_prompt.py`
+- `tests/test_code_generator.py`
+- `tests/test_code_runner.py`
+- `tests/test_main.py`
+- `tests/test_pipeline_smoke.py`
+
+Current interfaces
+- `PipelineController.run(request: GenerationRequest) -> PipelineRunResult`
+- `CodeGenerator.run(request: GenerationRequest) -> CodeGeneratorOutput`
+- `CodeRunner.run(generator_output: CodeGeneratorOutput) -> CodeExecutionResult`
+- `ModelClient.generate(model_request: ModelRequest) -> ModelResponse`
+- `InitialTriage.run(generator_output: CodeGeneratorOutput) -> InitialTriageResult`
+- `ToolRunner.run(evidence_goal: str) -> list[ToolOutput]`
+- `ToolOutputVerifier.run(tool_outputs: list[ToolOutput]) -> list[VerifiedToolOutput]`
+- `EvidenceAgent.run(evidence_goal: str, verified_tool_outputs: list[VerifiedToolOutput]) -> EvidenceAgentResult`
+- `VisualJudge.run(triage_result: InitialTriageResult, evidence_result: EvidenceAgentResult) -> VisualJudgeResult`
+- `CodeRepair.run(generator_output: CodeGeneratorOutput, visual_judge_result: VisualJudgeResult) -> CodeRepairResult`
+- `PostRepairJudge.run(repair_result: CodeRepairResult) -> PostRepairJudgeResult`
+- `load_code_generator_config() -> CodeGeneratorConfig`
+- `load_dotenv_file(env_path: str = ".env") -> None`
+- `GenerationRequest.dataset_name` selects the folder under `data/` that contains the source PNG.
+- `python -m src.main --dataset <dataset> --image <png> --exp <experiment>` runs the code generator end to end.
+
+Known limitations
+- Only `CodeGenerator` has been upgraded toward real model integration; the rest of the pipeline remains mock or placeholder logic.
+- `GroundingService` is isolated under `src/grounding/` but remains unused in the first-stage pipeline.
+- Tool execution is stubbed and returns deterministic outputs rather than real observations.
+- The pipeline currently performs exactly one repair round and one mandatory post-repair check.
+- The model client currently targets an OpenAI-compatible `/chat/completions` interface.
+- Generated code is currently organized under `output/<experiment>/<png_stem>/direct_<png_stem>.py`.
+- Rendered output is currently organized under `output/<experiment>/<png_stem>/direct_<png_stem>.png`.
+- Comparison output is currently organized under `output/<experiment>/<png_stem>/comparison_<png_stem>.png`.
+- Comparison images are now composed on a pixel-preserving canvas instead of a scaled subplot layout to reduce cropping and blur.
+- The current PNG resolution rule expects images under `data/<dataset_name>/<source_png_name>`.
+- Multimodal requests currently inline the full PNG as a base64 data URL, which may be large for very big images.
+- Required environment variables for live `CodeGenerator` execution are `CHARTCRAFT_MODEL_NAME` and `CHARTCRAFT_MODEL_API_KEY`.
+- Optional environment variables are `CHARTCRAFT_MODEL_PROVIDER`, `CHARTCRAFT_MODEL_BASE_URL`, `CHARTCRAFT_MODEL_TIMEOUT_SECONDS`, and `CHARTCRAFT_MODEL_TEMPERATURE`.
+- Configuration now auto-loads a local `.env` file before reading environment variables.
+- Tests cover parsing, PNG resolution, multimodal request construction, and interface expectations only; they do not validate live external API calls.
+
+Next recommended task
+- Read `AGENTS.md` and this `build.txt` together before making code changes.
+- Verify the real `CodeGenerator` against a live provider by setting environment variables and running a targeted integration check.
+- Decide whether the next concrete step is real evidence/tool execution or richer code generation output constraints.
+- Add explicit failure-path tests for HTTP errors and malformed provider responses before broadening model support.

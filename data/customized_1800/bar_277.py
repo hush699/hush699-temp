@@ -1,0 +1,92 @@
+
+# ===================
+# Part 1: Importing Libraries
+# ===================
+import colorsys
+import matplotlib.pyplot as plt
+
+# ===================
+# Part 2: Data Preparation
+# ===================
+import numpy as np
+
+np.random.seed(1)
+# Simulate average monthly rainfall (in mm) in major cities during different seasons
+average_monthly_rainfall = {
+    f"Rainfall_Season_{season}": np.random.uniform(-30, -150, size=4).round(2)
+    for season in ["Spring", "Summer", "Fall", "Winter"]
+}
+
+# Cities under consideration
+cities = ["Shenzhen", "Beijing", "Shanghai", "Guangzhou"]
+ind = np.arange(4)
+xlabel = "Average Monthly Rainfall (mm)"
+title = "Average Monthly Rainfall by City and Season"
+
+# ===================
+# Part 3: Plot Configuration and Rendering
+# ===================
+def hsl_to_rgb(h, s, l):
+    return colorsys.hls_to_rgb(h, l, s)
+
+
+# Vintage color palette
+colors = [
+    hsl_to_rgb(hue, 0.7, 0.4) for hue in np.linspace(0.1, 0.9, 5)[:-1]
+]
+
+# Create the figure and axes objects
+fig, ax = plt.subplots(figsize=(10, 6))
+
+# The width of the bars
+bar_width = 0.2
+
+# Define some hatch patterns to use for bars
+hatch_patterns = ["/", "\\", "x", "o"]
+
+# Plotting data with randomization
+for i, (label, rainfall_rates) in enumerate(average_monthly_rainfall.items()):
+    ax.barh(
+        ind + bar_width * (i - 1.5),
+        rainfall_rates,
+        bar_width,
+        label=label,
+        color=colors[i],
+        hatch=hatch_patterns[i % len(hatch_patterns)],
+    )
+
+# Adding labels, title, and custom y-axis tick labels, etc.
+ax.set_xlabel(xlabel)
+ax.set_title(title)
+ax.set_yticks(ind)
+ax.set_yticklabels(cities)
+
+# Add random rotation to y-axis labels
+for label in ax.get_yticklabels():
+    label.set_rotation(np.random.randint(-30, 30))
+
+# Adding legend
+ax.legend(
+    ncols=len(average_monthly_rainfall.keys()), loc="upper center", bbox_to_anchor=(0.5, 1.15)
+)
+
+# Invert y-axis to have the first entry at the top
+plt.gca().invert_yaxis()
+
+# Randomly decide whether to show grid lines for x-axis and set their properties
+if np.random.rand() > 0.5:
+    ax.xaxis.grid(
+        True,
+        linestyle=np.random.choice(["--", ":", "-."]),
+        color=np.random.rand(
+            3,
+        ),
+        alpha=0.7,
+    )
+
+# ===================
+# Part 4: Saving Output
+# ===================
+# Displaying the plot with tight layout to minimize white space
+plt.tight_layout()
+plt.savefig("bar_277.pdf", bbox_inches="tight")
