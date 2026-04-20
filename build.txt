@@ -11,7 +11,10 @@ Current status
 - The model prompt now requests only `generated_code`, and `CodeGenerator` reads PNG input from `data/<dataset_name>/<source_png_name>`.
 - `CodeGenerator` now sends multimodal requests with text plus an inlined PNG data URL and persists generated Python code to `output/<experiment_name>/<source_png_stem>/direct_<source_png_stem>.py`.
 - `CodeRunner` executes generated code in a subprocess, saves a rendered PNG, and builds a side-by-side comparison image with gt on the left and generated output on the right.
+- `InitialTriage` now supports model-backed routing decisions from the comparison image and execution summary.
+- `InitialTriage` now outputs route/reason/evidence_goals and keeps `evidence_goal` for compatibility.
 - A command-line entry point is available through `python -m src.main --dataset <dataset> --image <png> --exp <experiment>`.
+- A dedicated triage CLI is now available through `python -m src.triage_main --dataset <dataset> --image <png> --exp <experiment>`.
 - Tool outputs still flow through `ToolRunner` and `ToolOutputVerifier` before becoming evidence.
 - `EvidenceMemory` and `RepairMemory` remain separate stores.
 - Structured logging helpers are present and used across public modules.
@@ -48,13 +51,16 @@ Files created or changed
 - `src/modules/code_repair.py`
 - `src/modules/post_repair_judge.py`
 - `src/main.py`
+- `src/triage_main.py`
 - `src/pipeline/__init__.py`
 - `src/pipeline/controller.py`
 - `src/prompts/__init__.py`
 - `src/prompts/code_generator_prompt.py`
+- `src/prompts/initial_triage_prompt.py`
 - `tests/test_code_generator.py`
 - `tests/test_code_runner.py`
 - `tests/test_main.py`
+- `tests/test_triage_main.py`
 - `tests/test_pipeline_smoke.py`
 
 Current interfaces
@@ -62,6 +68,7 @@ Current interfaces
 - `CodeGenerator.run(request: GenerationRequest) -> CodeGeneratorOutput`
 - `CodeRunner.run(generator_output: CodeGeneratorOutput) -> CodeExecutionResult`
 - `ModelClient.generate(model_request: ModelRequest) -> ModelResponse`
+- `InitialTriagePromptBuilder.build_messages(request: TriageRequest, image_data_url: str) -> list[ModelMessage]`
 - `InitialTriage.run(generator_output: CodeGeneratorOutput) -> InitialTriageResult`
 - `ToolRunner.run(evidence_goal: str) -> list[ToolOutput]`
 - `ToolOutputVerifier.run(tool_outputs: list[ToolOutput]) -> list[VerifiedToolOutput]`
@@ -73,6 +80,7 @@ Current interfaces
 - `load_dotenv_file(env_path: str = ".env") -> None`
 - `GenerationRequest.dataset_name` selects the folder under `data/` that contains the source PNG.
 - `python -m src.main --dataset <dataset> --image <png> --exp <experiment>` runs the code generator end to end.
+- `load_triage_model_name() -> str` resolves triage model from `CHARTCRAFT_TRIAGE_MODEL_NAME` or `CHARTCRAFT_MODEL_NAME`.
 
 Known limitations
 - Only `CodeGenerator` has been upgraded toward real model integration; the rest of the pipeline remains mock or placeholder logic.
@@ -84,6 +92,7 @@ Known limitations
 - Rendered output is currently organized under `output/<experiment>/<png_stem>/direct_<png_stem>.png`.
 - Comparison output is currently organized under `output/<experiment>/<png_stem>/comparison_<png_stem>.png`.
 - Comparison images are now composed on a pixel-preserving canvas instead of a scaled subplot layout to reduce cropping and blur.
+- Triage route affects tool usage: only `tool_assisted` triggers tool runner + verifier.
 - The current PNG resolution rule expects images under `data/<dataset_name>/<source_png_name>`.
 - Multimodal requests currently inline the full PNG as a base64 data URL, which may be large for very big images.
 - Required environment variables for live `CodeGenerator` execution are `CHARTCRAFT_MODEL_NAME` and `CHARTCRAFT_MODEL_API_KEY`.

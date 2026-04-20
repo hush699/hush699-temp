@@ -45,3 +45,19 @@ def load_code_generator_config() -> CodeGeneratorConfig:
         timeout_seconds=int(timeout_value),
         temperature=float(temperature_value),
     )
+
+
+def load_triage_model_name() -> str:
+    """Load triage model name, falling back to the default model name."""
+    load_dotenv_file()
+    triage_model = os.getenv("CHARTCRAFT_TRIAGE_MODEL_NAME", "").strip()
+    if triage_model:
+        return triage_model
+
+    default_model = os.getenv("CHARTCRAFT_MODEL_NAME", "").strip()
+    if default_model:
+        return default_model
+
+    raise ValueError(
+        "Missing model name. Set CHARTCRAFT_TRIAGE_MODEL_NAME or CHARTCRAFT_MODEL_NAME."
+    )

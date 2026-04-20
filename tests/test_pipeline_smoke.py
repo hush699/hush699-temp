@@ -44,6 +44,22 @@ class FakeModelClient(ModelClient):
         )
 
 
+class FakeTriageModelClient(ModelClient):
+    """Fake triage model client for deterministic routing tests."""
+
+    def generate(self, model_request: ModelRequest) -> ModelResponse:
+        """Return a deterministic triage decision."""
+        return ModelResponse(
+            model_name=model_request.model_name,
+            content=(
+                '{"route":"judge_only","suspected_failure_type":"style_mismatch",'
+                '"reason":"Needs global judging but no extra evidence.",'
+                '"evidence_goals":[]}'
+            ),
+            raw_response="",
+        )
+
+
 class PipelineSmokeTest(unittest.TestCase):
     """Verify the minimal fixed pipeline can run end-to-end."""
 
@@ -65,7 +81,10 @@ class PipelineSmokeTest(unittest.TestCase):
                 model_name="fake-model",
             ),
             code_runner=CodeRunner(),
-            initial_triage=InitialTriage(),
+            initial_triage=InitialTriage(
+                model_client=FakeTriageModelClient(),
+                model_name="fake-triage-model",
+            ),
             tool_runner=ToolRunner(),
             tool_output_verifier=ToolOutputVerifier(),
             evidence_agent=EvidenceAgent(),
@@ -88,6 +107,7 @@ class PipelineSmokeTest(unittest.TestCase):
 
         triage_field_names = {field.name for field in fields(result.triage_result)}
         self.assertNotIn("bbox", triage_field_names)
+        self.assertEqual(result.triage_result.route, "judge_only")
         self.assertTrue(result.execution_result.success)
         self.assertTrue(os.path.exists(result.execution_result.rendered_image_path))
         self.assertTrue(os.path.exists(result.execution_result.comparison_image_path))

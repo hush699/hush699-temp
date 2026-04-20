@@ -39,12 +39,34 @@ class CodeExecutionResult:
 
 
 @dataclass(slots=True)
+class TriageRequest:
+    """Input contract for the initial triage model call."""
+
+    task_id: str
+    comparison_image_path: str
+    execution_summary: str
+
+
+@dataclass(slots=True)
+class TriageEvidenceGoal:
+    """Structured evidence goal selected by the triage model."""
+
+    target_ref: str
+    evidence_type: str
+    reason: str
+    priority: int
+
+
+@dataclass(slots=True)
 class InitialTriageResult:
     """Structured triage output without bbox information."""
 
+    route: str
+    reason: str
     issue_summary: str
     evidence_goal: str
     suspected_failure_mode: str
+    evidence_goals: List[TriageEvidenceGoal] = field(default_factory=list)
 
 
 @dataclass(slots=True)

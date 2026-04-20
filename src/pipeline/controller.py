@@ -54,8 +54,11 @@ class PipelineController:
         generator_output = self.code_generator.run(request)
         execution_result = self.code_runner.run(generator_output)
         triage_result = self.initial_triage.run(generator_output, execution_result)
-        tool_outputs = self.tool_runner.run(triage_result.evidence_goal)
-        verified_outputs = self.tool_output_verifier.run(tool_outputs)
+        if triage_result.route == "tool_assisted":
+            tool_outputs = self.tool_runner.run(triage_result.evidence_goal)
+            verified_outputs = self.tool_output_verifier.run(tool_outputs)
+        else:
+            verified_outputs = []
         evidence_result = self.evidence_agent.run(
             triage_result.evidence_goal,
             verified_outputs,
