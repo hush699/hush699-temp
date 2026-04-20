@@ -78,6 +78,17 @@ class ToolOutput:
 
 
 @dataclass(slots=True)
+class ToolRunRequest:
+    """Structured request for one tool execution round."""
+
+    evidence_goal: str
+    case_dir: str
+    png_stem: str
+    gt_image_path: str
+    generated_image_path: str = ""
+
+
+@dataclass(slots=True)
 class VerifiedToolOutput:
     """Tool output that has passed verification."""
 

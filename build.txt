@@ -15,8 +15,19 @@ Current status
 - `InitialTriage` now outputs route/reason/evidence_goals and keeps `evidence_goal` for compatibility.
 - A command-line entry point is available through `python -m src.main --dataset <dataset> --image <png> --exp <experiment>`.
 - A dedicated triage CLI is now available through `python -m src.triage_main --dataset <dataset> --image <png> --exp <experiment>`.
+- Triage artifacts are now persisted by `PipelineController` immediately after `InitialTriage` returns.
+- `triage_main` now performs triage inference and console output only; artifact writing is centralized in pipeline orchestration.
 - Tool outputs still flow through `ToolRunner` and `ToolOutputVerifier` before becoming evidence.
 - `EvidenceMemory` and `RepairMemory` remain separate stores.
+- `EvidenceAgent` now normalizes verified evidence payloads and emits a goal-only fallback evidence item when verified inputs are empty.
+- A Nemotron bbox detection tool wrapper is now available at `src/tools/nemotron_bbox_tool.py` for single-image chart element extraction.
+- `ToolRunner` now accepts a structured tool request and persists per-case intermediate tool artifacts under `output/<exp>/<png_stem>/tool_history/`.
+- For bbox extraction, `ToolRunner` now calls the Nemotron tool on the gt figure, writes a temporary bbox JSON for OCR input, and removes it after successful OCR enrichment.
+- `ToolRunner` now also saves a labeled bbox overlay image as `tool_bbox_labeled_<png_stem>.png` in `tool_history/`.
+- `ToolRunner` now merges bbox + OCR into one tool flow and saves text-enriched output as `tool_bbox_ocr_<png_stem>.json`.
+- The Nemotron package code and bundled model weights have been migrated into `src/tools/nemotron_graphic_elements_v1/` for in-repo usage and GitHub versioning.
+- A new SAM segmentation tool named `segment_from_bbox` is available under `src/tools/segment_from_bbox.py` with single-bbox prompt input.
+- SAM model code and checkpoint are now vendored in-repo under `src/tools/segment_anything_vendor/` and `src/tools/sam_checkpoints/`.
 - Structured logging helpers are present and used across public modules.
 - Smoke and interface tests pass for one evidence goal, one repair round, one post-repair check, and code generator parsing behavior.
 
@@ -29,6 +40,7 @@ Files created or changed
 - `src/execution/code_runner.py`
 - `src/execution/logging_utils.py`
 - `src/execution/model_client.py`
+- `src/execution/triage_artifact_io.py`
 - `.env`
 - `.gitignore`
 - `src/schemas/__init__.py`
@@ -38,6 +50,12 @@ Files created or changed
 - `src/memory/evidence_memory.py`
 - `src/memory/repair_memory.py`
 - `src/tools/__init__.py`
+- `src/tools/nemotron_bbox_tool.py`
+- `src/tools/nemotron_graphic_elements_v1/` (copied model package + `weights.pth`)
+- `src/tools/ocr_from_bboxes_tool.py`
+- `src/tools/segment_from_bbox.py`
+- `src/tools/segment_anything_vendor/` (copied SAM package code + license)
+- `src/tools/sam_checkpoints/` (copied `sam_vit_b_01ec64.pth`)
 - `src/tools/tool_runner.py`
 - `src/verification/__init__.py`
 - `src/verification/tool_output_verifier.py`
@@ -59,9 +77,14 @@ Files created or changed
 - `src/prompts/initial_triage_prompt.py`
 - `tests/test_code_generator.py`
 - `tests/test_code_runner.py`
+- `tests/test_evidence_agent.py`
 - `tests/test_main.py`
+- `tests/test_nemotron_bbox_tool.py`
+- `tests/test_ocr_from_bboxes_tool.py`
+- `tests/test_segment_from_bbox.py`
 - `tests/test_triage_main.py`
 - `tests/test_pipeline_smoke.py`
+- `tests/test_tool_runner.py`
 
 Current interfaces
 - `PipelineController.run(request: GenerationRequest) -> PipelineRunResult`
@@ -70,7 +93,13 @@ Current interfaces
 - `ModelClient.generate(model_request: ModelRequest) -> ModelResponse`
 - `InitialTriagePromptBuilder.build_messages(request: TriageRequest, image_data_url: str) -> list[ModelMessage]`
 - `InitialTriage.run(generator_output: CodeGeneratorOutput) -> InitialTriageResult`
-- `ToolRunner.run(evidence_goal: str) -> list[ToolOutput]`
+- `resolve_triage_output_path(saved_code_path: str) -> Path`
+- `save_triage_result(path: Path, triage_result: InitialTriageResult) -> None`
+- `ToolRunner.run(request: ToolRunRequest) -> list[ToolOutput]`
+- `ToolRunRequest(evidence_goal, case_dir, png_stem, gt_image_path, generated_image_path)`
+- `NemotronBBoxTool.run(image_path: str) -> NemotronBBoxResult`
+- `OcrFromBboxesTool.run(image_path: str, detections_json_path: str, output_json_path: str, save_crops_dir: str) -> OcrFromBboxesResult`
+- `SegmentFromBboxTool.run(image_path: str, bbox_xyxy_norm: list[float], output_dir: str, label: str = "segment") -> SegmentFromBboxResult`
 - `ToolOutputVerifier.run(tool_outputs: list[ToolOutput]) -> list[VerifiedToolOutput]`
 - `EvidenceAgent.run(evidence_goal: str, verified_tool_outputs: list[VerifiedToolOutput]) -> EvidenceAgentResult`
 - `VisualJudge.run(triage_result: InitialTriageResult, evidence_result: EvidenceAgentResult) -> VisualJudgeResult`
@@ -86,6 +115,16 @@ Known limitations
 - Only `CodeGenerator` has been upgraded toward real model integration; the rest of the pipeline remains mock or placeholder logic.
 - `GroundingService` is isolated under `src/grounding/` but remains unused in the first-stage pipeline.
 - Tool execution is stubbed and returns deterministic outputs rather than real observations.
+- `NemotronBBoxTool` depends on external runtime availability (`torch`, `numpy`, `pillow`, and importable `nemotron_graphic_elements_v1` from `CHARTCRAFT_NVIDIA_CHART_ROOT` or the default local path).
+- `NemotronBBoxTool` now imports the bundled in-repo Nemotron package, but still requires runtime deps (`torch`, `torchvision`, `numpy`, `pillow`) in the execution environment.
+- OCR enrichment currently depends on `D:\Research\2-ChartAgent\OCR-text\run_ocr.py` (or `CHARTCRAFT_OCR_SCRIPT_PATH`) and the downstream OCR runtime configured there.
+- `ToolRunner` now keeps only the final OCR-enriched JSON artifact (`tool_bbox_ocr_<png_stem>.json`) plus visualization/crops; temporary bbox JSON is cleaned up after OCR success.
+- `SegmentFromBboxTool` is not yet integrated into `ToolRunner`; it is currently available as a standalone evidence-agent utility tool.
+- Vendored SAM predictor code needed one import patch for local package layout (`predictor.py` now uses relative import).
+- `EvidenceAgent` still does not plan or execute tools internally; it consumes already-verified tool outputs from controller-managed tool stages.
+- `ToolRunner` currently executes a fixed bbox tool call when routed to `tool_assisted`; dynamic multi-tool planning is not implemented yet.
+- `PipelineController` now resolves tool GT input by preferring `data/direct_*` images over customized dataset paths when available.
+- Real local inference was validated after migration (CPU runtime), and tool artifacts were written successfully under case-level `tool_history/`.
 - The pipeline currently performs exactly one repair round and one mandatory post-repair check.
 - The model client currently targets an OpenAI-compatible `/chat/completions` interface.
 - Generated code is currently organized under `output/<experiment>/<png_stem>/direct_<png_stem>.py`.
@@ -102,6 +141,12 @@ Known limitations
 
 Next recommended task
 - Read `AGENTS.md` and this `build.txt` together before making code changes.
+- Add a structured evidence artifact writer (`evidence_<png_stem>.json`) in pipeline orchestration next to triage artifacts.
+- Integrate `NemotronBBoxTool` into controller-managed tool execution for tool-assisted triage routes.
+- Introduce an `EvidenceAgent` request schema that carries triage artifact path, gt/generated figure paths, and loop controls.
+- Add `evidence_<png_stem>.json` writing in `EvidenceAgent` by reading verified tool outputs that reference `tool_history` artifacts.
+- Implement `EvidenceAgent` artifact export by aggregating verified `tool_history` outputs into `evidence_<png_stem>.json`.
+- Migrate OCR execution fully in-repo (remove external wrapper dependency) if a self-contained GitHub package is required.
+- Integrate `SegmentFromBboxTool` into the `tool_assisted` flow when triage requests region-level segmentation evidence.
 - Verify the real `CodeGenerator` against a live provider by setting environment variables and running a targeted integration check.
-- Decide whether the next concrete step is real evidence/tool execution or richer code generation output constraints.
 - Add explicit failure-path tests for HTTP errors and malformed provider responses before broadening model support.

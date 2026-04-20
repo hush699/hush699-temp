@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import unittest
 from unittest.mock import patch
 
@@ -48,4 +47,3 @@ class TriageMainEntryTest(unittest.TestCase):
         execution_result = mock_triage.run.call_args.args[1]
         self.assertEqual(generator_output.source_image_path, "")
         self.assertTrue(execution_result.comparison_image_path.endswith("output\\real_api_test\\3d_21\\comparison_3d_21.png"))
-        self.assertTrue(os.path.exists("output\\real_api_test\\3d_21\\triage_3d_21.json"))

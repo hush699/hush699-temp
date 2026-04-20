@@ -21,13 +21,26 @@ class EvidenceAgent:
         verified_tool_outputs: List[VerifiedToolOutput],
     ) -> EvidenceAgentResult:
         """Convert verified tool outputs into structured evidence items."""
-        evidence_items = [
-            EvidenceItem(
-                summary=item.payload,
-                source=f"{item.tool_name}:{item.verifier_note}",
+        evidence_items: List[EvidenceItem] = []
+        used_fallback = False
+        for item in verified_tool_outputs:
+            normalized_payload = item.payload.strip()
+            if not normalized_payload:
+                continue
+            evidence_items.append(
+                EvidenceItem(
+                    summary=f"[verified] {normalized_payload}",
+                    source=f"{item.tool_name}:{item.verifier_note}",
+                )
             )
-            for item in verified_tool_outputs
-        ]
+        if not evidence_items:
+            used_fallback = True
+            evidence_items.append(
+                EvidenceItem(
+                    summary=f"[goal-only] {evidence_goal}",
+                    source="evidence_agent:fallback_no_verified_output",
+                )
+            )
         result = EvidenceAgentResult(
             evidence_goal=evidence_goal,
             evidence_items=evidence_items,
@@ -36,5 +49,6 @@ class EvidenceAgent:
             self.logger,
             "evidence_agent_completed",
             evidence_count=len(evidence_items),
+            used_fallback=used_fallback,
         )
         return result

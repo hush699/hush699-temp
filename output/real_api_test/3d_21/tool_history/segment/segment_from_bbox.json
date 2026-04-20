@@ -1,0 +1,30 @@
+{
+  "image": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\data\\direct_1800\\3d_21.png",
+  "model_type": "vit_b",
+  "checkpoint": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\src\\tools\\sam_checkpoints\\sam_vit_b_01ec64.pth",
+  "device": "cpu",
+  "input_box_xyxy_norm": [
+    0.3896884620189667,
+    0.008292699232697487,
+    0.6075366139411926,
+    0.026649819687008858
+  ],
+  "input_box_xyxy_pixel": [
+    453,
+    10,
+    707,
+    32
+  ],
+  "sam_mask_score": 0.9412878155708313,
+  "mask_area_pixels": 4799,
+  "mask_bbox_pixel": {
+    "x0": 454,
+    "y0": 9,
+    "x1": 708,
+    "y1": 31
+  },
+  "mask_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\real_api_test\\3d_21\\tool_history\\segment\\segment_mask.png",
+  "bbox_crop_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\real_api_test\\3d_21\\tool_history\\segment\\segment_bbox_crop.png",
+  "masked_crop_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\real_api_test\\3d_21\\tool_history\\segment\\segment_masked_crop.png",
+  "overlay_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\real_api_test\\3d_21\\tool_history\\segment\\segment_overlay.png"
+}

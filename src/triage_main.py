@@ -28,7 +28,6 @@ def main() -> int:
     saved_code_path = output_dir / f"direct_{png_stem}.py"
     rendered_image_path = output_dir / f"direct_{png_stem}.png"
     comparison_image_path = output_dir / f"comparison_{png_stem}.png"
-    triage_output_path = output_dir / f"triage_{png_stem}.json"
 
     triage = InitialTriage(model_name=load_triage_model_name())
     result = triage.run(
@@ -61,13 +60,7 @@ def main() -> int:
             for goal in result.evidence_goals
         ],
     }
-    output_dir.mkdir(parents=True, exist_ok=True)
-    triage_output_path.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
     print(json.dumps(payload, ensure_ascii=False, indent=2))
-    print(f"Saved triage to: {triage_output_path}")
     return 0
 
 
