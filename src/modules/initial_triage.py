@@ -129,6 +129,7 @@ class InitialTriage:
         route = str(payload.get("route", "judge_only")).strip() or "judge_only"
         suspected = str(payload.get("suspected_failure_type", "unknown")).strip() or "unknown"
         reason = str(payload.get("reason", "")).strip() or "No reason provided."
+        image_mode = str(payload.get("image_mode", "unknown")).strip() or "unknown"
         goals_payload = payload.get("evidence_goals", [])
         evidence_goals: list[TriageEvidenceGoal] = []
         if isinstance(goals_payload, list):
@@ -160,6 +161,7 @@ class InitialTriage:
             issue_summary=issue_summary,
             evidence_goal=evidence_goal,
             suspected_failure_mode=suspected,
+            image_mode=image_mode,
             evidence_goals=evidence_goals,
         )
 
@@ -180,5 +182,6 @@ class InitialTriage:
                 else "No additional evidence requested; proceed to visual judging."
             ),
             suspected_failure_mode=suspected_failure_mode,
+            image_mode="unknown",
             evidence_goals=[],
         )

@@ -1,0 +1,26 @@
+{
+  "route": "tool_assisted",
+  "triage_reason": "The y-axis scale and tick values differ between the GT and the generated chart, which may affect the interpretation of the box plots.",
+  "triage_evidence_goals": [
+    {
+      "target_ref": "y-axis",
+      "evidence_type": "Scale/Position Evidence",
+      "reason": "To verify if the y-axis scale and tick values are consistent with the GT.",
+      "priority": 1
+    }
+  ],
+  "plan": {
+    "evidence_goal": "Scale/Position Evidence: To verify if the y-axis scale and tick values are consistent with the GT.",
+    "planner_note": "Plan focuses on extracting y-axis scale and position evidence using OCR tool.",
+    "resolved_image_mode": "single",
+    "steps": [
+      {
+        "step_id": "step_1",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract bounding boxes and OCR text evidence for the y-axis to verify scale and tick values.",
+        "target_ref": "y-axis",
+        "requires_grounding": false
+      }
+    ]
+  }
+}

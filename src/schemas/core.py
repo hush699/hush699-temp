@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List
+from typing import Any, List
 
 
 @dataclass(slots=True)
@@ -66,6 +66,7 @@ class InitialTriageResult:
     issue_summary: str
     evidence_goal: str
     suspected_failure_mode: str
+    image_mode: str = "unknown"
     evidence_goals: List[TriageEvidenceGoal] = field(default_factory=list)
 
 
@@ -98,6 +99,126 @@ class VerifiedToolOutput:
 
 
 @dataclass(slots=True)
+class ImageContext:
+    """Image references and lightweight metadata for planning."""
+
+    gt_image_path: str = ""
+    generated_image_path: str = ""
+    comparison_image_path: str = ""
+
+
+@dataclass(slots=True)
+class PlanningConstraints:
+    """Boundaries used by planner and execution loop."""
+
+    max_steps: int = 3
+    max_attempts_per_step: int = 2
+    allow_segmentation: bool = True
+
+
+@dataclass(slots=True)
+class EvidenceAgentRequest:
+    """Structured request contract for one evidence-agent execution."""
+
+    evidence_goal: str
+    triage_route: str
+    triage_reason: str
+    issue_summary: str
+    case_dir: str
+    png_stem: str
+    triage_artifact_path: str
+    triage_evidence_goals: List[TriageEvidenceGoal] = field(default_factory=list)
+    gt_image_path: str = ""
+    generated_image_path: str = ""
+    max_rounds: int = 1
+    round_index: int = 1
+    available_tools: List[str] = field(default_factory=list)
+    image_context: ImageContext = field(default_factory=ImageContext)
+    planning_constraints: PlanningConstraints = field(default_factory=PlanningConstraints)
+    verified_tool_outputs: List[VerifiedToolOutput] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class EvidencePlannerInput:
+    """Structured input passed to the model-driven evidence planner."""
+
+    route: str
+    evidence_goals: List[TriageEvidenceGoal] = field(default_factory=list)
+    available_tools: List[str] = field(default_factory=list)
+    tool_registry_specs: List[dict[str, Any]] = field(default_factory=list)
+    constraints: PlanningConstraints = field(default_factory=PlanningConstraints)
+    image_context: ImageContext = field(default_factory=ImageContext)
+
+
+@dataclass(slots=True)
+class EvidencePlanStep:
+    """One planned tool step for evidence collection."""
+
+    step_id: str
+    tool_name: str
+    purpose: str
+    target_ref: str = ""
+    requires_grounding: bool = False
+
+
+@dataclass(slots=True)
+class EvidencePlan:
+    """Ordered tool plan produced by the evidence planner."""
+
+    evidence_goal: str
+    planner_note: str
+    resolved_image_mode: str = "unknown"
+    steps: List[EvidencePlanStep] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class GroundingRequest:
+    """Input used to resolve per-step grounding parameters."""
+
+    step: EvidencePlanStep
+    evidence_goal: str
+    gt_image_path: str
+    generated_image_path: str
+    accepted_attempts: List["ToolExecutionAttempt"] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class GroundingResult:
+    """Grounding output for one step."""
+
+    status: str
+    region_type: str
+    bbox_xyxy_norm: List[float] = field(default_factory=list)
+    reason: str = ""
+
+
+@dataclass(slots=True)
+class ToolExecutionAttempt:
+    """One tool execution attempt with verification status."""
+
+    step_id: str
+    tool_name: str
+    purpose: str
+    attempt_index: int
+    accepted: bool
+    verifier_note: str
+    payload: str
+    artifact_paths: List[str] = field(default_factory=list)
+    error: str = ""
+
+
+@dataclass(slots=True)
+class EvidenceRecord:
+    """Standardized evidence record for downstream judging."""
+
+    summary: str
+    source: str
+    artifact_paths: List[str] = field(default_factory=list)
+    measurement_metadata: dict[str, Any] = field(default_factory=dict)
+    verification_status: str = "accepted"
+
+
+@dataclass(slots=True)
 class EvidenceItem:
     """Evidence item used by downstream judge and repair modules."""
 
@@ -111,6 +232,10 @@ class EvidenceAgentResult:
 
     evidence_goal: str
     evidence_items: List[EvidenceItem] = field(default_factory=list)
+    evidence_plan: EvidencePlan | None = None
+    evidence_records: List[EvidenceRecord] = field(default_factory=list)
+    step_attempts: List[ToolExecutionAttempt] = field(default_factory=list)
+    evidence_artifact_path: str = ""
 
 
 @dataclass(slots=True)

@@ -1,0 +1,15 @@
+{
+  "image": "area_20.png",
+  "route": "tool_assisted",
+  "suspected_failure_type": "scale/position mismatch",
+  "image_mode": "unknown",
+  "reason": "The x-axis scale in the bottom subplot of the generated chart does not match the GT chart, leading to a discrepancy in the time range displayed.",
+  "evidence_goals": [
+    {
+      "target_ref": "bottom subplot",
+      "evidence_type": "Scale/Position Evidence",
+      "reason": "To confirm the mismatch in the x-axis scale and its impact on the chart's accuracy.",
+      "priority": 1
+    }
+  ]
+}

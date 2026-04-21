@@ -61,3 +61,37 @@ def load_triage_model_name() -> str:
     raise ValueError(
         "Missing model name. Set CHARTCRAFT_TRIAGE_MODEL_NAME or CHARTCRAFT_MODEL_NAME."
     )
+
+
+def load_planner_model_name() -> str:
+    """Load planner model name, falling back to the default model name."""
+    load_dotenv_file()
+    planner_model = os.getenv("CHARTCRAFT_PLANNER_MODEL_NAME", "").strip()
+    if planner_model:
+        return planner_model
+
+    default_model = os.getenv("CHARTCRAFT_MODEL_NAME", "").strip()
+    if default_model:
+        return default_model
+
+    raise ValueError(
+        "Missing model name. Set CHARTCRAFT_PLANNER_MODEL_NAME or CHARTCRAFT_MODEL_NAME."
+    )
+
+
+def load_planner_temperature() -> float:
+    """Load planner temperature, falling back to the default model temperature."""
+    load_dotenv_file()
+    planner_temperature = os.getenv("CHARTCRAFT_PLANNER_TEMPERATURE", "").strip()
+    if planner_temperature:
+        return float(planner_temperature)
+
+    default_temperature = os.getenv("CHARTCRAFT_MODEL_TEMPERATURE", "0.0").strip() or "0.0"
+    return float(default_temperature)
+
+
+def load_planner_model_enabled() -> bool:
+    """Return whether model-backed planner execution is explicitly enabled."""
+    load_dotenv_file()
+    raw_value = os.getenv("CHARTCRAFT_ENABLE_PLANNER_MODEL", "0").strip().lower()
+    return raw_value in {"1", "true", "yes", "on"}

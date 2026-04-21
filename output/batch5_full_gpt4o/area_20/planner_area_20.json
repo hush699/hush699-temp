@@ -1,0 +1,26 @@
+{
+  "route": "tool_assisted",
+  "triage_reason": "The x-axis scale in the bottom subplot of the generated chart does not match the GT chart, leading to a discrepancy in the time range displayed.",
+  "triage_evidence_goals": [
+    {
+      "target_ref": "bottom subplot",
+      "evidence_type": "Scale/Position Evidence",
+      "reason": "To confirm the mismatch in the x-axis scale and its impact on the chart's accuracy.",
+      "priority": 1
+    }
+  ],
+  "plan": {
+    "evidence_goal": "Scale/Position Evidence: To confirm the mismatch in the x-axis scale and its impact on the chart's accuracy.",
+    "planner_note": "Plan focuses on extracting scale/position evidence for the bottom subplot using available tools.",
+    "resolved_image_mode": "multi_subplot",
+    "steps": [
+      {
+        "step_id": "step_1",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract bounding boxes and OCR text evidence from the ground truth image to analyze the x-axis scale and position for the bottom subplot.",
+        "target_ref": "bottom subplot",
+        "requires_grounding": false
+      }
+    ]
+  }
+}

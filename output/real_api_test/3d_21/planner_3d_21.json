@@ -1,0 +1,11 @@
+{
+  "route": "judge_only",
+  "triage_reason": "The generated chart has swapped the 'Time (s)' and 'Horizontal Displacement (m)' axes compared to the ground truth. The legend marker styles also differ (lines included in generated legend vs dots only in GT).",
+  "triage_evidence_goals": [],
+  "plan": {
+    "evidence_goal": "No additional evidence goal provided.",
+    "planner_note": "no tools selected",
+    "resolved_image_mode": "unknown",
+    "steps": []
+  }
+}

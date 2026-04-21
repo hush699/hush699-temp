@@ -1,0 +1,15 @@
+{
+  "image": "errorbar_25.png",
+  "route": "tool_assisted",
+  "suspected_failure_type": "value mismatch",
+  "image_mode": "unknown",
+  "reason": "The percentage values displayed on the bars in the generated chart differ from those in the GT chart.",
+  "evidence_goals": [
+    {
+      "target_ref": "percentage values on bars",
+      "evidence_type": "Series/Object Evidence",
+      "reason": "To verify if the displayed percentage values on the bars match the GT chart.",
+      "priority": 1
+    }
+  ]
+}

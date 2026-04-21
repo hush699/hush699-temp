@@ -18,7 +18,13 @@ from src.modules.evidence_agent import EvidenceAgent
 from src.modules.initial_triage import InitialTriage
 from src.modules.post_repair_judge import PostRepairJudge
 from src.modules.visual_judge import VisualJudge
-from src.schemas.core import GenerationRequest, PipelineRunResult, ToolRunRequest
+from src.schemas.core import (
+    EvidenceAgentRequest,
+    GenerationRequest,
+    ImageContext,
+    PipelineRunResult,
+    PlanningConstraints,
+)
 from src.tools.tool_runner import ToolRunner
 from src.verification.tool_output_verifier import ToolOutputVerifier
 
@@ -53,6 +59,10 @@ class PipelineController:
         self.evidence_memory = evidence_memory
         self.repair_memory = repair_memory
         self.logger = get_logger(__name__)
+        self.evidence_agent.configure_execution_runtime(
+            tool_runner=self.tool_runner,
+            tool_output_verifier=self.tool_output_verifier,
+        )
 
     def run(self, request: GenerationRequest) -> PipelineRunResult:
         """Execute the smallest working version of the fixed pipeline."""
@@ -62,26 +72,41 @@ class PipelineController:
         triage_result = self.initial_triage.run(generator_output, execution_result)
         triage_output_path = resolve_triage_output_path(generator_output.saved_code_path)
         save_triage_result(triage_output_path, triage_result)
+        case_dir = Path(generator_output.saved_code_path).parent
+        code_stem = Path(generator_output.saved_code_path).stem
+        png_stem = code_stem[len("direct_") :] if code_stem.startswith("direct_") else code_stem
+        tool_gt_image_path = generator_output.source_image_path
         if triage_result.route == "tool_assisted":
-            case_dir = Path(generator_output.saved_code_path).parent
-            code_stem = Path(generator_output.saved_code_path).stem
-            png_stem = code_stem[len("direct_") :] if code_stem.startswith("direct_") else code_stem
-            tool_gt_image_path = self._resolve_tool_gt_image_path(request, generator_output.source_image_path)
-            tool_outputs = self.tool_runner.run(
-                ToolRunRequest(
-                    evidence_goal=triage_result.evidence_goal,
-                    case_dir=str(case_dir),
-                    png_stem=png_stem,
+            tool_gt_image_path = self._resolve_tool_gt_image_path(
+                request,
+                generator_output.source_image_path,
+            )
+        evidence_result = self.evidence_agent.run(
+            EvidenceAgentRequest(
+                evidence_goal=triage_result.evidence_goal,
+                triage_route=triage_result.route,
+                triage_reason=triage_result.reason,
+                issue_summary=triage_result.issue_summary,
+                case_dir=str(case_dir),
+                png_stem=png_stem,
+                triage_artifact_path=str(triage_output_path),
+                triage_evidence_goals=triage_result.evidence_goals,
+                gt_image_path=tool_gt_image_path,
+                generated_image_path=execution_result.rendered_image_path,
+                max_rounds=1,
+                round_index=1,
+                available_tools=["nemotron_bbox_ocr_tool", "segment_from_bbox"],
+                image_context=ImageContext(
                     gt_image_path=tool_gt_image_path,
                     generated_image_path=execution_result.rendered_image_path,
-                )
+                    comparison_image_path=execution_result.comparison_image_path,
+                ),
+                planning_constraints=PlanningConstraints(
+                    max_steps=3,
+                    max_attempts_per_step=2,
+                    allow_segmentation=True,
+                ),
             )
-            verified_outputs = self.tool_output_verifier.run(tool_outputs)
-        else:
-            verified_outputs = []
-        evidence_result = self.evidence_agent.run(
-            triage_result.evidence_goal,
-            verified_outputs,
         )
         self.evidence_memory.add_items(evidence_result.evidence_items)
         visual_judge_result = self.visual_judge.run(triage_result, evidence_result)

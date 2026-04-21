@@ -1,0 +1,8 @@
+{
+  "image": "errorbar_25.png",
+  "route": "accept_early",
+  "suspected_failure_type": "none",
+  "image_mode": "unknown",
+  "reason": "The generated chart visually matches the reference chart in terms of layout, data values (bar heights and labels), error bars presence and approximate magnitude, axis scales, and styling (colors, grid lines). No obvious errors are detected.",
+  "evidence_goals": []
+}

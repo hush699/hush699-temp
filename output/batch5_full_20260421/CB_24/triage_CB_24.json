@@ -1,0 +1,8 @@
+{
+  "image": "CB_24.png",
+  "route": "accept_early",
+  "suspected_failure_type": "none",
+  "image_mode": "unknown",
+  "reason": "The generated chart appears visually identical to the ground truth. All data series (histograms and KDE lines), colors, line styles, axis labels, ticks, and annotations (arrows and text labels '40', '80') match perfectly in position and style. No discrepancies are observed.",
+  "evidence_goals": []
+}

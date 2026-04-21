@@ -1,0 +1,38 @@
+{
+  "route": "tool_assisted",
+  "triage_reason": "The bar heights and alignments in the generated chart do not match the reference chart, particularly in the second and third subplots. Additionally, axis scaling and tick alignment appear inconsistent.",
+  "triage_evidence_goals": [
+    {
+      "target_ref": "subplot 2",
+      "evidence_type": "Scale/Position Evidence",
+      "reason": "To verify the bar heights and alignment in the second subplot.",
+      "priority": 1
+    },
+    {
+      "target_ref": "subplot 3",
+      "evidence_type": "Scale/Position Evidence",
+      "reason": "To confirm the bar heights and alignment in the third subplot.",
+      "priority": 2
+    },
+    {
+      "target_ref": "subplot 1",
+      "evidence_type": "Scale/Position Evidence",
+      "reason": "To ensure the bar heights and alignment in the first subplot are correct.",
+      "priority": 3
+    }
+  ],
+  "plan": {
+    "evidence_goal": "Scale/Position Evidence: To verify the bar heights and alignment in the second subplot.",
+    "planner_note": "Plan focuses on extracting scale/position evidence for all subplots using a single tool.",
+    "resolved_image_mode": "multi_subplot",
+    "steps": [
+      {
+        "step_id": "step_1",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract bounding boxes and OCR evidence for all subplots to verify bar heights and alignment.",
+        "target_ref": "all subplots",
+        "requires_grounding": false
+      }
+    ]
+  }
+}

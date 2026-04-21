@@ -1,6 +1,7 @@
 {
   "route": "judge_only",
   "suspected_failure_type": "style_mismatch",
+  "image_mode": "unknown",
   "reason": "Needs global judging but no extra evidence.",
   "evidence_goals": []
 }

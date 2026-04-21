@@ -1,0 +1,46 @@
+{
+  "evidence_goal": "No additional evidence requested; proceed to visual judging.",
+  "triage_route": "judge_only",
+  "triage_reason": "Needs global judging but no extra evidence.",
+  "issue_summary": "Needs global judging but no extra evidence.",
+  "triage_artifact_path": "output\\smoke_exp\\quarterly_revenue\\triage_quarterly_revenue.json",
+  "gt_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\data\\smoke_dataset\\quarterly_revenue.png",
+  "generated_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\smoke_exp\\quarterly_revenue\\direct_quarterly_revenue.png",
+  "round_index": 1,
+  "max_rounds": 1,
+  "image_context": {
+    "gt_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\data\\smoke_dataset\\quarterly_revenue.png",
+    "generated_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\smoke_exp\\quarterly_revenue\\direct_quarterly_revenue.png",
+    "comparison_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\smoke_exp\\quarterly_revenue\\comparison_quarterly_revenue.png"
+  },
+  "planning_constraints": {
+    "max_steps": 3,
+    "max_attempts_per_step": 2,
+    "allow_segmentation": true
+  },
+  "plan": {
+    "planner_note": "no tools selected",
+    "resolved_image_mode": "unknown",
+    "steps": []
+  },
+  "step_attempts": [],
+  "evidence_records": [
+    {
+      "summary": "[goal-only] No additional evidence requested; proceed to visual judging.",
+      "source": "evidence_formatter:fallback_no_accepted_attempt",
+      "artifact_paths": [],
+      "measurement_metadata": {},
+      "verification_status": "fallback"
+    }
+  ],
+  "memory": {
+    "attempt_count": 0,
+    "accepted_attempt_count": 0
+  },
+  "evidence_items": [
+    {
+      "summary": "[goal-only] No additional evidence requested; proceed to visual judging.",
+      "source": "evidence_formatter:fallback_no_accepted_attempt"
+    }
+  ]
+}

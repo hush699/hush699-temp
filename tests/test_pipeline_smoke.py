@@ -121,6 +121,16 @@ class PipelineSmokeTest(unittest.TestCase):
                 )
             )
         )
+        self.assertTrue(
+            os.path.exists(
+                os.path.join(
+                    "output",
+                    "smoke_exp",
+                    "quarterly_revenue",
+                    "evidence_quarterly_revenue.json",
+                )
+            )
+        )
         self.assertTrue(result.visual_judge_result.should_repair)
         self.assertTrue(result.post_repair_result.passed)
         self.assertIn("mock repair applied", result.repair_result.new_code)

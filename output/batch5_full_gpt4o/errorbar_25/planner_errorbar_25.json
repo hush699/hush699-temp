@@ -1,0 +1,26 @@
+{
+  "route": "tool_assisted",
+  "triage_reason": "The percentage values displayed on the bars in the generated chart differ from those in the GT chart.",
+  "triage_evidence_goals": [
+    {
+      "target_ref": "percentage values on bars",
+      "evidence_type": "Series/Object Evidence",
+      "reason": "To verify if the displayed percentage values on the bars match the GT chart.",
+      "priority": 1
+    }
+  ],
+  "plan": {
+    "evidence_goal": "Series/Object Evidence: To verify if the displayed percentage values on the bars match the GT chart.",
+    "planner_note": "Plan focuses on extracting OCR evidence for percentage values on bars using the available tools.",
+    "resolved_image_mode": "single",
+    "steps": [
+      {
+        "step_id": "step_1",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract OCR text evidence and bounding boxes for percentage values on bars from the GT image.",
+        "target_ref": "percentage values on bars",
+        "requires_grounding": false
+      }
+    ]
+  }
+}

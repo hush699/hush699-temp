@@ -1,0 +1,50 @@
+{
+  "dataset": "direct_600",
+  "experiment_name": "batch5_full_20260421",
+  "requested_count": 5,
+  "executed_count": 5,
+  "success_count": 5,
+  "failed_count": 0,
+  "items": [
+    {
+      "image": "area_20.png",
+      "success": true,
+      "saved_code_path": "output\\batch5_full_20260421\\area_20\\direct_area_20.py",
+      "rendered_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\area_20\\direct_area_20.png",
+      "comparison_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\area_20\\comparison_area_20.png",
+      "error": ""
+    },
+    {
+      "image": "bar_22.png",
+      "success": true,
+      "saved_code_path": "output\\batch5_full_20260421\\bar_22\\direct_bar_22.py",
+      "rendered_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+      "comparison_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\bar_22\\comparison_bar_22.png",
+      "error": ""
+    },
+    {
+      "image": "box_13.png",
+      "success": true,
+      "saved_code_path": "output\\batch5_full_20260421\\box_13\\direct_box_13.py",
+      "rendered_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\box_13\\direct_box_13.png",
+      "comparison_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\box_13\\comparison_box_13.png",
+      "error": ""
+    },
+    {
+      "image": "CB_24.png",
+      "success": true,
+      "saved_code_path": "output\\batch5_full_20260421\\CB_24\\direct_CB_24.py",
+      "rendered_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\CB_24\\direct_CB_24.png",
+      "comparison_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\CB_24\\comparison_CB_24.png",
+      "error": ""
+    },
+    {
+      "image": "errorbar_25.png",
+      "success": true,
+      "saved_code_path": "output\\batch5_full_20260421\\errorbar_25\\direct_errorbar_25.py",
+      "rendered_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\errorbar_25\\direct_errorbar_25.png",
+      "comparison_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\batch5_full_20260421\\errorbar_25\\comparison_errorbar_25.png",
+      "error": ""
+    }
+  ]
+}

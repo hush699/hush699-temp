@@ -1,0 +1,15 @@
+{
+  "image": "CB_24.png",
+  "route": "tool_assisted",
+  "suspected_failure_type": "annotation mismatch",
+  "image_mode": "unknown",
+  "reason": "The annotations indicating distances (40 and 80) are misplaced or missing in the generated chart compared to the GT.",
+  "evidence_goals": [
+    {
+      "target_ref": "annotations",
+      "evidence_type": "Local Region Evidence",
+      "reason": "To verify the placement and correctness of the annotations in the generated chart.",
+      "priority": 1
+    }
+  ]
+}

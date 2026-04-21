@@ -1,6 +1,8 @@
 {
+  "image": "3d_21.png",
   "route": "judge_only",
-  "suspected_failure_type": "Axis assignment swap",
-  "reason": "The generated chart has swapped the 'Time (s)' and 'Horizontal Displacement (m)' axes compared to the ground truth. The legend marker styles also differ (lines included in generated legend vs dots only in GT).",
+  "suspected_failure_type": "style_mismatch",
+  "image_mode": "unknown",
+  "reason": "Needs direct judging only.",
   "evidence_goals": []
 }

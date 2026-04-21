@@ -9,7 +9,13 @@ import unittest
 
 import matplotlib.pyplot as plt
 
-from src.execution.config import load_code_generator_config, load_dotenv_file
+from src.execution.config import (
+    load_code_generator_config,
+    load_dotenv_file,
+    load_planner_model_enabled,
+    load_planner_model_name,
+    load_planner_temperature,
+)
 from src.execution.model_client import ModelClient
 from src.modules.code_generator import CodeGenerator
 from src.schemas.core import GenerationRequest
@@ -205,3 +211,43 @@ class ConfigLoadingTest(unittest.TestCase):
                 os.environ["CHARTCRAFT_MODEL_NAME"] = previous_name
             if previous_key is not None:
                 os.environ["CHARTCRAFT_MODEL_API_KEY"] = previous_key
+
+    def test_planner_model_name_falls_back_to_default_model_name(self) -> None:
+        """Planner model should fall back to CHARTCRAFT_MODEL_NAME when unset."""
+        previous_planner = os.environ.pop("CHARTCRAFT_PLANNER_MODEL_NAME", None)
+        previous_default = os.environ.get("CHARTCRAFT_MODEL_NAME")
+        try:
+            os.environ["CHARTCRAFT_MODEL_NAME"] = "default-model"
+            self.assertEqual(load_planner_model_name(), "default-model")
+        finally:
+            os.environ.pop("CHARTCRAFT_MODEL_NAME", None)
+            if previous_default is not None:
+                os.environ["CHARTCRAFT_MODEL_NAME"] = previous_default
+            if previous_planner is not None:
+                os.environ["CHARTCRAFT_PLANNER_MODEL_NAME"] = previous_planner
+
+    def test_planner_temperature_falls_back_to_default_temperature(self) -> None:
+        """Planner temperature should fall back to CHARTCRAFT_MODEL_TEMPERATURE."""
+        previous_planner_temp = os.environ.pop("CHARTCRAFT_PLANNER_TEMPERATURE", None)
+        previous_default_temp = os.environ.get("CHARTCRAFT_MODEL_TEMPERATURE")
+        try:
+            os.environ["CHARTCRAFT_MODEL_TEMPERATURE"] = "0.25"
+            self.assertAlmostEqual(load_planner_temperature(), 0.25)
+        finally:
+            os.environ.pop("CHARTCRAFT_MODEL_TEMPERATURE", None)
+            if previous_default_temp is not None:
+                os.environ["CHARTCRAFT_MODEL_TEMPERATURE"] = previous_default_temp
+            if previous_planner_temp is not None:
+                os.environ["CHARTCRAFT_PLANNER_TEMPERATURE"] = previous_planner_temp
+
+    def test_planner_model_enabled_defaults_to_false(self) -> None:
+        """Planner model switch should be opt-in by default."""
+        previous_enabled = os.environ.pop("CHARTCRAFT_ENABLE_PLANNER_MODEL", None)
+        try:
+            self.assertFalse(load_planner_model_enabled())
+            os.environ["CHARTCRAFT_ENABLE_PLANNER_MODEL"] = "true"
+            self.assertTrue(load_planner_model_enabled())
+        finally:
+            os.environ.pop("CHARTCRAFT_ENABLE_PLANNER_MODEL", None)
+            if previous_enabled is not None:
+                os.environ["CHARTCRAFT_ENABLE_PLANNER_MODEL"] = previous_enabled

@@ -1,0 +1,8 @@
+{
+  "image": "bar_22.png",
+  "route": "accept_early",
+  "suspected_failure_type": "None",
+  "image_mode": "unknown",
+  "reason": "The generated chart is visually identical to the reference chart. All three subplots match in terms of axis labels, scales, grid lines, legend, colors, and bar heights/positions. No discrepancies were found.",
+  "evidence_goals": []
+}

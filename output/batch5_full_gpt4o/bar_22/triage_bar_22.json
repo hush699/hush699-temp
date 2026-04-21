@@ -1,0 +1,27 @@
+{
+  "image": "bar_22.png",
+  "route": "tool_assisted",
+  "suspected_failure_type": "bar alignment and scaling mismatch",
+  "image_mode": "unknown",
+  "reason": "The bar heights and alignments in the generated chart do not match the reference chart, particularly in the second and third subplots. Additionally, axis scaling and tick alignment appear inconsistent.",
+  "evidence_goals": [
+    {
+      "target_ref": "subplot 2",
+      "evidence_type": "Scale/Position Evidence",
+      "reason": "To verify the bar heights and alignment in the second subplot.",
+      "priority": 1
+    },
+    {
+      "target_ref": "subplot 3",
+      "evidence_type": "Scale/Position Evidence",
+      "reason": "To confirm the bar heights and alignment in the third subplot.",
+      "priority": 2
+    },
+    {
+      "target_ref": "subplot 1",
+      "evidence_type": "Scale/Position Evidence",
+      "reason": "To ensure the bar heights and alignment in the first subplot are correct.",
+      "priority": 3
+    }
+  ]
+}

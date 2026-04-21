@@ -1,0 +1,26 @@
+{
+  "route": "tool_assisted",
+  "triage_reason": "The annotations indicating distances (40 and 80) are misplaced or missing in the generated chart compared to the GT.",
+  "triage_evidence_goals": [
+    {
+      "target_ref": "annotations",
+      "evidence_type": "Local Region Evidence",
+      "reason": "To verify the placement and correctness of the annotations in the generated chart.",
+      "priority": 1
+    }
+  ],
+  "plan": {
+    "evidence_goal": "Local Region Evidence: To verify the placement and correctness of the annotations in the generated chart.",
+    "planner_note": "Plan focuses on extracting annotation evidence using available tools.",
+    "resolved_image_mode": "single",
+    "steps": [
+      {
+        "step_id": "step_1",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract bounding boxes and OCR text evidence from the generated chart image to verify annotation placement and correctness.",
+        "target_ref": "annotations",
+        "requires_grounding": false
+      }
+    ]
+  }
+}

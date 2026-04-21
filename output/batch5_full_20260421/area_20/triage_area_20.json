@@ -1,0 +1,8 @@
+{
+  "image": "area_20.png",
+  "route": "judge_only",
+  "suspected_failure_type": "Data Accuracy Mismatch",
+  "image_mode": "unknown",
+  "reason": "The generated Pressure series (top subplot) displays a significantly different trend and value range compared to the GT. Specifically, the minimum value in the generated chart is above 1000 hPa, while the GT minimum drops below 990 hPa. The marker density is also lower in the generated chart.",
+  "evidence_goals": []
+}

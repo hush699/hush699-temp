@@ -25,6 +25,7 @@ def save_triage_result(path: Path, triage_result: InitialTriageResult) -> None:
     payload = {
         "route": triage_result.route,
         "suspected_failure_type": triage_result.suspected_failure_mode,
+        "image_mode": triage_result.image_mode,
         "reason": triage_result.reason,
         "evidence_goals": [
             {
@@ -38,4 +39,3 @@ def save_triage_result(path: Path, triage_result: InitialTriageResult) -> None:
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-

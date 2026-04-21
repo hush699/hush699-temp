@@ -14,12 +14,26 @@ Current status
 - `InitialTriage` now supports model-backed routing decisions from the comparison image and execution summary.
 - `InitialTriage` now outputs route/reason/evidence_goals and keeps `evidence_goal` for compatibility.
 - A command-line entry point is available through `python -m src.main --dataset <dataset> --image <png> --exp <experiment>`.
-- A dedicated triage CLI is now available through `python -m src.triage_main --dataset <dataset> --image <png> --exp <experiment>`.
+- A dedicated triage CLI is now available through `python -m src.triage_main --image <png> --exp <experiment>` and now supports directory batch mode via `--cases-dir`.
+- A dedicated planner-only CLI is now available through `python -m src.planner_main --image <png> --exp <experiment>`.
+- A dedicated batch CLI is now available through `python -m src.batch_run_main --dataset <dataset> --exp <experiment>` for multi-image runs.
 - Triage artifacts are now persisted by `PipelineController` immediately after `InitialTriage` returns.
-- `triage_main` now performs triage inference and console output only; artifact writing is centralized in pipeline orchestration.
+- `triage_main` now supports both single-image and directory-batch runs and persists `triage_<png_stem>.json` per case for downstream planner debugging.
 - Tool outputs still flow through `ToolRunner` and `ToolOutputVerifier` before becoming evidence.
 - `EvidenceMemory` and `RepairMemory` remain separate stores.
 - `EvidenceAgent` now normalizes verified evidence payloads and emits a goal-only fallback evidence item when verified inputs are empty.
+- `EvidenceAgent` now accepts a structured `EvidenceAgentRequest` schema and persists `evidence_<png_stem>.json` under each case directory.
+- `PipelineController` now passes triage metadata, loop controls, and image paths into `EvidenceAgent` while keeping controller-only orchestration.
+- `EvidenceAgent` now runs four internal stages: `EvidencePlanner -> ToolExecutionLoop -> EvidenceFormatter -> EvidenceMemory`.
+- `PipelineController` now binds `ToolRunner` + `ToolOutputVerifier` into `EvidenceAgent` runtime; tool execution is no longer performed directly in controller run logic.
+- A centralized evidence-tool registry is now available at `src/tools/tool_registry.py` and is used by `EvidencePlanner` for tool metadata (`description`, contracts, grounding requirement).
+- Evidence planning schemas now include `ImageContext` and `PlanningConstraints`, and `EvidenceAgentRequest` carries both for future planner expansion.
+- `InitialTriageResult` now includes `image_mode` (`unknown` default, optional model-provided override) and triage artifacts now persist this field.
+- `EvidencePlanner` now uses a dedicated `EvidencePlannerInput` interface (without `image_mode` input) and emits `resolved_image_mode` in `EvidencePlan` output.
+- A dedicated planner prompt builder is now available at `src/prompts/evidence_planner_prompt.py` to define model-facing planner IO schema.
+- `EvidencePlanner` now supports model-backed planning with strict JSON parsing and deterministic fallback on planner API or schema errors.
+- Fixed `EvidencePlanner` initialization so env-enabled auto model client correctly activates model planning instead of always forcing fallback.
+- Planner model execution is now opt-in via `CHARTCRAFT_ENABLE_PLANNER_MODEL` with dedicated overrides `CHARTCRAFT_PLANNER_MODEL_NAME` and `CHARTCRAFT_PLANNER_TEMPERATURE`.
 - A Nemotron bbox detection tool wrapper is now available at `src/tools/nemotron_bbox_tool.py` for single-image chart element extraction.
 - `ToolRunner` now accepts a structured tool request and persists per-case intermediate tool artifacts under `output/<exp>/<png_stem>/tool_history/`.
 - For bbox extraction, `ToolRunner` now calls the Nemotron tool on the gt figure, writes a temporary bbox JSON for OCR input, and removes it after successful OCR enrichment.
@@ -57,6 +71,7 @@ Files created or changed
 - `src/tools/segment_anything_vendor/` (copied SAM package code + license)
 - `src/tools/sam_checkpoints/` (copied `sam_vit_b_01ec64.pth`)
 - `src/tools/tool_runner.py`
+- `src/tools/tool_registry.py`
 - `src/verification/__init__.py`
 - `src/verification/tool_output_verifier.py`
 - `src/grounding/__init__.py`
@@ -65,26 +80,33 @@ Files created or changed
 - `src/modules/code_generator.py`
 - `src/modules/initial_triage.py`
 - `src/modules/evidence_agent.py`
+- `src/memory/evidence_memory.py`
 - `src/modules/visual_judge.py`
 - `src/modules/code_repair.py`
 - `src/modules/post_repair_judge.py`
 - `src/main.py`
+- `src/batch_run_main.py`
+- `src/planner_main.py`
 - `src/triage_main.py`
 - `src/pipeline/__init__.py`
 - `src/pipeline/controller.py`
 - `src/prompts/__init__.py`
 - `src/prompts/code_generator_prompt.py`
 - `src/prompts/initial_triage_prompt.py`
+- `src/prompts/evidence_planner_prompt.py`
 - `tests/test_code_generator.py`
 - `tests/test_code_runner.py`
 - `tests/test_evidence_agent.py`
 - `tests/test_main.py`
+- `tests/test_batch_run_main.py`
 - `tests/test_nemotron_bbox_tool.py`
 - `tests/test_ocr_from_bboxes_tool.py`
 - `tests/test_segment_from_bbox.py`
 - `tests/test_triage_main.py`
 - `tests/test_pipeline_smoke.py`
 - `tests/test_tool_runner.py`
+- `tests/test_evidence_planner_prompt.py`
+- `tests/test_planner_main.py`
 
 Current interfaces
 - `PipelineController.run(request: GenerationRequest) -> PipelineRunResult`
@@ -101,7 +123,23 @@ Current interfaces
 - `OcrFromBboxesTool.run(image_path: str, detections_json_path: str, output_json_path: str, save_crops_dir: str) -> OcrFromBboxesResult`
 - `SegmentFromBboxTool.run(image_path: str, bbox_xyxy_norm: list[float], output_dir: str, label: str = "segment") -> SegmentFromBboxResult`
 - `ToolOutputVerifier.run(tool_outputs: list[ToolOutput]) -> list[VerifiedToolOutput]`
-- `EvidenceAgent.run(evidence_goal: str, verified_tool_outputs: list[VerifiedToolOutput]) -> EvidenceAgentResult`
+- `EvidenceAgent.run(request: EvidenceAgentRequest) -> EvidenceAgentResult`
+- `EvidenceAgentRequest(evidence_goal, triage_route, triage_reason, issue_summary, case_dir, png_stem, triage_artifact_path, triage_evidence_goals, gt_image_path, generated_image_path, max_rounds, round_index, available_tools, image_context, planning_constraints, verified_tool_outputs)`
+- `ImageContext(gt_image_path, generated_image_path, comparison_image_path)`
+- `PlanningConstraints(max_steps, max_attempts_per_step, allow_segmentation)`
+- `EvidencePlan(evidence_goal, planner_note, resolved_image_mode, steps)`
+- `EvidencePlannerInput(route, evidence_goals, available_tools, tool_registry_specs, constraints, image_context)`
+- `EvidencePlanner.run(planner_input: EvidencePlannerInput) -> EvidencePlan`
+- `EvidencePlannerPromptBuilder.build_messages(planner_input: EvidencePlannerInput) -> list[ModelMessage]`
+- `load_planner_model_name() -> str`
+- `load_planner_temperature() -> float`
+- `load_planner_model_enabled() -> bool`
+- `EvidenceToolExecutionLoop.run(request: EvidenceAgentRequest, plan: EvidencePlan, memory: EvidenceMemory) -> list[ToolExecutionAttempt]`
+- `GroundingAdapter.run(request: GroundingRequest) -> GroundingResult`
+- `EvidenceFormatter.run(evidence_goal: str, attempts: list[ToolExecutionAttempt]) -> list[EvidenceRecord]`
+- `build_default_tool_registry() -> ToolRegistry`
+- `ToolRegistry.get(name: str) -> ToolSpec | None`
+- `ToolRegistry.list_names() -> list[str]`
 - `VisualJudge.run(triage_result: InitialTriageResult, evidence_result: EvidenceAgentResult) -> VisualJudgeResult`
 - `CodeRepair.run(generator_output: CodeGeneratorOutput, visual_judge_result: VisualJudgeResult) -> CodeRepairResult`
 - `PostRepairJudge.run(repair_result: CodeRepairResult) -> PostRepairJudgeResult`
@@ -109,6 +147,9 @@ Current interfaces
 - `load_dotenv_file(env_path: str = ".env") -> None`
 - `GenerationRequest.dataset_name` selects the folder under `data/` that contains the source PNG.
 - `python -m src.main --dataset <dataset> --image <png> --exp <experiment>` runs the code generator end to end.
+- `python -m src.batch_run_main --dataset <dataset> --exp <experiment> [--images ...] [--limit N] [--fail-fast]` runs multi-image generation and writes `output/<exp>/batch_summary.json`.
+- `python -m src.triage_main --exp <experiment> [--image <png> | --cases-dir <dir>]` runs triage for one or many cases and writes `triage_<png_stem>.json`.
+- `python -m src.planner_main --exp <experiment> [--image <png> | --cases-dir <dir>] [--max-steps N]` runs planner for one or many triage-ready cases and writes `planner_<png_stem>.json`.
 - `load_triage_model_name() -> str` resolves triage model from `CHARTCRAFT_TRIAGE_MODEL_NAME` or `CHARTCRAFT_MODEL_NAME`.
 
 Known limitations
@@ -122,6 +163,21 @@ Known limitations
 - `SegmentFromBboxTool` is not yet integrated into `ToolRunner`; it is currently available as a standalone evidence-agent utility tool.
 - Vendored SAM predictor code needed one import patch for local package layout (`predictor.py` now uses relative import).
 - `EvidenceAgent` still does not plan or execute tools internally; it consumes already-verified tool outputs from controller-managed tool stages.
+- `EvidenceAgent` now exports structured evidence artifacts but still relies on controller-provided one-round loop settings (`max_rounds=1`, `round_index=1`).
+- Planner selection is currently heuristic and keyword-based (`segment/region/mask`) rather than model-planned tool chaining.
+- `GroundingAdapter` currently reuses prior accepted bbox payloads or falls back to full-image bbox; no fine-grained `target_ref` grounding yet.
+- `EvidenceToolExecutionLoop` currently supports `nemotron_bbox_ocr_tool` and `segment_from_bbox`; unknown tools are emitted as empty payload attempts.
+- Step-level retry is limited to one retry (`max_attempts_per_step=2`) and there is no adaptive retry policy yet.
+- Tool execution dispatch for runtime calls is still implemented in `EvidenceToolExecutionLoop` branch logic; the registry currently stores metadata/contracts rather than callables.
+- `image_mode` is now available in `InitialTriageResult` and persisted in triage artifacts, but prompt-level detection logic for robust `single|multi_subplot|unknown` inference still needs refinement.
+- Planner model mode is disabled by default (`CHARTCRAFT_ENABLE_PLANNER_MODEL=0`), so deterministic fallback remains the default runtime behavior.
+- Planner-only CLI expects an existing triage artifact at `output/<exp>/<png_stem>/triage_<png_stem>.json`; it does not run triage automatically.
+- Planner-only CLI always sets `allow_segmentation=True` for debugging consistency; segmentation is no longer gated by a CLI flag.
+- In batch directory mode, `triage_main` discovers cases by `comparison_<stem>.png` and `planner_main` discovers cases by `triage_<stem>.json`.
+- Batch CLI currently wraps `CodeGenerator + CodeRunner` only and does not yet invoke full `PipelineController` stages.
+- Model-backed planner currently has no retry/backoff policy for transient provider failures.
+- Model-backed planner now attempts model execution in auto-client mode, but still falls back when provider connectivity fails (for example `WinError 10061`).
+- Planner prompt payload now uses only `evidence_goals` (no `issue_summary`, no duplicate `evidence_goal`) and excludes runtime-only fields (`max_attempts_per_step`, image path strings for direct vision).
 - `ToolRunner` currently executes a fixed bbox tool call when routed to `tool_assisted`; dynamic multi-tool planning is not implemented yet.
 - `PipelineController` now resolves tool GT input by preferring `data/direct_*` images over customized dataset paths when available.
 - Real local inference was validated after migration (CPU runtime), and tool artifacts were written successfully under case-level `tool_history/`.
@@ -141,12 +197,13 @@ Known limitations
 
 Next recommended task
 - Read `AGENTS.md` and this `build.txt` together before making code changes.
-- Add a structured evidence artifact writer (`evidence_<png_stem>.json`) in pipeline orchestration next to triage artifacts.
-- Integrate `NemotronBBoxTool` into controller-managed tool execution for tool-assisted triage routes.
-- Introduce an `EvidenceAgent` request schema that carries triage artifact path, gt/generated figure paths, and loop controls.
-- Add `evidence_<png_stem>.json` writing in `EvidenceAgent` by reading verified tool outputs that reference `tool_history` artifacts.
-- Implement `EvidenceAgent` artifact export by aggregating verified `tool_history` outputs into `evidence_<png_stem>.json`.
+- Expand `EvidenceAgent` summarization to consume `TriageEvidenceGoal[]` priority ordering when multiple goals are returned.
+- Replace keyword heuristics in `EvidencePlanner` with structured mapping from triage `evidence_goals` to tool chains.
+- Improve `GroundingAdapter` to resolve `target_ref` into precise bbox/point/region from validated artifacts instead of full-image fallback.
+- Add dedicated interface tests for retry behavior (`accept on second attempt`) and rejected-attempt persistence in `EvidenceMemory`.
+- Move tool runtime dispatch mapping to registry-backed executors so adding a new tool requires no branch edits in loop code.
+- Add parser checks for duplicate `step_id` and stricter `requires_grounding` consistency against registry specs.
+- Add planner integration test with real provider once planner env switch is enabled in a controlled environment.
 - Migrate OCR execution fully in-repo (remove external wrapper dependency) if a self-contained GitHub package is required.
-- Integrate `SegmentFromBboxTool` into the `tool_assisted` flow when triage requests region-level segmentation evidence.
 - Verify the real `CodeGenerator` against a live provider by setting environment variables and running a targeted integration check.
 - Add explicit failure-path tests for HTTP errors and malformed provider responses before broadening model support.
