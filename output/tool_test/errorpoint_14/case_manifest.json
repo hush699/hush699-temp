@@ -1,0 +1,25 @@
+﻿{
+  "case_id": "errorpoint_14",
+  "source_case_dir": "D:\\Research\\2-ChartAgent\\metal_upstream\\judge_case\\judge_only_rand20_qwen35plus\\errorpoint_14\\tool_trace_qwen35_v3",
+  "input_png": "ref.png",
+  "generated_code": "generated_code.py",
+  "trace_files": [
+    "tool_trace_v3.html",
+    "tool_trace_v3.json"
+  ],
+  "plan_steps": [
+    "nemotron_bbox_ocr_tool",
+    "axis_tool",
+    "segment_from_bbox",
+    "verify_tool",
+    "color_tool"
+  ],
+  "loop_policy": {
+    "type": "verify_refine_dynamic_loop",
+    "trigger": "verify_tool.needs_refinement == true",
+    "action": "repeat segment_from_bbox -> verify_tool with refined_box_xyxy_norm",
+    "max_attempts_per_step": 3,
+    "stop_when": "verify_tool.ready_for_next_step == true"
+  },
+  "notes": "Plan contains only one segment+verify pass; additional rounds are runtime-driven by verify results, not pre-expanded in plan."
+}

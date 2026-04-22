@@ -8,6 +8,9 @@ from typing import Any
 
 from src.execution.config import (
     load_code_generator_config,
+    load_execution_model_enabled,
+    load_execution_model_name,
+    load_execution_temperature,
     load_planner_model_enabled,
     load_planner_model_name,
     load_planner_temperature,
@@ -15,6 +18,7 @@ from src.execution.config import (
 from src.execution.logging_utils import get_logger, log_kv
 from src.execution.model_client import ModelClient, OpenAICompatibleModelClient
 from src.memory.evidence_memory import EvidenceMemory
+from src.prompts.execution_step_prompt import ExecutionStepPromptBuilder
 from src.prompts.evidence_planner_prompt import EvidencePlannerPromptBuilder
 from src.schemas.core import (
     EvidenceAgentRequest,
@@ -24,6 +28,9 @@ from src.schemas.core import (
     EvidencePlanStep,
     EvidencePlannerInput,
     EvidenceRecord,
+    ExecutionStepHistoryItem,
+    ExecutionStepModelInput,
+    ExecutionStepModelOutput,
     GroundingRequest,
     GroundingResult,
     ToolExecutionAttempt,
@@ -32,9 +39,12 @@ from src.schemas.core import (
     VerifiedToolOutput,
 )
 from src.schemas.model import ModelRequest
+from src.tools.axis_tool import AxisTool
+from src.tools.color_tool import ColorTool
 from src.tools.segment_from_bbox import SegmentFromBboxTool
 from src.tools.tool_runner import ToolRunner
 from src.tools.tool_registry import ToolRegistry, build_default_tool_registry
+from src.tools.verify_tool import VerifyTool
 from src.verification.tool_output_verifier import ToolOutputVerifier
 
 
@@ -95,6 +105,10 @@ class EvidencePlanner:
         available = set(planner_input.available_tools or self.tool_registry.list_names())
         primary_goal_text = self._select_primary_goal_text(planner_input)
         goal_lower = primary_goal_text.lower()
+        wants_axis = any(token in goal_lower for token in ["axis", "tick", "scale", "ylim", "x-axis", "y-axis"])
+        wants_segment_chain = any(
+            token in goal_lower for token in ["segment", "region", "mask", "legend", "marker", "color"]
+        )
 
         steps: list[EvidencePlanStep] = []
         planner_note = "no tools selected"
@@ -108,23 +122,61 @@ class EvidencePlanner:
                     requires_grounding=bbox_spec.requires_grounding,
                 )
             )
+        axis_spec = self.tool_registry.get("axis_tool")
+        if (
+            planner_input.route == "tool_assisted"
+            and axis_spec
+            and axis_spec.name in available
+            and wants_axis
+        ):
+            steps.append(
+                EvidencePlanStep(
+                    step_id="step_2_axis",
+                    tool_name=axis_spec.name,
+                    purpose=axis_spec.description,
+                    target_ref="axis",
+                    requires_grounding=axis_spec.requires_grounding,
+                )
+            )
         segment_spec = self.tool_registry.get("segment_from_bbox")
         if (
             planner_input.route == "tool_assisted"
             and segment_spec
             and segment_spec.name in available
             and planner_input.constraints.allow_segmentation
-            and any(keyword in goal_lower for keyword in ["segment", "region", "mask"])
+            and wants_segment_chain
         ):
             steps.append(
                 EvidencePlanStep(
-                    step_id="step_2_segment",
+                    step_id="step_3_segment",
                     tool_name=segment_spec.name,
                     purpose=segment_spec.description,
                     target_ref="region",
                     requires_grounding=segment_spec.requires_grounding,
                 )
             )
+            verify_spec = self.tool_registry.get("verify_tool")
+            if verify_spec and verify_spec.name in available:
+                steps.append(
+                    EvidencePlanStep(
+                        step_id="step_4_verify",
+                        tool_name=verify_spec.name,
+                        purpose=verify_spec.description,
+                        target_ref="region",
+                        requires_grounding=verify_spec.requires_grounding,
+                    )
+                )
+            color_spec = self.tool_registry.get("color_tool")
+            if color_spec and color_spec.name in available:
+                steps.append(
+                    EvidencePlanStep(
+                        step_id="step_5_color",
+                        tool_name=color_spec.name,
+                        purpose=color_spec.description,
+                        target_ref="region",
+                        requires_grounding=color_spec.requires_grounding,
+                    )
+                )
         if steps:
             max_steps = max(1, planner_input.constraints.max_steps)
             steps = steps[:max_steps]
@@ -233,6 +285,214 @@ class EvidencePlanner:
         return "No additional evidence goal provided."
 
 
+class ExecutionStepModel:
+    """Generate per-step tool arguments with optional model guidance."""
+
+    def __init__(
+        self,
+        tool_registry: ToolRegistry,
+        prompt_builder: ExecutionStepPromptBuilder | None = None,
+        model_client: ModelClient | None = None,
+        model_name: str | None = None,
+        temperature: float | None = None,
+    ) -> None:
+        """Initialize the step model and optional model runtime."""
+        self.logger = get_logger(__name__)
+        self.tool_registry = tool_registry
+        self.prompt_builder = prompt_builder or ExecutionStepPromptBuilder()
+        self.model_client = model_client
+        self.model_name = model_name or ""
+        self.temperature = 0.0 if temperature is None else temperature
+        self._model_enabled = model_client is not None
+        self._model_disable_reason = ""
+
+        if self.model_client is None:
+            try:
+                if not load_execution_model_enabled():
+                    raise ValueError("CHARTCRAFT_ENABLE_EXECUTION_MODEL is disabled")
+                config = load_code_generator_config()
+                if config.provider != "openai_compatible":
+                    raise ValueError(
+                        f"Unsupported CHARTCRAFT_MODEL_PROVIDER: {config.provider}"
+                    )
+                self.model_client = OpenAICompatibleModelClient(
+                    api_key=config.api_key,
+                    base_url=config.base_url,
+                    timeout_seconds=config.timeout_seconds,
+                    default_headers=config.default_headers,
+                )
+                self.model_name = self.model_name or load_execution_model_name()
+                self.temperature = (
+                    temperature if temperature is not None else load_execution_temperature()
+                )
+                self._model_enabled = True
+            except Exception as exc:
+                self._model_enabled = False
+                self._model_disable_reason = str(exc)
+                log_kv(self.logger, "execution_step_model_disabled", reason=str(exc))
+
+    @property
+    def model_enabled(self) -> bool:
+        """Return whether model mode is currently enabled and usable."""
+        return self._model_enabled and self.model_client is not None
+
+    @property
+    def model_disable_reason(self) -> str:
+        """Return initialization failure reason when model mode is disabled."""
+        return self._model_disable_reason
+
+    def run(self, model_input: ExecutionStepModelInput) -> ExecutionStepModelOutput:
+        """Return tool selection + tool args for one execution attempt."""
+        if self._model_enabled and self.model_client is not None:
+            try:
+                return self._run_model(model_input)
+            except Exception as exc:
+                log_kv(self.logger, "execution_step_model_failed", reason=str(exc))
+                raise RuntimeError(f"ExecutionStepModel failed in model mode: {exc}") from exc
+        return self._run_deterministic_fallback(model_input)
+
+    def _run_model(self, model_input: ExecutionStepModelInput) -> ExecutionStepModelOutput:
+        """Call model and parse strict JSON output for one step."""
+        messages = self.prompt_builder.build_messages(model_input)
+        model_request = ModelRequest(
+            model_name=self.model_name,
+            messages=messages,
+            temperature=self.temperature,
+        )
+        response = self.model_client.generate(model_request)
+        return self._parse_model_output(model_input, response.content)
+
+    def _parse_model_output(
+        self,
+        model_input: ExecutionStepModelInput,
+        content: str,
+    ) -> ExecutionStepModelOutput:
+        """Parse and validate model step output."""
+        try:
+            payload = json.loads(content)
+        except json.JSONDecodeError as exc:
+            raise ValueError("ExecutionStepModel response was not valid JSON") from exc
+        if not isinstance(payload, dict):
+            raise ValueError("ExecutionStepModel response must be a JSON object")
+        tool_name = str(payload.get("tool_name", "")).strip() or model_input.step.tool_name
+        tool_args = payload.get("tool_args", {})
+        if not isinstance(tool_args, dict):
+            raise ValueError("ExecutionStepModel tool_args must be an object")
+        why = str(payload.get("why", "")).strip() or "model-guided arguments"
+        need_retry = bool(payload.get("need_retry", True))
+        return ExecutionStepModelOutput(
+            tool_name=tool_name,
+            tool_args=tool_args,
+            why=why,
+            need_retry=need_retry,
+            decision_mode="model",
+            raw_response=content,
+        )
+
+    def _run_deterministic_fallback(
+        self,
+        model_input: ExecutionStepModelInput,
+    ) -> ExecutionStepModelOutput:
+        """Build deterministic args for currently supported execution tools."""
+        step = model_input.step
+        contract = model_input.tool_contract
+        runtime_context = contract.get("runtime_context", {})
+        latest_segment = contract.get("latest_segment_payload", {})
+        latest_bbox_ocr = contract.get("latest_bbox_ocr_payload", {})
+        if step.tool_name == "nemotron_bbox_ocr_tool":
+            tool_args = {
+                "evidence_goal": runtime_context.get("evidence_goal", ""),
+                "case_dir": runtime_context.get("case_dir", ""),
+                "png_stem": runtime_context.get("png_stem", ""),
+                "gt_image_path": runtime_context.get("gt_image_path", ""),
+                "generated_image_path": runtime_context.get("generated_image_path", ""),
+            }
+            return ExecutionStepModelOutput(
+                tool_name=step.tool_name,
+                tool_args=tool_args,
+                why="default_bbox_ocr_arguments",
+                need_retry=True,
+                decision_mode="fallback",
+            )
+        if step.tool_name == "segment_from_bbox":
+            output_dir = str(
+                Path(runtime_context.get("case_dir", ""))
+                / "tool_history"
+                / f"segment_{runtime_context.get('png_stem', 'case')}"
+            )
+            tool_args = {
+                "image_path": runtime_context.get("gt_image_path", ""),
+                "bbox_xyxy_norm": contract.get("suggested_bbox_xyxy_norm", [0.0, 0.0, 1.0, 1.0]),
+                "output_dir": output_dir,
+                "label": step.step_id,
+            }
+            return ExecutionStepModelOutput(
+                tool_name=step.tool_name,
+                tool_args=tool_args,
+                why="default_segment_arguments_from_grounding",
+                need_retry=True,
+                decision_mode="fallback",
+            )
+        if step.tool_name == "axis_tool":
+            probe_values = contract.get("axis_probe_candidates", [10.0, 15.0, 20.0])
+            if not isinstance(probe_values, list) or not probe_values:
+                probe_values = [10.0, 15.0, 20.0]
+            tool_args = {
+                "image_path": runtime_context.get("gt_image_path", ""),
+                "axis": "y",
+                "target_role": "min",
+                "probe_values": [float(value) for value in probe_values],
+                "output_dir": str(Path(runtime_context.get("case_dir", "")) / "tool_history"),
+                "ocr_tool_history_path": latest_bbox_ocr.get("ocr_tool_history_path", ""),
+            }
+            return ExecutionStepModelOutput(
+                tool_name=step.tool_name,
+                tool_args=tool_args,
+                why="default_axis_arguments",
+                need_retry=True,
+                decision_mode="fallback",
+            )
+        if step.tool_name == "verify_tool":
+            tool_args = {
+                "image_path": runtime_context.get("gt_image_path", ""),
+                "target_description": step.purpose or model_input.target_ref or "region target",
+                "current_box_xyxy_norm": latest_segment.get(
+                    "grounding_bbox_xyxy_norm",
+                    contract.get("suggested_bbox_xyxy_norm", [0.0, 0.0, 1.0, 1.0]),
+                ),
+                "mask_path": latest_segment.get("mask_path", ""),
+                "overlay_path": latest_segment.get("overlay_path", ""),
+                "context": {"purpose": step.purpose},
+            }
+            return ExecutionStepModelOutput(
+                tool_name=step.tool_name,
+                tool_args=tool_args,
+                why="default_verify_arguments_from_latest_segment",
+                need_retry=True,
+                decision_mode="fallback",
+            )
+        if step.tool_name == "color_tool":
+            tool_args = {
+                "image_path": runtime_context.get("gt_image_path", ""),
+                "mask_path": latest_segment.get("mask_path", ""),
+                "mode": str(contract.get("preferred_color_mode", "dominant")),
+            }
+            return ExecutionStepModelOutput(
+                tool_name=step.tool_name,
+                tool_args=tool_args,
+                why="default_color_arguments_from_latest_segment",
+                need_retry=False,
+                decision_mode="fallback",
+            )
+        return ExecutionStepModelOutput(
+            tool_name=step.tool_name,
+            tool_args={},
+            why="unsupported_tool_in_fallback",
+            need_retry=False,
+            decision_mode="fallback",
+        )
+
+
 class GroundingAdapter:
     """Resolve minimal per-step grounding parameters."""
 
@@ -304,17 +564,26 @@ class EvidenceToolExecutionLoop:
         tool_output_verifier: ToolOutputVerifier,
         segment_tool: SegmentFromBboxTool,
         tool_registry: ToolRegistry,
+        axis_tool: AxisTool | None = None,
+        verify_tool: VerifyTool | None = None,
+        color_tool: ColorTool | None = None,
+        step_model: ExecutionStepModel | None = None,
         grounding_adapter: GroundingAdapter | None = None,
-        max_attempts_per_step: int = 2,
+        max_attempts_per_step: int = 3,
     ) -> None:
         """Initialize loop dependencies."""
         self.tool_runner = tool_runner
         self.tool_output_verifier = tool_output_verifier
         self.segment_tool = segment_tool
+        self.axis_tool = axis_tool or AxisTool()
+        self.verify_tool = verify_tool or VerifyTool()
+        self.color_tool = color_tool or ColorTool()
         self.tool_registry = tool_registry
+        self.step_model = step_model or ExecutionStepModel(tool_registry=tool_registry)
         self.grounding_adapter = grounding_adapter or GroundingAdapter()
         self.max_attempts_per_step = max_attempts_per_step
         self.logger = get_logger(__name__)
+        self.preparation_tools = {"nemotron_bbox_ocr_tool"}
 
     def run(
         self,
@@ -324,8 +593,22 @@ class EvidenceToolExecutionLoop:
     ) -> list[ToolExecutionAttempt]:
         """Execute steps in order and record attempts."""
         attempts: list[ToolExecutionAttempt] = []
-        max_attempts = max(1, request.planning_constraints.max_attempts_per_step)
+        max_attempts = min(3, max(1, request.planning_constraints.max_attempts_per_step))
         for step in plan.steps:
+            if self._is_preparation_tool(step.tool_name):
+                for attempt_index in range(1, max_attempts + 1):
+                    attempt = self._run_preparation_attempt(
+                        request=request,
+                        step=step,
+                        attempt_index=attempt_index,
+                    )
+                    attempts.append(attempt)
+                    memory.record_attempt(attempt)
+                    if attempt.accepted:
+                        break
+                continue
+            step_history: list[ExecutionStepHistoryItem] = []
+            last_error = ""
             for attempt_index in range(1, max_attempts + 1):
                 grounding = self.grounding_adapter.run(
                     GroundingRequest(
@@ -336,12 +619,42 @@ class EvidenceToolExecutionLoop:
                         accepted_attempts=memory.read_accepted_attempts(),
                     )
                 )
-                tool_outputs = self._run_step_tool(request, step, grounding)
-                verified = self.tool_output_verifier.run(tool_outputs)
-                attempt = self._build_attempt(step, attempt_index, verified)
+                tool_contract = self._build_tool_contract(
+                    request=request,
+                    step=step,
+                    grounding=grounding,
+                    accepted_attempts=memory.read_accepted_attempts(),
+                )
+                decision = self.step_model.run(
+                    ExecutionStepModelInput(
+                        step=step,
+                        target_ref=step.target_ref or "global",
+                        tool_contract=tool_contract,
+                        history=step_history,
+                        last_error=last_error,
+                    )
+                )
+                attempt = self._run_and_verify_attempt(
+                    request=request,
+                    step=step,
+                    attempt_index=attempt_index,
+                    decision=decision,
+                )
                 attempts.append(attempt)
                 memory.record_attempt(attempt)
                 if attempt.accepted:
+                    break
+                step_history.append(
+                    ExecutionStepHistoryItem(
+                        attempt_index=attempt.attempt_index,
+                        tool_name=attempt.tool_name,
+                        accepted=attempt.accepted,
+                        verifier_note=attempt.verifier_note,
+                        error=attempt.error,
+                    )
+                )
+                last_error = attempt.error or attempt.verifier_note
+                if not decision.need_retry:
                     break
         log_kv(
             self.logger,
@@ -351,30 +664,207 @@ class EvidenceToolExecutionLoop:
         )
         return attempts
 
-    def _run_step_tool(
+    def _is_preparation_tool(self, tool_name: str) -> bool:
+        """Return whether a tool is a local preparation step that bypasses model decisions."""
+        return tool_name in self.preparation_tools
+
+    def _run_preparation_attempt(
+        self,
+        request: EvidenceAgentRequest,
+        step: EvidencePlanStep,
+        attempt_index: int,
+    ) -> ToolExecutionAttempt:
+        """Execute one preparation tool attempt without model argument generation."""
+        if step.tool_name != "nemotron_bbox_ocr_tool":
+            return ToolExecutionAttempt(
+                step_id=step.step_id,
+                tool_name=step.tool_name,
+                purpose=step.purpose,
+                attempt_index=attempt_index,
+                accepted=False,
+                verifier_note="tool_execution_error",
+                payload="",
+                artifact_paths=[],
+                error=f"Unsupported preparation tool: {step.tool_name}",
+                decision_mode="local_preparation",
+                decision_why="preparation_tool_is_executed_locally_without_model",
+                decision_tool_name=step.tool_name,
+                decision_tool_args={},
+                decision_raw_response="",
+            )
+        args = {
+            "evidence_goal": request.evidence_goal,
+            "case_dir": request.case_dir,
+            "png_stem": request.png_stem,
+            "gt_image_path": request.gt_image_path,
+            "generated_image_path": request.generated_image_path,
+        }
+        decision = ExecutionStepModelOutput(
+            tool_name=step.tool_name,
+            tool_args=args,
+            why="preparation_tool_is_executed_locally_without_model",
+            need_retry=True,
+            decision_mode="local_preparation",
+            raw_response="",
+        )
+        return self._run_and_verify_attempt(
+            request=request,
+            step=step,
+            attempt_index=attempt_index,
+            decision=decision,
+        )
+
+    def _build_tool_contract(
         self,
         request: EvidenceAgentRequest,
         step: EvidencePlanStep,
         grounding: GroundingResult,
+        accepted_attempts: list[ToolExecutionAttempt],
+    ) -> dict[str, Any]:
+        """Merge registry contracts with per-attempt runtime context."""
+        spec = self.tool_registry.get(step.tool_name)
+        latest_segment = self._find_latest_segment_payload(accepted_attempts)
+        latest_verify = self._find_latest_verify_payload(accepted_attempts)
+        latest_bbox_ocr = self._find_latest_bbox_ocr_payload(accepted_attempts)
+        refined_bbox = latest_verify.get("refined_box_xyxy_norm", [])
+        if not isinstance(refined_bbox, list) or len(refined_bbox) != 4:
+            refined_bbox = []
+        suggested_bbox = (
+            [float(v) for v in refined_bbox]
+            if refined_bbox
+            else (grounding.bbox_xyxy_norm or [0.0, 0.0, 1.0, 1.0])
+        )
+        return {
+            "input_contract": dict(spec.input_contract) if spec else {},
+            "output_contract": dict(spec.output_contract) if spec else {},
+            "suggested_bbox_xyxy_norm": suggested_bbox,
+            "axis_probe_candidates": [10.0, 15.0, 20.0],
+            "preferred_color_mode": "dominant",
+            "latest_segment_payload": latest_segment,
+            "latest_verify_payload": latest_verify,
+            "latest_bbox_ocr_payload": latest_bbox_ocr,
+            "runtime_context": {
+                "evidence_goal": request.evidence_goal,
+                "case_dir": request.case_dir,
+                "png_stem": request.png_stem,
+                "gt_image_path": request.gt_image_path,
+                "generated_image_path": request.generated_image_path,
+            },
+        }
+
+    def _find_latest_segment_payload(
+        self,
+        accepted_attempts: list[ToolExecutionAttempt],
+    ) -> dict[str, Any]:
+        """Return latest accepted segment payload if available."""
+        for attempt in reversed(accepted_attempts):
+            if attempt.tool_name != "segment_from_bbox":
+                continue
+            try:
+                parsed = json.loads(attempt.payload)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(parsed, dict):
+                return parsed
+        return {}
+
+    def _find_latest_verify_payload(
+        self,
+        accepted_attempts: list[ToolExecutionAttempt],
+    ) -> dict[str, Any]:
+        """Return latest accepted verify payload if available."""
+        for attempt in reversed(accepted_attempts):
+            if attempt.tool_name != "verify_tool":
+                continue
+            try:
+                parsed = json.loads(attempt.payload)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(parsed, dict):
+                return parsed
+        return {}
+
+    def _find_latest_bbox_ocr_payload(
+        self,
+        accepted_attempts: list[ToolExecutionAttempt],
+    ) -> dict[str, Any]:
+        """Return latest accepted bbox+ocr payload if available."""
+        for attempt in reversed(accepted_attempts):
+            if attempt.tool_name != "nemotron_bbox_ocr_tool":
+                continue
+            try:
+                parsed = json.loads(attempt.payload)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(parsed, dict):
+                return parsed
+        return {}
+
+    def _run_and_verify_attempt(
+        self,
+        request: EvidenceAgentRequest,
+        step: EvidencePlanStep,
+        attempt_index: int,
+        decision: ExecutionStepModelOutput,
+    ) -> ToolExecutionAttempt:
+        """Execute one model-produced tool decision and verify result."""
+        try:
+            tool_outputs = self._run_step_tool(request, step, decision)
+            verified = self.tool_output_verifier.run(tool_outputs)
+            return self._build_attempt(step, attempt_index, verified, decision)
+        except Exception as exc:  # noqa: BLE001
+            return ToolExecutionAttempt(
+                step_id=step.step_id,
+                tool_name=decision.tool_name or step.tool_name,
+                purpose=step.purpose,
+                attempt_index=attempt_index,
+                accepted=False,
+                verifier_note="tool_execution_error",
+                payload="",
+                artifact_paths=[],
+                error=str(exc),
+                decision_mode=decision.decision_mode,
+                decision_why=decision.why,
+                decision_tool_name=decision.tool_name or step.tool_name,
+                decision_tool_args=dict(decision.tool_args),
+                decision_raw_response=decision.raw_response,
+            )
+
+    def _run_step_tool(
+        self,
+        request: EvidenceAgentRequest,
+        step: EvidencePlanStep,
+        decision: ExecutionStepModelOutput,
     ) -> list[ToolOutput]:
         """Run one planned tool step and emit raw tool outputs."""
-        if step.tool_name == "nemotron_bbox_ocr_tool":
+        tool_name = decision.tool_name or step.tool_name
+        if tool_name == "nemotron_bbox_ocr_tool":
+            args = decision.tool_args
             return self.tool_runner.run(
                 ToolRunRequest(
-                    evidence_goal=request.evidence_goal,
-                    case_dir=request.case_dir,
-                    png_stem=request.png_stem,
-                    gt_image_path=request.gt_image_path,
-                    generated_image_path=request.generated_image_path,
+                    evidence_goal=str(args.get("evidence_goal", request.evidence_goal)),
+                    case_dir=str(args.get("case_dir", request.case_dir)),
+                    png_stem=str(args.get("png_stem", request.png_stem)),
+                    gt_image_path=str(args.get("gt_image_path", request.gt_image_path)),
+                    generated_image_path=str(
+                        args.get("generated_image_path", request.generated_image_path)
+                    ),
                 )
             )
-        if step.tool_name == "segment_from_bbox":
-            output_dir = Path(request.case_dir) / "tool_history" / f"segment_{request.png_stem}"
+        if tool_name == "segment_from_bbox":
+            args = decision.tool_args
+            image_path = self._require_arg(args, "image_path", tool_name)
+            bbox_xyxy_norm = self._require_bbox_arg(args, "bbox_xyxy_norm", tool_name)
+            output_dir_value = self._require_arg(args, "output_dir", tool_name)
+            label = self._require_arg(args, "label", tool_name)
+            output_dir = Path(
+                str(output_dir_value)
+            )
             result = self.segment_tool.run(
-                image_path=request.gt_image_path,
-                bbox_xyxy_norm=grounding.bbox_xyxy_norm or [0.0, 0.0, 1.0, 1.0],
+                image_path=str(image_path),
+                bbox_xyxy_norm=bbox_xyxy_norm,
                 output_dir=str(output_dir),
-                label=step.step_id,
+                label=str(label),
             )
             payload = json.dumps(
                 {
@@ -386,14 +876,87 @@ class EvidenceToolExecutionLoop:
                 },
                 ensure_ascii=False,
             )
-            return [ToolOutput(tool_name=step.tool_name, payload=payload)]
-        return [ToolOutput(tool_name=step.tool_name, payload="")]
+            return [ToolOutput(tool_name=tool_name, payload=payload)]
+        if tool_name == "axis_tool":
+            args = decision.tool_args
+            image_path = self._require_arg(args, "image_path", tool_name)
+            axis = self._require_arg(args, "axis", tool_name)
+            target_role = self._require_arg(args, "target_role", tool_name)
+            probe_values_raw = self._require_arg(args, "probe_values", tool_name)
+            output_dir_value = self._require_arg(args, "output_dir", tool_name)
+            ocr_tool_history_path = self._require_arg(args, "ocr_tool_history_path", tool_name)
+            if not isinstance(probe_values_raw, list):
+                raise ValueError("axis_tool requires probe_values as list[float]")
+            probe_values = [float(value) for value in probe_values_raw if isinstance(value, (int, float))]
+            if not probe_values:
+                raise ValueError("axis_tool requires non-empty probe_values from model")
+            result = self.axis_tool.run(
+                image_path=str(image_path),
+                axis=str(axis),
+                target_role=str(target_role),
+                probe_values=probe_values,
+                output_dir=str(output_dir_value),
+                ocr_tool_history_path=str(ocr_tool_history_path),
+            )
+            return [ToolOutput(tool_name=tool_name, payload=json.dumps(result, ensure_ascii=False))]
+        if tool_name == "verify_tool":
+            args = decision.tool_args
+            image_path = self._require_arg(args, "image_path", tool_name)
+            target_description = self._require_arg(args, "target_description", tool_name)
+            current_box_xyxy_norm = self._require_bbox_arg(args, "current_box_xyxy_norm", tool_name)
+            mask_path = self._require_arg(args, "mask_path", tool_name)
+            overlay_path = self._require_arg(args, "overlay_path", tool_name)
+            context = self._require_arg(args, "context", tool_name)
+            if not isinstance(context, dict):
+                raise ValueError("verify_tool requires context as object")
+            result = self.verify_tool.run(
+                image_path=str(image_path),
+                target_description=str(target_description),
+                current_box_xyxy_norm=current_box_xyxy_norm,
+                mask_path=str(mask_path),
+                overlay_path=str(overlay_path),
+                context=context,
+            )
+            return [ToolOutput(tool_name=tool_name, payload=json.dumps(result, ensure_ascii=False))]
+        if tool_name == "color_tool":
+            args = decision.tool_args
+            image_path = self._require_arg(args, "image_path", tool_name)
+            mask_path = self._require_arg(args, "mask_path", tool_name)
+            mode = self._require_arg(args, "mode", tool_name)
+            result = self.color_tool.run(
+                image_path=str(image_path),
+                mask_path=str(mask_path),
+                mode=str(mode),
+            )
+            return [ToolOutput(tool_name=tool_name, payload=json.dumps(result, ensure_ascii=False))]
+        raise ValueError(f"Unsupported tool_name in execution step: {tool_name}")
+
+    def _require_arg(self, args: dict[str, Any], key: str, tool_name: str) -> Any:
+        """Require one tool argument to be present and non-empty."""
+        if key not in args:
+            raise ValueError(f"{tool_name} missing required model arg: {key}")
+        value = args[key]
+        if value is None:
+            raise ValueError(f"{tool_name} received null model arg: {key}")
+        if isinstance(value, str) and not value.strip():
+            raise ValueError(f"{tool_name} received empty model arg: {key}")
+        return value
+
+    def _require_bbox_arg(self, args: dict[str, Any], key: str, tool_name: str) -> list[float]:
+        """Require normalized bbox arg in xyxy format."""
+        value = self._require_arg(args, key, tool_name)
+        if not isinstance(value, list) or len(value) != 4:
+            raise ValueError(f"{tool_name} requires {key} as list[float] with length 4")
+        if not all(isinstance(item, (int, float)) for item in value):
+            raise ValueError(f"{tool_name} requires numeric {key}")
+        return [float(item) for item in value]
 
     def _build_attempt(
         self,
         step: EvidencePlanStep,
         attempt_index: int,
         verified: list[VerifiedToolOutput],
+        decision: ExecutionStepModelOutput,
     ) -> ToolExecutionAttempt:
         """Convert verified outputs into one step-attempt record."""
         if not verified:
@@ -406,6 +969,11 @@ class EvidenceToolExecutionLoop:
                 verifier_note="verification_failed_no_output",
                 payload="",
                 artifact_paths=[],
+                decision_mode=decision.decision_mode,
+                decision_why=decision.why,
+                decision_tool_name=decision.tool_name or step.tool_name,
+                decision_tool_args=dict(decision.tool_args),
+                decision_raw_response=decision.raw_response,
             )
         primary = verified[0]
         artifact_paths = self._extract_paths(primary.payload)
@@ -418,6 +986,11 @@ class EvidenceToolExecutionLoop:
             verifier_note=primary.verifier_note,
             payload=primary.payload,
             artifact_paths=artifact_paths,
+            decision_mode=decision.decision_mode,
+            decision_why=decision.why,
+            decision_tool_name=decision.tool_name or step.tool_name,
+            decision_tool_args=dict(decision.tool_args),
+            decision_raw_response=decision.raw_response,
         )
 
     def _extract_paths(self, payload: str) -> list[str]:
@@ -537,6 +1110,7 @@ class EvidenceAgent:
             )
         step_attempts = self.execution_loop.run(request, plan, memory)
         records = self.formatter.run(request.evidence_goal, memory.read_accepted_attempts())
+        execution_stats = self._build_execution_stats(plan, step_attempts)
         evidence_items = [
             EvidenceItem(summary=record.summary, source=record.source)
             for record in records
@@ -547,6 +1121,7 @@ class EvidenceAgent:
             evidence_plan=plan,
             evidence_records=records,
             step_attempts=step_attempts,
+            execution_stats=execution_stats,
             evidence_artifact_path="",
         )
         artifact_path = Path(request.case_dir) / f"evidence_{request.png_stem}.json"
@@ -642,6 +1217,11 @@ class EvidenceAgent:
                     "payload": attempt.payload,
                     "artifact_paths": attempt.artifact_paths,
                     "error": attempt.error,
+                    "decision_mode": attempt.decision_mode,
+                    "decision_why": attempt.decision_why,
+                    "decision_tool_name": attempt.decision_tool_name,
+                    "decision_tool_args": attempt.decision_tool_args,
+                    "decision_raw_response": attempt.decision_raw_response,
                 }
                 for attempt in result.step_attempts
             ],
@@ -655,6 +1235,7 @@ class EvidenceAgent:
                 }
                 for record in result.evidence_records
             ],
+            "execution_stats": result.execution_stats,
             "memory": {
                 "attempt_count": len(memory.read_attempts()),
                 "accepted_attempt_count": len(memory.read_accepted_attempts()),
@@ -666,3 +1247,54 @@ class EvidenceAgent:
         }
         artifact_path.parent.mkdir(parents=True, exist_ok=True)
         artifact_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def _build_execution_stats(
+        self,
+        plan: EvidencePlan,
+        attempts: list[ToolExecutionAttempt],
+    ) -> dict[str, Any]:
+        """Compute step-level success/retry/failure aggregates for this run."""
+        if not plan.steps:
+            return {
+                "step_success_rate": 0.0,
+                "retry_rate": 0.0,
+                "total_steps": 0,
+                "total_attempts": len(attempts),
+                "common_failure_reasons": [],
+            }
+
+        attempts_by_step: dict[str, list[ToolExecutionAttempt]] = {}
+        for attempt in attempts:
+            attempts_by_step.setdefault(attempt.step_id, []).append(attempt)
+
+        successful_steps = 0
+        retried_steps = 0
+        failure_reason_counts: dict[str, int] = {}
+        for step in plan.steps:
+            step_attempts = attempts_by_step.get(step.step_id, [])
+            if any(item.accepted for item in step_attempts):
+                successful_steps += 1
+            if len(step_attempts) > 1:
+                retried_steps += 1
+            for item in step_attempts:
+                if item.accepted:
+                    continue
+                reason = (item.error or item.verifier_note or "unknown_failure").strip()
+                failure_reason_counts[reason] = failure_reason_counts.get(reason, 0) + 1
+
+        total_steps = len(plan.steps)
+        common_failure_reasons = [
+            {"reason": reason, "count": count}
+            for reason, count in sorted(
+                failure_reason_counts.items(),
+                key=lambda pair: pair[1],
+                reverse=True,
+            )[:3]
+        ]
+        return {
+            "step_success_rate": successful_steps / total_steps,
+            "retry_rate": retried_steps / total_steps,
+            "total_steps": total_steps,
+            "total_attempts": len(attempts),
+            "common_failure_reasons": common_failure_reasons,
+        }

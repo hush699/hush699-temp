@@ -207,3 +207,473 @@ Next recommended task
 - Migrate OCR execution fully in-repo (remove external wrapper dependency) if a self-contained GitHub package is required.
 - Verify the real `CodeGenerator` against a live provider by setting environment variables and running a targeted integration check.
 - Add explicit failure-path tests for HTTP errors and malformed provider responses before broadening model support.
+
+Update - 2026-04-21 (Model-guided execution loop)
+-------------------------------------------------
+Current status
+- Added step-level model-guided execution loop inside `EvidenceToolExecutionLoop`: `ExecutionStepModel` now decides `tool_name + tool_args + need_retry` for each step attempt.
+- Added one-step closed loop wiring: `planner step -> ExecutionStepModel args -> ToolRunner/segment tool execution -> ToolOutputVerifier acceptance -> EvidenceMemory record`.
+- Added bounded retry behavior: at most one retry per step (`max_attempts_per_step` capped to 2 in-loop), with verifier failure fed back through `last_error` and `history`.
+- Added execution stats to evidence outputs: `step_success_rate`, `retry_rate`, `total_steps`, `total_attempts`, `common_failure_reasons`.
+- Tool scope remains restricted to exactly two tools: `nemotron_bbox_ocr_tool` and `segment_from_bbox`.
+
+Files created or changed
+- `src/schemas/core.py`
+- `src/modules/evidence_agent.py`
+- `src/prompts/execution_step_prompt.py` (new)
+- `src/verification/tool_output_verifier.py`
+- `tests/test_evidence_agent.py`
+- `tests/test_tool_output_verifier.py` (new)
+- `build.txt`
+
+Current interfaces
+- Added `ExecutionStepHistoryItem`, `ExecutionStepModelInput`, `ExecutionStepModelOutput` schemas.
+- `EvidenceAgentResult` now includes `execution_stats: dict[str, Any]`.
+- `EvidenceToolExecutionLoop.__init__(..., step_model: ExecutionStepModel | None = None, ...)`.
+- New `ExecutionStepModel.run(model_input: ExecutionStepModelInput) -> ExecutionStepModelOutput`.
+
+Known limitations
+- Step-model runtime currently reuses planner model env toggles (`CHARTCRAFT_ENABLE_PLANNER_MODEL`, planner model name/temperature); no dedicated execution-model config yet.
+- Verifier applies minimal contract checks and does not yet perform semantic correctness checks (e.g., mask quality, OCR confidence thresholds).
+- Execution stats are per-run artifact stats; no cross-case aggregate batch report yet.
+
+Next recommended task
+- Add dedicated execution-model env config (`CHARTCRAFT_ENABLE_EXECUTION_MODEL`, model name/temperature) decoupled from planner.
+- Add stricter verifier acceptance criteria and structured failure taxonomy for better retry guidance.
+- Add batch-level aggregation CLI/report for success/retry/failure metrics across cases.
+
+Update - 2026-04-22 (Execution model config decoupled)
+------------------------------------------------------
+Current status
+- Added execution-step specific model configuration loaders in `src/execution/config.py`:
+  - `load_execution_model_enabled()` from `CHARTCRAFT_ENABLE_EXECUTION_MODEL`
+  - `load_execution_model_name()` from `CHARTCRAFT_EXECUTION_MODEL_NAME` (fallback `CHARTCRAFT_MODEL_NAME`)
+  - `load_execution_temperature()` from `CHARTCRAFT_EXECUTION_TEMPERATURE` (fallback `CHARTCRAFT_MODEL_TEMPERATURE`)
+- `ExecutionStepModel` now uses execution-specific switches and no longer reuses planner toggles.
+- `EvidencePlanner` remains on planner-specific switches (`CHARTCRAFT_ENABLE_PLANNER_MODEL`, planner model name, planner temperature).
+- Added/updated tests for both planner and execution config fallbacks/enabled flags.
+
+Files created or changed
+- `src/execution/config.py`
+- `src/modules/evidence_agent.py`
+- `tests/test_code_generator.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- New config interfaces:
+  - `load_execution_model_name() -> str`
+  - `load_execution_temperature() -> float`
+  - `load_execution_model_enabled() -> bool`
+- `ExecutionStepModel` auto-client branch now resolves model name/temperature/enable from execution config.
+
+Known limitations
+- Planner and execution still share provider connection settings (`CHARTCRAFT_MODEL_PROVIDER`, API key, base URL) via `load_code_generator_config()`; only enable/name/temperature are decoupled.
+- No dedicated CLI flag yet to toggle execution-model mode per run.
+
+Next recommended task
+- Add a small debug output in evidence artifact for which model mode each step used (`model` vs `fallback`) to ease troubleshooting.
+- Consider provider-level decoupling for execution model if planner and execution need different backends.
+
+Update - 2026-04-22 (Retry cap=3 + tool path config)
+-----------------------------------------------------
+Current status
+- Evidence execution loop now supports up to 3 attempts per step (max two retries), replacing the previous cap of 2.
+- `PlanningConstraints.max_attempts_per_step` default updated from `2` to `3` to align default behavior with new retry cap.
+- OCR tool hardcoded absolute default path was removed from `OcrFromBboxesTool`.
+- OCR runtime paths are now configuration-driven via environment-backed loaders:
+  - `load_ocr_script_path()` from `CHARTCRAFT_OCR_SCRIPT_PATH`
+  - `load_ocr_python_executable()` from `CHARTCRAFT_OCR_PYTHON_EXECUTABLE` (fallback current interpreter)
+- `OcrFromBboxesTool` now fails fast with explicit guidance when OCR script path is not configured.
+
+Files created or changed
+- `src/execution/config.py`
+- `src/schemas/core.py`
+- `src/modules/evidence_agent.py`
+- `src/tools/ocr_from_bboxes_tool.py`
+- `tests/test_code_generator.py`
+- `tests/test_evidence_agent.py`
+- `tests/test_ocr_from_bboxes_tool.py`
+- `build.txt`
+
+Current interfaces
+- Added config interfaces:
+  - `load_ocr_script_path() -> str`
+  - `load_ocr_python_executable() -> str`
+- Updated defaults:
+  - `PlanningConstraints.max_attempts_per_step = 3`
+  - `EvidenceToolExecutionLoop.__init__(..., max_attempts_per_step: int = 3, ...)`
+- Execution cap behavior:
+  - loop runtime cap now uses `min(3, max(1, request.planning_constraints.max_attempts_per_step))`.
+
+Known limitations
+- Only OCR script path was migrated in this task; additional external tool path knobs (if introduced later) still need explicit config loaders.
+- Retry policy is now count-based (up to 3 attempts) but still does not include failure-type-aware retry gating.
+
+Next recommended task
+- Add `decision_mode`/`decision_why` into persisted `step_attempts` to inspect whether each attempt used model vs fallback arguments.
+- When axis/color/verify tools are integrated, define their path/runtime config loaders up front to avoid reintroducing hardcoded local paths.
+
+Update - 2026-04-22 (OCR rollback on request)
+--------------------------------------------
+Current status
+- Reverted OCR path-configuration refactor per user request.
+- `OcrFromBboxesTool` now restores previous behavior with default script fallback path:
+  `D:\Research\2-ChartAgent\OCR-text\run_ocr.py`.
+- Removed OCR-specific config loader additions from `src/execution/config.py`.
+- Removed OCR config tests that were added in the prior change.
+- Kept non-OCR changes requested earlier intact (execution loop attempt cap up to 3).
+
+Files created or changed
+- `src/tools/ocr_from_bboxes_tool.py`
+- `src/execution/config.py`
+- `tests/test_code_generator.py`
+- `tests/test_ocr_from_bboxes_tool.py`
+- `build.txt`
+
+Known limitations
+- OCR script fallback remains a machine-local absolute path and may not be portable across environments.
+
+Update - 2026-04-22 (Axis/Verify/Color tool-chain integration)
+-------------------------------------------------------------
+Current status
+- Integrated three additional evidence tools into the current execution loop without adding a duplicate chart detection tool:
+  - `axis_tool` (upstream `analyze_axis_scale`)
+  - `verify_tool` (upstream `verify_segment_target`)
+  - `color_tool` (upstream `get_mask_color`)
+- Kept existing `nemotron_bbox_ocr_tool` as the detection front-end (no new `chart_tool` in this repo).
+- Added upstream subprocess bridge to call existing Tool_Use_V1 functions via configurable runtime root/python.
+- Extended default tool registry contracts for `axis_tool`, `verify_tool`, and `color_tool`.
+- Extended `EvidenceToolExecutionLoop` dispatch to run these tools and serialize outputs as structured `ToolOutput` payloads.
+- Extended deterministic planner fallback sequencing:
+  - axis-focused goals can include `axis_tool`
+  - region/color goals can chain `segment_from_bbox -> verify_tool -> color_tool`
+- Extended verifier acceptance rules for the three new tool payload schemas.
+
+Files created or changed
+- `src/tools/upstream_tool_bridge.py` (new)
+- `src/tools/axis_tool.py` (new)
+- `src/tools/verify_tool.py` (new)
+- `src/tools/color_tool.py` (new)
+- `src/tools/__init__.py`
+- `src/tools/tool_registry.py`
+- `src/modules/evidence_agent.py`
+- `src/verification/tool_output_verifier.py`
+- `tests/test_tool_registry.py`
+- `tests/test_tool_output_verifier.py`
+- `build.txt`
+
+Current interfaces
+- New wrappers:
+  - `AxisTool.run(image_path, axis='y', target_role='min', probe_values=None, output_dir=None) -> dict`
+  - `VerifyTool.run(image_path, target_description, current_box_xyxy_norm, mask_path, overlay_path, context=None) -> dict`
+  - `ColorTool.run(image_path, mask_path, mode='dominant_and_mean') -> dict`
+- New bridge:
+  - `call_upstream_tool(module_name, function_name, kwargs) -> dict`
+- Updated execution loop constructor:
+  - optional dependencies for `axis_tool`, `verify_tool`, `color_tool`.
+
+Known limitations
+- Upstream tool invocation currently runs in subprocess and depends on external Tool_Use_V1 runtime availability.
+- Verify-driven bbox refinement is persisted and exposed for downstream use, but full automatic re-segmentation branching policy is still heuristic/planner-dependent.
+
+Next recommended task
+- Add a deterministic fallback pattern that explicitly inserts an extra `segment_from_bbox` after `verify_tool` when `needs_refinement=true` (bounded by `max_attempts_per_step=3`) for a tighter SAM-verify refinement loop.
+
+Update - 2026-04-22 (Localize axis/verify/color tools, remove bridge)
+------------------------------------------------------------------
+Current status
+- Replaced external upstream bridge calls with local in-repo tool implementations for:
+  - `src/tools/axis_tool.py`
+  - `src/tools/verify_tool.py`
+  - `src/tools/color_tool.py`
+- Removed `src/tools/upstream_tool_bridge.py`; tools no longer subprocess into another project.
+- `axis_tool` now parses local OCR-enriched history (`ocr_tool_history_path`) and computes tick evidence locally.
+- `verify_tool` now performs local mask usability checks (bbox IoU + refined bbox suggestion) and writes isolated crop.
+- `color_tool` now computes dominant/mean mask colors locally from image+mask arrays.
+- Execution loop contract wiring now carries latest bbox+ocr payload into axis tool args (`ocr_tool_history_path`).
+
+Files created or changed
+- `src/tools/axis_tool.py`
+- `src/tools/verify_tool.py`
+- `src/tools/color_tool.py`
+- `src/modules/evidence_agent.py`
+- `src/tools/tool_registry.py`
+- `src/tools/__init__.py`
+- `src/verification/tool_output_verifier.py`
+- `tests/test_local_tools.py` (new)
+- `build.txt`
+- Removed: `src/tools/upstream_tool_bridge.py`
+
+Known limitations
+- Local `verify_tool` is currently heuristic (mask geometry based) and not yet model-semantic verification.
+- Axis analysis quality depends on availability/quality of OCR-enriched detection labels.
+
+Next recommended task
+- Implement explicit verify-refine loop policy: if `verify_tool.needs_refinement=true`, force another `segment_from_bbox` attempt (bounded by max attempts).
+
+Update - 2026-04-22 (Execution-only case runner for loop debugging)
+-------------------------------------------------------------------
+Current status
+- Added an execution-only runner that skips `EvidencePlanner` and runs `EvidenceToolExecutionLoop` directly from a prepared case manifest.
+- New module `src/execution/execution_only_runner.py` reads `output/tool_test/<case>/case_manifest.json`, builds a mock one-pass `EvidencePlan` from `plan_steps`, and executes tools with existing verifier/runtime.
+- Runner writes a dedicated artifact `execution_only_<case_id>.json` into the same case directory, including plan, step attempts, evidence records, and execution stats.
+- This supports focused debugging for loop behavior without changing planner logic.
+
+Files created or changed
+- `src/execution/execution_only_runner.py` (new)
+- `tests/test_execution_only_runner.py` (new)
+- `build.txt`
+
+Current interfaces
+- `load_case_manifest(case_dir: Path) -> dict[str, Any]`
+- `build_mock_plan_from_manifest(case_id: str, manifest: dict[str, Any], tool_registry: ToolRegistry) -> EvidencePlan`
+- `run_execution_only_case(case_dir: str) -> Path`
+- `run(argv: list[str] | None = None) -> int` as CLI entry
+
+Known limitations
+- Runner currently uses `manifest.plan_steps` field name directly (no alias such as `single_pass_steps`).
+- Execution-only artifact schema is debug-focused and not yet unified with full `evidence_<png_stem>.json`.
+
+Next recommended task
+- Run one real case with execution model enabled to validate step-arg generation and retry behavior independently from planner outputs.
+
+Update - 2026-04-22 (Axis/Color model-interaction alignment)
+------------------------------------------------------------
+Current status
+- Aligned execution-step prompting for `axis_tool` and `color_tool` with upstream V3 interaction style (parameter-first model guidance).
+- `ExecutionStepPromptBuilder` now explicitly instructs model behavior:
+  - axis step should provide `axis='y'`, `target_role='min'`, and non-empty `probe_values`
+  - axis step should reuse `ocr_tool_history_path` when available
+  - color step should use latest segment mask and prefer `mode='dominant'`
+- `ExecutionStepModel` now normalizes model-produced tool args with tool-specific guards:
+  - axis args auto-fill required fields and fallback probe values if omitted
+  - color args auto-fill mask/image and normalize mode to allowed values
+- `EvidenceToolExecutionLoop` now injects axis/color decision hints into tool contract:
+  - `axis_probe_candidates=[10.0, 15.0, 20.0]`
+  - `preferred_color_mode='dominant'`
+- Deterministic fallback was updated accordingly:
+  - axis fallback uses non-empty probe candidates
+  - color fallback default mode changed to `dominant`
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema field changes.
+- Internal execution-step behavior changes:
+  - `ExecutionStepModel._normalize_model_tool_args(...)` (new internal helper)
+  - tool contract now carries axis/color decision hints for model step prompting.
+
+Known limitations
+- Axis step still uses fixed probe candidate defaults (`[10, 15, 20]`) rather than dynamically deriving probes from parsed tick distributions.
+- Decision provenance (`model` vs `fallback`) is still not persisted into `step_attempts`.
+
+Next recommended task
+- Persist `decision_mode` + `decision_why` in `step_attempts` for per-step debugging clarity.
+- Add verify-driven hard-loop policy so `needs_refinement=true` forces next segmentation attempt with refined bbox (bounded by max attempts).
+
+Update - 2026-04-22 (Remove model-path auto-arg backfill)
+---------------------------------------------------------
+Current status
+- Removed execution-model output normalization/backfill on the model decision path.
+- `ExecutionStepModel._parse_model_output(...)` now keeps `tool_args` exactly as returned by the model (no silent auto-fill for axis/color args).
+- Deterministic fallback behavior remains unchanged and is still used only when model path is disabled or fails.
+- This prevents hidden default injection from being mistaken as model-produced parameters during execution debugging.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Runtime behavior change:
+  - model path no longer auto-completes `axis_tool`/`color_tool` args.
+
+Known limitations
+- Attempt artifacts still do not persist explicit decision provenance (`model` vs `fallback`) or raw model args snapshot.
+
+Next recommended task
+- Add `decision_mode`, `decision_why`, and `raw_model_tool_args` into persisted `step_attempts` for transparent traceability.
+
+Update - 2026-04-22 (Execution model failure now hard-fails)
+------------------------------------------------------------
+Current status
+- Changed execution-step model behavior to fail-fast in model mode.
+- When execution model is enabled and model invocation/parsing fails, `ExecutionStepModel.run(...)` now raises an error immediately.
+- Removed the previous silent fallback from model path to deterministic fallback for this failure case.
+- Deterministic fallback path is still used only when execution model mode is disabled.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Runtime behavior change:
+  - `ExecutionStepModel.run(...)` now throws on model-path failure instead of logging-and-fallback.
+
+Known limitations
+- Attempt artifacts still do not persist explicit decision provenance (`model` vs `fallback`) and raw model args.
+
+Next recommended task
+- Persist `decision_mode` and raw/final args in `step_attempts` so each step can be audited for true model outputs.
+
+Update - 2026-04-22 (Execution-only runner now forbids non-model fallback)
+-------------------------------------------------------------------------
+Current status
+- Added hard guard in execution-only runner: model mode must be enabled and initialized before any step execution.
+- `run_execution_only_case(...)` now raises immediately when execution model is disabled/unavailable, instead of silently allowing deterministic fallback.
+- This ensures execution-only debugging reflects true model-driven decisions only.
+- Added execution-step model status accessors for runtime checks:
+  - `ExecutionStepModel.model_enabled`
+  - `ExecutionStepModel.model_disable_reason`
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `src/execution/execution_only_runner.py`
+- `tests/test_execution_only_runner.py`
+- `build.txt`
+
+Current interfaces
+- New `ExecutionStepModel` public properties:
+  - `model_enabled: bool`
+  - `model_disable_reason: str`
+
+Known limitations
+- Step artifacts still do not persist explicit decision provenance (`model` vs fallback) and raw model args snapshots.
+
+Next recommended task
+- Add `decision_mode` and raw/final args into persisted `step_attempts` for transparent per-step auditability.
+
+Update - 2026-04-22 (Strict required args in tool execution)
+------------------------------------------------------------
+Current status
+- Tightened execution-step tool invocation to require model-provided args for key tools.
+- Removed runtime default backfills for:
+  - `segment_from_bbox` (`image_path`, `bbox_xyxy_norm`, `output_dir`, `label`)
+  - `axis_tool` (`image_path`, `axis`, `target_role`, `probe_values`, `output_dir`, `ocr_tool_history_path`)
+  - `verify_tool` (`image_path`, `target_description`, `current_box_xyxy_norm`, `mask_path`, `overlay_path`, `context`)
+  - `color_tool` (`image_path`, `mask_path`, `mode`)
+- Added strict validators (`_require_arg`, `_require_bbox_arg`) so missing/invalid args now fail the attempt instead of silently using defaults.
+- Added interface test confirming model mode with empty args no longer auto-fills and correctly records a failed attempt.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal behavior change:
+  - `_run_step_tool(...)` now enforces required args for axis/segment/verify/color calls.
+
+Known limitations
+- `nemotron_bbox_ocr_tool` path still allows request-based defaults (by design for fixed first step behavior).
+- Step artifacts still do not persist raw model args snapshots for direct audit.
+
+Next recommended task
+- Persist `raw_model_tool_args` and `final_tool_args` into `step_attempts` for strict traceability of model decisions.
+
+Update - 2026-04-22 (Persist raw model responses per execution step)
+-------------------------------------------------------------------
+Current status
+- Added step-level decision provenance fields to execution attempts so model outputs are auditable:
+  - `decision_mode`
+  - `decision_why`
+  - `decision_tool_name`
+  - `decision_tool_args`
+  - `decision_raw_response`
+- `ExecutionStepModelOutput` now carries:
+  - `decision_mode`
+  - `raw_response`
+- In model mode, raw LLM content is persisted as `decision_raw_response` on each step attempt.
+- In fallback mode, decision metadata is still persisted with `decision_mode='fallback'`.
+- Evidence artifacts and execution-only artifacts now include these decision fields in `step_attempts`.
+
+Files created or changed
+- `src/schemas/core.py`
+- `src/modules/evidence_agent.py`
+- `src/execution/execution_only_runner.py`
+- `build.txt`
+
+Current interfaces
+- Schema extension:
+  - `ToolExecutionAttempt` now includes decision metadata fields.
+  - `ExecutionStepModelOutput` now includes decision metadata fields.
+
+Known limitations
+- When model call fails before receiving content, `decision_raw_response` will be empty for that failed attempt.
+
+Next recommended task
+- Add explicit strict-stop behavior (halt remaining steps after first failed step) in execution-only debugging mode to reduce cascading noise.
+
+Update - 2026-04-22 (Execution-only reliability fixes: proxy diagnosis + strict-contract alignment)
+---------------------------------------------------------------------------------------------
+Current status
+- Stabilized `nemotron_bbox_ocr_tool` execution flow against Windows tmp-file cleanup failures.
+- `ToolRunner` tmp bbox JSON cleanup now logs and continues on `OSError` instead of failing the whole step.
+- Aligned tool registry input contracts with strict runtime arg validators in execution loop.
+- `ExecutionStepPromptBuilder` now explicitly requires all required contract keys and disallows empty required path/text fields.
+- Re-ran execution-only case (`output/tool_test/errorpoint_14`) with proxy temporarily unset; all 5 plan steps executed and verified in one pass.
+
+Files created or changed
+- `src/tools/tool_runner.py`
+- `src/tools/tool_registry.py`
+- `src/prompts/execution_step_prompt.py`
+- `tests/test_tool_registry.py`
+- `tests/test_tool_runner.py`
+- `build.txt`
+
+Current interfaces
+- No public schema signature changes.
+- Runtime behavior changes:
+  - `ToolRunner.run(...)` no longer hard-fails when tmp cleanup unlink fails.
+  - Registry contracts now mark the following execution-loop-required args as required:
+    - `segment_from_bbox.label`
+    - `axis_tool.axis|target_role|probe_values|output_dir|ocr_tool_history_path`
+    - `verify_tool.context`
+    - `color_tool.mode`
+
+Known limitations
+- Execution-only run still requires model mode and external model connectivity.
+- Network/proxy misconfiguration (e.g., `HTTP_PROXY/HTTPS_PROXY/ALL_PROXY=127.0.0.1:9`) can still fail model calls before step execution.
+- Current execution-only runner still executes downstream steps even if an upstream step fails (no strict-stop mode yet).
+
+Next recommended task
+- Add optional strict-stop policy in execution-only runner (halt after first failed step) for cleaner debugging.
+- Add a preflight env/network check in execution-only runner to surface proxy/connectivity issues before loop start.
+
+Update - 2026-04-22 (Preparation tool runs locally before model-guided steps)
+-----------------------------------------------------------------------
+Current status
+- Updated `EvidenceToolExecutionLoop` so preparation-layer tools are executed locally without model argument generation.
+- Added preparation tool set (currently `nemotron_bbox_ocr_tool`) in execution loop runtime.
+- For preparation steps, loop now runs: local tool execution -> verifier -> memory record, with retry bounded by `max_attempts_per_step`.
+- Non-preparation steps (`axis_tool`, `segment_from_bbox`, `verify_tool`, `color_tool`) remain model-guided per-step.
+- Verified on `execution_only_errorpoint_14`: step 1 now records `decision_mode=local_preparation`; steps 2-5 remain `decision_mode=model`.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal behavior change in `EvidenceToolExecutionLoop.run(...)`:
+  - branches preparation tools away from `ExecutionStepModel`.
+- New internal helpers:
+  - `_is_preparation_tool(tool_name: str) -> bool`
+  - `_run_preparation_attempt(request, step, attempt_index) -> ToolExecutionAttempt`
+
+Known limitations
+- Preparation tool set is currently static (`{"nemotron_bbox_ocr_tool"}`) and not yet registry-driven.
+- Grounding for downstream steps still depends on payload carrying `grounding_bbox_xyxy_norm`; if absent, fallback may still be full-image bbox.
+
+Next recommended task
+- Promote preparation-tool tagging into `ToolRegistry` metadata (`is_preparation`) to avoid hardcoded names.
+- Add optional auto-prefetch policy: if downstream step requires bbox context and none exists, run preparation tool once before model step.

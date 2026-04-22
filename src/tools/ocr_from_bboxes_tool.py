@@ -103,4 +103,3 @@ class OcrFromBboxesTool:
             num_items=result.num_items,
         )
         return result
-

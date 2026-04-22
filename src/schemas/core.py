@@ -112,7 +112,7 @@ class PlanningConstraints:
     """Boundaries used by planner and execution loop."""
 
     max_steps: int = 3
-    max_attempts_per_step: int = 2
+    max_attempts_per_step: int = 3
     allow_segmentation: bool = True
 
 
@@ -205,6 +205,45 @@ class ToolExecutionAttempt:
     payload: str
     artifact_paths: List[str] = field(default_factory=list)
     error: str = ""
+    decision_mode: str = ""
+    decision_why: str = ""
+    decision_tool_name: str = ""
+    decision_tool_args: dict[str, Any] = field(default_factory=dict)
+    decision_raw_response: str = ""
+
+
+@dataclass(slots=True)
+class ExecutionStepHistoryItem:
+    """Compact history record passed back into the execution step model."""
+
+    attempt_index: int
+    tool_name: str
+    accepted: bool
+    verifier_note: str
+    error: str = ""
+
+
+@dataclass(slots=True)
+class ExecutionStepModelInput:
+    """Structured input for model-guided tool argument generation."""
+
+    step: EvidencePlanStep
+    target_ref: str
+    tool_contract: dict[str, Any] = field(default_factory=dict)
+    history: List[ExecutionStepHistoryItem] = field(default_factory=list)
+    last_error: str = ""
+
+
+@dataclass(slots=True)
+class ExecutionStepModelOutput:
+    """Structured output produced by the execution step model."""
+
+    tool_name: str
+    tool_args: dict[str, Any] = field(default_factory=dict)
+    why: str = ""
+    need_retry: bool = True
+    decision_mode: str = ""
+    raw_response: str = ""
 
 
 @dataclass(slots=True)
@@ -235,6 +274,7 @@ class EvidenceAgentResult:
     evidence_plan: EvidencePlan | None = None
     evidence_records: List[EvidenceRecord] = field(default_factory=list)
     step_attempts: List[ToolExecutionAttempt] = field(default_factory=list)
+    execution_stats: dict[str, Any] = field(default_factory=dict)
     evidence_artifact_path: str = ""
 
 

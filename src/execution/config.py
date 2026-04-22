@@ -95,3 +95,37 @@ def load_planner_model_enabled() -> bool:
     load_dotenv_file()
     raw_value = os.getenv("CHARTCRAFT_ENABLE_PLANNER_MODEL", "0").strip().lower()
     return raw_value in {"1", "true", "yes", "on"}
+
+
+def load_execution_model_name() -> str:
+    """Load execution model name, falling back to the default model name."""
+    load_dotenv_file()
+    execution_model = os.getenv("CHARTCRAFT_EXECUTION_MODEL_NAME", "").strip()
+    if execution_model:
+        return execution_model
+
+    default_model = os.getenv("CHARTCRAFT_MODEL_NAME", "").strip()
+    if default_model:
+        return default_model
+
+    raise ValueError(
+        "Missing model name. Set CHARTCRAFT_EXECUTION_MODEL_NAME or CHARTCRAFT_MODEL_NAME."
+    )
+
+
+def load_execution_temperature() -> float:
+    """Load execution temperature, falling back to the default model temperature."""
+    load_dotenv_file()
+    execution_temperature = os.getenv("CHARTCRAFT_EXECUTION_TEMPERATURE", "").strip()
+    if execution_temperature:
+        return float(execution_temperature)
+
+    default_temperature = os.getenv("CHARTCRAFT_MODEL_TEMPERATURE", "0.0").strip() or "0.0"
+    return float(default_temperature)
+
+
+def load_execution_model_enabled() -> bool:
+    """Return whether model-backed execution-step generation is enabled."""
+    load_dotenv_file()
+    raw_value = os.getenv("CHARTCRAFT_ENABLE_EXECUTION_MODEL", "0").strip().lower()
+    return raw_value in {"1", "true", "yes", "on"}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang='zh'>
+<head>
+  <meta charset='utf-8'/>
+  <title>Execution Flow Report - errorpoint_14</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f7f9fc; color: #1f2937; }
+    h1,h2 { margin: 0 0 12px 0; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; vertical-align: top; }
+    th { background: #f3f4f6; text-align: left; }
+    .ok { color: #065f46; font-weight: 700; }
+    .bad { color: #991b1b; font-weight: 700; }
+    pre { white-space: pre-wrap; word-break: break-word; margin: 8px 0 0 0; background: #0b1020; color: #e5e7eb; padding: 10px; border-radius: 8px; }
+    .kv { display:grid; grid-template-columns: 220px 1fr; gap: 6px 10px; font-size:14px; }
+    .k { color:#374151; font-weight:600; }
+    .v { color:#111827; }
+  </style>
+</head>
+<body>
+  <h1>Execution Flow Report: errorpoint_14</h1>
+  <div class='card'>
+    <h2>Summary</h2>
+    <div class='kv'>
+      <div class='k'>Case ID</div><div class='v'>errorpoint_14</div>
+      <div class='k'>Input PNG</div><div class='v'>D:\Research\2-ChartAgent\0_ChartCraft\output\tool_test\errorpoint_14\ref.png</div>
+      <div class='k'>Total Steps</div><div class='v'>5</div>
+      <div class='k'>Total Attempts</div><div class='v'>5</div>
+      <div class='k'>Step Success Rate</div><div class='v'>1.0</div>
+      <div class='k'>Retry Rate</div><div class='v'>0.0</div>
+      <div class='k'>Common Failure Reasons</div><div class='v'>[]</div>
+    </div>
+  </div>
+
+  <div class='card'>
+    <h2>Plan (Single Pass)</h2>
+    <table>
+      <thead><tr><th>#</th><th>step_id</th><th>tool_name</th><th>target_ref</th><th>purpose</th></tr></thead>
+      <tbody><tr><td>1</td><td>mock_step_1_nemotron_bbox_ocr_tool</td><td>nemotron_bbox_ocr_tool</td><td>global</td><td>Extract chart element bboxes and OCR text evidence from gt image.</td></tr><tr><td>2</td><td>mock_step_2_axis_tool</td><td>axis_tool</td><td>axis</td><td>Analyze axis ticks/scale and produce axis-focused evidence artifacts.</td></tr><tr><td>3</td><td>mock_step_3_segment_from_bbox</td><td>segment_from_bbox</td><td>region</td><td>Run SAM segmentation over grounded bbox and export mask/overlay artifacts.</td></tr><tr><td>4</td><td>mock_step_4_verify_tool</td><td>verify_tool</td><td>region</td><td>Verify segmented target usability and optionally refine bbox.</td></tr><tr><td>5</td><td>mock_step_5_color_tool</td><td>color_tool</td><td>region</td><td>Extract dominant/mean colors from segmented mask region.</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class='card'>
+    <h2>Attempts (Execution Timeline)</h2>
+    <table>
+      <thead><tr><th>step_id</th><th>tool</th><th>try</th><th>accepted</th><th>verifier_note</th><th>error</th><th>quick_view</th><th>payload</th></tr></thead>
+      <tbody><tr><td>mock_step_1_nemotron_bbox_ocr_tool</td><td>nemotron_bbox_ocr_tool</td><td>1</td><td class='ok'>True</td><td>verified_bbox_ocr_payload</td><td></td><td>ocr_items=15</td><td><details><summary>payload</summary><pre>{
+  &quot;tool_history_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_ocr_errorpoint_14.json&quot;,
+  &quot;labeled_image_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_labeled_errorpoint_14.png&quot;,
+  &quot;ocr_tool_history_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_ocr_errorpoint_14.json&quot;,
+  &quot;ocr_crops_dir&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\ocr_crops_errorpoint_14&quot;,
+  &quot;num_detections&quot;: 15,
+  &quot;num_ocr_items&quot;: 15
+}</pre></details></td></tr><tr><td>mock_step_2_axis_tool</td><td>axis_tool</td><td>1</td><td class='ok'>True</td><td>verified_axis_payload</td><td></td><td></td><td><details><summary>payload</summary><pre>{
+  &quot;image_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png&quot;,
+  &quot;axis&quot;: &quot;y&quot;,
+  &quot;target_role&quot;: &quot;min&quot;,
+  &quot;visible_ticks&quot;: [],
+  &quot;tick_step&quot;: 0.0,
+  &quot;tick_items&quot;: [],
+  &quot;estimated_axis_min&quot;: null,
+  &quot;probe_values&quot;: [],
+  &quot;axis_focus_path&quot;: null,
+  &quot;axis_focus_guided_path&quot;: null,
+  &quot;guidance&quot;: {
+    &quot;local_axis_analysis&quot;: true,
+    &quot;preserve_visible_tick_labels&quot;: true,
+    &quot;suggest_setting_explicit_ticks&quot;: false
+  }
+}</pre></details></td></tr><tr><td>mock_step_3_segment_from_bbox</td><td>segment_from_bbox</td><td>1</td><td class='ok'>True</td><td>verified_segment_payload</td><td></td><td>bbox=[0.0, 0.0, 1.0, 1.0] | mask=D:\Research\2-ChartAgent\0_ChartCraft\output\tool_test\errorpoint_14\region_mask.png</td><td><details><summary>payload</summary><pre>{
+  &quot;summary_json_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_from_bbox.json&quot;,
+  &quot;mask_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png&quot;,
+  &quot;overlay_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_overlay.png&quot;,
+  &quot;mask_area_pixels&quot;: 953591,
+  &quot;grounding_bbox_xyxy_norm&quot;: [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+  ]
+}</pre></details></td></tr><tr><td>mock_step_4_verify_tool</td><td>verify_tool</td><td>1</td><td class='ok'>True</td><td>verified_verify_payload</td><td></td><td>ready=True refine=False | mask=D:\Research\2-ChartAgent\0_ChartCraft\output\tool_test\errorpoint_14\region_mask.png</td><td><details><summary>payload</summary><pre>{
+  &quot;ready_for_next_step&quot;: true,
+  &quot;needs_refinement&quot;: false,
+  &quot;confidence&quot;: 0.9,
+  &quot;reason&quot;: &quot;mask_usable_for_next_step&quot;,
+  &quot;refined_box_xyxy_norm&quot;: [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+  ],
+  &quot;notes&quot;: &quot;mask overlaps current bbox and is usable&quot;,
+  &quot;is_match&quot;: true,
+  &quot;target_description&quot;: &quot;region&quot;,
+  &quot;isolated_crop_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_isolated_crop_white.png&quot;,
+  &quot;image_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png&quot;,
+  &quot;mask_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png&quot;,
+  &quot;overlay_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_overlay.png&quot;,
+  &quot;context&quot;: {
+    &quot;purpose&quot;: &quot;Verify segmented target usability and optionally refine bbox.&quot;
+  }
+}</pre></details></td></tr><tr><td>mock_step_5_color_tool</td><td>color_tool</td><td>1</td><td class='ok'>True</td><td>verified_color_payload</td><td></td><td>mask=D:\Research\2-ChartAgent\0_ChartCraft\output\tool_test\errorpoint_14\region_mask.png</td><td><details><summary>payload</summary><pre>{
+  &quot;image_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png&quot;,
+  &quot;mask_path&quot;: &quot;D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png&quot;,
+  &quot;mode&quot;: &quot;dominant_and_mean&quot;,
+  &quot;sample_pixel_count&quot;: 953591,
+  &quot;dominant_color_rgb&quot;: [
+    255,
+    255,
+    255
+  ],
+  &quot;mean_color_rgb&quot;: [
+    249.95059097663463,
+    250.04576700073721,
+    250.22171664791298
+  ]
+}</pre></details></td></tr></tbody>
+    </table>
+  </div>
+
+  <div class='card'>
+    <h2>Evidence Records</h2>
+    <table>
+      <thead><tr><th>source</th><th>summary</th><th>verification_status</th></tr></thead>
+      <tbody><tr><td>mock_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload</td><td>[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.</td><td>accepted</td></tr><tr><td>mock_step_2_axis_tool:verified_axis_payload</td><td>[axis_tool] Analyze axis ticks/scale and produce axis-focused evidence artifacts.</td><td>accepted</td></tr><tr><td>mock_step_3_segment_from_bbox:verified_segment_payload</td><td>[segment_from_bbox] Run SAM segmentation over grounded bbox and export mask/overlay artifacts.</td><td>accepted</td></tr><tr><td>mock_step_4_verify_tool:verified_verify_payload</td><td>[verify_tool] Verify segmented target usability and optionally refine bbox.</td><td>accepted</td></tr><tr><td>mock_step_5_color_tool:verified_color_payload</td><td>[color_tool] Extract dominant/mean colors from segmented mask region.</td><td>accepted</td></tr></tbody>
+    </table>
+  </div>
+</body>
+</html>

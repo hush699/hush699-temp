@@ -12,6 +12,9 @@ import matplotlib.pyplot as plt
 from src.execution.config import (
     load_code_generator_config,
     load_dotenv_file,
+    load_execution_model_enabled,
+    load_execution_model_name,
+    load_execution_temperature,
     load_planner_model_enabled,
     load_planner_model_name,
     load_planner_temperature,
@@ -217,9 +220,11 @@ class ConfigLoadingTest(unittest.TestCase):
         previous_planner = os.environ.pop("CHARTCRAFT_PLANNER_MODEL_NAME", None)
         previous_default = os.environ.get("CHARTCRAFT_MODEL_NAME")
         try:
+            os.environ["CHARTCRAFT_PLANNER_MODEL_NAME"] = ""
             os.environ["CHARTCRAFT_MODEL_NAME"] = "default-model"
             self.assertEqual(load_planner_model_name(), "default-model")
         finally:
+            os.environ.pop("CHARTCRAFT_PLANNER_MODEL_NAME", None)
             os.environ.pop("CHARTCRAFT_MODEL_NAME", None)
             if previous_default is not None:
                 os.environ["CHARTCRAFT_MODEL_NAME"] = previous_default
@@ -231,9 +236,11 @@ class ConfigLoadingTest(unittest.TestCase):
         previous_planner_temp = os.environ.pop("CHARTCRAFT_PLANNER_TEMPERATURE", None)
         previous_default_temp = os.environ.get("CHARTCRAFT_MODEL_TEMPERATURE")
         try:
+            os.environ["CHARTCRAFT_PLANNER_TEMPERATURE"] = ""
             os.environ["CHARTCRAFT_MODEL_TEMPERATURE"] = "0.25"
             self.assertAlmostEqual(load_planner_temperature(), 0.25)
         finally:
+            os.environ.pop("CHARTCRAFT_PLANNER_TEMPERATURE", None)
             os.environ.pop("CHARTCRAFT_MODEL_TEMPERATURE", None)
             if previous_default_temp is not None:
                 os.environ["CHARTCRAFT_MODEL_TEMPERATURE"] = previous_default_temp
@@ -244,6 +251,7 @@ class ConfigLoadingTest(unittest.TestCase):
         """Planner model switch should be opt-in by default."""
         previous_enabled = os.environ.pop("CHARTCRAFT_ENABLE_PLANNER_MODEL", None)
         try:
+            os.environ["CHARTCRAFT_ENABLE_PLANNER_MODEL"] = "0"
             self.assertFalse(load_planner_model_enabled())
             os.environ["CHARTCRAFT_ENABLE_PLANNER_MODEL"] = "true"
             self.assertTrue(load_planner_model_enabled())
@@ -251,3 +259,48 @@ class ConfigLoadingTest(unittest.TestCase):
             os.environ.pop("CHARTCRAFT_ENABLE_PLANNER_MODEL", None)
             if previous_enabled is not None:
                 os.environ["CHARTCRAFT_ENABLE_PLANNER_MODEL"] = previous_enabled
+
+    def test_execution_model_name_falls_back_to_default_model_name(self) -> None:
+        """Execution model should fall back to CHARTCRAFT_MODEL_NAME when unset."""
+        previous_execution = os.environ.pop("CHARTCRAFT_EXECUTION_MODEL_NAME", None)
+        previous_default = os.environ.get("CHARTCRAFT_MODEL_NAME")
+        try:
+            os.environ["CHARTCRAFT_EXECUTION_MODEL_NAME"] = ""
+            os.environ["CHARTCRAFT_MODEL_NAME"] = "default-exec-model"
+            self.assertEqual(load_execution_model_name(), "default-exec-model")
+        finally:
+            os.environ.pop("CHARTCRAFT_EXECUTION_MODEL_NAME", None)
+            os.environ.pop("CHARTCRAFT_MODEL_NAME", None)
+            if previous_default is not None:
+                os.environ["CHARTCRAFT_MODEL_NAME"] = previous_default
+            if previous_execution is not None:
+                os.environ["CHARTCRAFT_EXECUTION_MODEL_NAME"] = previous_execution
+
+    def test_execution_temperature_falls_back_to_default_temperature(self) -> None:
+        """Execution temperature should fall back to CHARTCRAFT_MODEL_TEMPERATURE."""
+        previous_execution_temp = os.environ.pop("CHARTCRAFT_EXECUTION_TEMPERATURE", None)
+        previous_default_temp = os.environ.get("CHARTCRAFT_MODEL_TEMPERATURE")
+        try:
+            os.environ["CHARTCRAFT_EXECUTION_TEMPERATURE"] = ""
+            os.environ["CHARTCRAFT_MODEL_TEMPERATURE"] = "0.35"
+            self.assertAlmostEqual(load_execution_temperature(), 0.35)
+        finally:
+            os.environ.pop("CHARTCRAFT_EXECUTION_TEMPERATURE", None)
+            os.environ.pop("CHARTCRAFT_MODEL_TEMPERATURE", None)
+            if previous_default_temp is not None:
+                os.environ["CHARTCRAFT_MODEL_TEMPERATURE"] = previous_default_temp
+            if previous_execution_temp is not None:
+                os.environ["CHARTCRAFT_EXECUTION_TEMPERATURE"] = previous_execution_temp
+
+    def test_execution_model_enabled_defaults_to_false(self) -> None:
+        """Execution model switch should be opt-in by default."""
+        previous_enabled = os.environ.pop("CHARTCRAFT_ENABLE_EXECUTION_MODEL", None)
+        try:
+            os.environ["CHARTCRAFT_ENABLE_EXECUTION_MODEL"] = "0"
+            self.assertFalse(load_execution_model_enabled())
+            os.environ["CHARTCRAFT_ENABLE_EXECUTION_MODEL"] = "true"
+            self.assertTrue(load_execution_model_enabled())
+        finally:
+            os.environ.pop("CHARTCRAFT_ENABLE_EXECUTION_MODEL", None)
+            if previous_enabled is not None:
+                os.environ["CHARTCRAFT_ENABLE_EXECUTION_MODEL"] = previous_enabled

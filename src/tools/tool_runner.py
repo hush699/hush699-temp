@@ -75,7 +75,16 @@ class ToolRunner:
             save_crops_dir=str(ocr_crops_dir),
         )
         if tool_json_path.exists():
-            tool_json_path.unlink()
+            try:
+                tool_json_path.unlink()
+            except OSError as exc:
+                # Do not fail the whole bbox+ocr step when tmp cleanup is blocked by OS/file lock.
+                log_kv(
+                    self.logger,
+                    "tool_runner_tmp_cleanup_failed",
+                    tmp_path=str(tool_json_path),
+                    reason=str(exc),
+                )
 
         outputs = [
             ToolOutput(

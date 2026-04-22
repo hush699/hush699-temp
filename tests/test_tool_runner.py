@@ -6,6 +6,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -112,6 +113,30 @@ class ToolRunnerTest(unittest.TestCase):
             self.assertFalse(tmp_bbox_json.exists())
             ocr_doc = json.loads(ocr_path.read_text(encoding="utf-8"))
             self.assertEqual(ocr_doc["items"][0]["ocr"]["text"], "Series A")
+
+    def test_run_tolerates_tmp_cleanup_failure(self) -> None:
+        """Tool runner should not fail the run when tmp JSON cleanup cannot unlink."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            case_dir = Path(temp_dir) / "cleanup_fail" / "case_1"
+            case_dir.mkdir(parents=True, exist_ok=True)
+            gt_path = case_dir / "gt_case_1.png"
+            Image.new("RGB", (120, 80), color=(255, 255, 255)).save(gt_path)
+            runner = ToolRunner(bbox_tool=_FakeBBoxTool(), ocr_tool=_FakeOcrTool())
+
+            with patch("pathlib.Path.unlink", side_effect=PermissionError("file locked")):
+                outputs = runner.run(
+                    ToolRunRequest(
+                        evidence_goal="collect bbox and ocr",
+                        case_dir=str(case_dir),
+                        png_stem="case_1",
+                        gt_image_path=str(gt_path),
+                        generated_image_path=str(case_dir / "direct_case_1.png"),
+                    )
+                )
+
+            self.assertEqual(len(outputs), 1)
+            payload = json.loads(outputs[0].payload)
+            self.assertTrue(Path(payload["ocr_tool_history_path"]).exists())
 
 
 if __name__ == "__main__":

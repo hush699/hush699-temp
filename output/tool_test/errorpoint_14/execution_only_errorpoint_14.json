@@ -1,0 +1,274 @@
+{
+  "case_id": "errorpoint_14",
+  "case_dir": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14",
+  "input_png": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+  "plan": {
+    "planner_note": "mock_plan_from_case_manifest",
+    "resolved_image_mode": "unknown",
+    "steps": [
+      {
+        "step_id": "mock_step_1_nemotron_bbox_ocr_tool",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+        "target_ref": "global",
+        "requires_grounding": false
+      },
+      {
+        "step_id": "mock_step_2_axis_tool",
+        "tool_name": "axis_tool",
+        "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+        "target_ref": "axis",
+        "requires_grounding": false
+      },
+      {
+        "step_id": "mock_step_3_segment_from_bbox",
+        "tool_name": "segment_from_bbox",
+        "purpose": "Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+        "target_ref": "region",
+        "requires_grounding": true
+      },
+      {
+        "step_id": "mock_step_4_verify_tool",
+        "tool_name": "verify_tool",
+        "purpose": "Verify segmented target usability and optionally refine bbox.",
+        "target_ref": "region",
+        "requires_grounding": false
+      },
+      {
+        "step_id": "mock_step_5_color_tool",
+        "tool_name": "color_tool",
+        "purpose": "Extract dominant/mean colors from segmented mask region.",
+        "target_ref": "region",
+        "requires_grounding": false
+      }
+    ]
+  },
+  "step_attempts": [
+    {
+      "step_id": "mock_step_1_nemotron_bbox_ocr_tool",
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_bbox_ocr_payload",
+      "payload": "{\"tool_history_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\tool_history\\\\tool_bbox_ocr_errorpoint_14.json\", \"labeled_image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\tool_history\\\\tool_bbox_labeled_errorpoint_14.png\", \"ocr_tool_history_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\tool_history\\\\tool_bbox_ocr_errorpoint_14.json\", \"ocr_crops_dir\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\tool_history\\\\ocr_crops_errorpoint_14\", \"num_detections\": 15, \"num_ocr_items\": 15}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_ocr_errorpoint_14.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_labeled_errorpoint_14.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_ocr_errorpoint_14.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\ocr_crops_errorpoint_14"
+      ],
+      "error": "",
+      "decision_mode": "local_preparation",
+      "decision_why": "preparation_tool_is_executed_locally_without_model",
+      "decision_tool_name": "nemotron_bbox_ocr_tool",
+      "decision_tool_args": {
+        "evidence_goal": "execution-only:errorpoint_14",
+        "case_dir": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14",
+        "png_stem": "errorpoint_14",
+        "gt_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+        "generated_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png"
+      },
+      "decision_raw_response": ""
+    },
+    {
+      "step_id": "mock_step_2_axis_tool",
+      "tool_name": "axis_tool",
+      "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_axis_payload",
+      "payload": "{\"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\", \"axis\": \"y\", \"target_role\": \"min\", \"visible_ticks\": [], \"tick_step\": 0.0, \"tick_items\": [], \"estimated_axis_min\": null, \"probe_values\": [10.0, 15.0, 20.0], \"axis_focus_path\": null, \"axis_focus_guided_path\": null, \"guidance\": {\"local_axis_analysis\": true, \"preserve_visible_tick_labels\": true, \"suggest_setting_explicit_ticks\": false}}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The step requires axis analysis with evidence artifacts, and the provided arguments align with the tool contract and runtime context.",
+      "decision_tool_name": "axis_tool",
+      "decision_tool_args": {
+        "image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+        "axis": "y",
+        "target_role": "min",
+        "probe_values": [
+          10.0,
+          15.0,
+          20.0
+        ],
+        "output_dir": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14",
+        "ocr_tool_history_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_ocr_errorpoint_14.json"
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\",\n    \"axis\": \"y\",\n    \"target_role\": \"min\",\n    \"probe_values\": [10.0, 15.0, 20.0],\n    \"output_dir\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\",\n    \"ocr_tool_history_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\tool_history\\\\tool_bbox_ocr_errorpoint_14.json\"\n  },\n  \"why\": \"The step requires axis analysis with evidence artifacts, and the provided arguments align with the tool contract and runtime context.\",\n  \"need_retry\": false\n}"
+    },
+    {
+      "step_id": "mock_step_3_segment_from_bbox",
+      "tool_name": "segment_from_bbox",
+      "purpose": "Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_segment_payload",
+      "payload": "{\"summary_json_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_from_bbox.json\", \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_mask.png\", \"overlay_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_overlay.png\", \"mask_area_pixels\": 953591, \"grounding_bbox_xyxy_norm\": [0.0, 0.0, 1.0, 1.0]}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_from_bbox.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_overlay.png"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The step requires running segmentation on the entire image using the suggested bounding box and exporting artifacts to the case directory.",
+      "decision_tool_name": "segment_from_bbox",
+      "decision_tool_args": {
+        "image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+        "bbox_xyxy_norm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "output_dir": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14",
+        "label": "region"
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"segment_from_bbox\",\n  \"tool_args\": {\n    \"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\",\n    \"bbox_xyxy_norm\": [0.0, 0.0, 1.0, 1.0],\n    \"output_dir\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\",\n    \"label\": \"region\"\n  },\n  \"why\": \"The step requires running segmentation on the entire image using the suggested bounding box and exporting artifacts to the case directory.\",\n  \"need_retry\": false\n}"
+    },
+    {
+      "step_id": "mock_step_4_verify_tool",
+      "tool_name": "verify_tool",
+      "purpose": "Verify segmented target usability and optionally refine bbox.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_verify_payload",
+      "payload": "{\"ready_for_next_step\": true, \"needs_refinement\": false, \"confidence\": 0.9, \"reason\": \"mask_usable_for_next_step\", \"refined_box_xyxy_norm\": [0.0, 0.0, 1.0, 1.0], \"notes\": \"mask overlaps current bbox and is usable\", \"is_match\": true, \"target_description\": \"region\", \"isolated_crop_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_isolated_crop_white.png\", \"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\", \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_mask.png\", \"overlay_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_overlay.png\", \"context\": {\"evidence_goal\": \"execution-only:errorpoint_14\", \"case_dir\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\", \"png_stem\": \"errorpoint_14\", \"gt_image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\", \"generated_image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\"}}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_isolated_crop_white.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_overlay.png"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The tool requires verification of the segmented region using the provided image, mask, overlay, and context.",
+      "decision_tool_name": "verify_tool",
+      "decision_tool_args": {
+        "image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+        "target_description": "region",
+        "current_box_xyxy_norm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "mask_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png",
+        "overlay_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_overlay.png",
+        "context": {
+          "evidence_goal": "execution-only:errorpoint_14",
+          "case_dir": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14",
+          "png_stem": "errorpoint_14",
+          "gt_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+          "generated_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png"
+        }
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"verify_tool\",\n  \"tool_args\": {\n    \"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\",\n    \"target_description\": \"region\",\n    \"current_box_xyxy_norm\": [0.0, 0.0, 1.0, 1.0],\n    \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_mask.png\",\n    \"overlay_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_overlay.png\",\n    \"context\": {\n      \"evidence_goal\": \"execution-only:errorpoint_14\",\n      \"case_dir\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\",\n      \"png_stem\": \"errorpoint_14\",\n      \"gt_image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\",\n      \"generated_image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\"\n    }\n  },\n  \"why\": \"The tool requires verification of the segmented region using the provided image, mask, overlay, and context.\",\n  \"need_retry\": false\n}"
+    },
+    {
+      "step_id": "mock_step_5_color_tool",
+      "tool_name": "color_tool",
+      "purpose": "Extract dominant/mean colors from segmented mask region.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_color_payload",
+      "payload": "{\"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\", \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_mask.png\", \"mode\": \"dominant\", \"sample_pixel_count\": 953591, \"dominant_color_rgb\": [255, 255, 255], \"mean_color_rgb\": [249.95059097663463, 250.04576700073721, 250.22171664791298]}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The tool requires an image path, mask path, and mode. Using the preferred mode 'dominant' and paths from the latest segment payload.",
+      "decision_tool_name": "color_tool",
+      "decision_tool_args": {
+        "image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+        "mask_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png",
+        "mode": "dominant"
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"color_tool\",\n  \"tool_args\": {\n    \"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\ref.png\",\n    \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14\\\\region_mask.png\",\n    \"mode\": \"dominant\"\n  },\n  \"why\": \"The tool requires an image path, mask path, and mode. Using the preferred mode 'dominant' and paths from the latest segment payload.\",\n  \"need_retry\": false\n}"
+    }
+  ],
+  "evidence_records": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "mock_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_ocr_errorpoint_14.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_labeled_errorpoint_14.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\tool_bbox_ocr_errorpoint_14.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\tool_history\\ocr_crops_errorpoint_14"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    },
+    {
+      "summary": "[axis_tool] Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "source": "mock_step_2_axis_tool:verified_axis_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    },
+    {
+      "summary": "[segment_from_bbox] Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "source": "mock_step_3_segment_from_bbox:verified_segment_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_from_bbox.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_overlay.png"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    },
+    {
+      "summary": "[verify_tool] Verify segmented target usability and optionally refine bbox.",
+      "source": "mock_step_4_verify_tool:verified_verify_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_isolated_crop_white.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_overlay.png"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    },
+    {
+      "summary": "[color_tool] Extract dominant/mean colors from segmented mask region.",
+      "source": "mock_step_5_color_tool:verified_color_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14\\region_mask.png"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    }
+  ],
+  "execution_stats": {
+    "step_success_rate": 1.0,
+    "retry_rate": 0.0,
+    "total_steps": 5,
+    "total_attempts": 5,
+    "common_failure_reasons": []
+  }
+}
