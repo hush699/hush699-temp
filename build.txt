@@ -677,3 +677,64 @@ Known limitations
 Next recommended task
 - Promote preparation-tool tagging into `ToolRegistry` metadata (`is_preparation`) to avoid hardcoded names.
 - Add optional auto-prefetch policy: if downstream step requires bbox context and none exists, run preparation tool once before model step.
+
+Update - 2026-04-22 (OCR wrapper localized in-repo)
+----------------------------------------------------
+Current status
+- Copied OCR wrapper script from external path into repo: `src/tools/ocr_text/run_ocr.py`.
+- `OcrFromBboxesTool` default OCR script path now points to the in-repo wrapper copy.
+- Added `src/tools/ocr_text/__init__.py` for package organization.
+- Updated in-repo OCR wrapper to resolve `nvidia-chart` root via:
+  - `CHARTCRAFT_NVIDIA_CHART_ROOT` (preferred), or
+  - workspace-relative fallback to sibling `nvidia-chart` directory.
+- Added explicit missing-path errors for unresolved `python.exe` / `ocr_from_bboxes.py` under `nvidia-chart`.
+- Added test coverage verifying default script path is now repo-local.
+
+Files created or changed
+- `src/tools/ocr_text/run_ocr.py` (new copy + path resolution updates)
+- `src/tools/ocr_text/__init__.py` (new)
+- `src/tools/ocr_from_bboxes_tool.py`
+- `tests/test_ocr_from_bboxes_tool.py`
+- `build.txt`
+
+Current interfaces
+- No public interface signature change.
+- Behavior change:
+  - `OcrFromBboxesTool.__init__(script_path=None)` now defaults to `src/tools/ocr_text/run_ocr.py` instead of external absolute path.
+
+Known limitations
+- OCR runtime still depends on external `nvidia-chart` runtime assets and environment.
+- Localized wrapper improves project ownership/versioning, but does not yet vendor OCR runtime dependencies themselves.
+
+Next recommended task
+- If full portability is required, vendor/replace the `nvidia-chart` OCR runtime path dependency in-repo and update wrapper accordingly.
+
+Update - 2026-04-22 (Tool-layer external-project dependency cleanup)
+-----------------------------------------------------------------
+Current status
+- Audited `src/tools/` for external project path dependencies and subprocess indirections.
+- Found OCR path issue: `OcrFromBboxesTool` default still referenced external `D:\Research\2-ChartAgent\OCR-text\run_ocr.py`.
+- Replaced OCR default script resolution with in-repo path: `src/tools/ocr_text/run_ocr.py`.
+- Rewrote in-repo `src/tools/ocr_text/run_ocr.py` to execute OCR pipeline locally in this repo (no external `nvidia-chart` wrapper call).
+- OCR runner now performs bbox crop + EasyOCR + JSON export directly in-repo.
+- Confirmed top-level tool files no longer contain hardcoded external paths to `OCR-text`, `Tool_Use_V1`, or external `nvidia-chart` project path.
+
+Files created or changed
+- `src/tools/ocr_from_bboxes_tool.py`
+- `src/tools/ocr_text/run_ocr.py`
+- `tests/test_ocr_from_bboxes_tool.py`
+- `build.txt`
+
+Current interfaces
+- No public function signature changes.
+- Behavior change:
+  - `OcrFromBboxesTool.__init__(script_path=None)` now defaults to in-repo OCR script.
+  - OCR CLI implementation is now in-repo direct logic rather than delegating to external project script.
+
+Known limitations
+- OCR runtime still depends on installed Python packages (`easyocr`, `numpy`, `Pillow`, and OCR-related torch stack) in the current execution environment.
+- Vendored model/tool packages remain large; this task only removed external project path coupling from tool execution code.
+
+Next recommended task
+- Add a lightweight startup self-check in OCR tool for `easyocr` import and clearer remediation guidance when missing.
+- Add an integration smoke test that runs OCR CLI against one tiny synthetic detection JSON fixture in CI-safe mode.

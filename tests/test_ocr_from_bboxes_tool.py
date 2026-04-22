@@ -49,6 +49,12 @@ class OcrFromBboxesToolTest(unittest.TestCase):
                 save_crops_dir="ocr_crops",
             )
 
+    def test_default_script_path_is_repo_local(self) -> None:
+        """Default OCR script should resolve inside current repo tools directory."""
+        tool = OcrFromBboxesTool()
+        expected_tail = Path("src/tools/ocr_text/run_ocr.py").as_posix()
+        self.assertTrue(tool.script_path.as_posix().endswith(expected_tail))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -33,7 +33,7 @@ class OcrFromBboxesTool:
         min_text_confidence: float = 0.0,
     ) -> None:
         """Initialize the OCR tool wrapper."""
-        default_script = Path(r"D:\Research\2-ChartAgent\OCR-text\run_ocr.py")
+        default_script = Path(__file__).resolve().parent / "ocr_text" / "run_ocr.py"
         self.script_path = Path(
             script_path or os.environ.get("CHARTCRAFT_OCR_SCRIPT_PATH", str(default_script))
         )
