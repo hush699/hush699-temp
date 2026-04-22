@@ -1,0 +1,68 @@
+{
+  "method": "keep axis + target blue, mask others to white",
+  "results": [
+    {
+      "case": "area_20",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\area_20\\direct_area_20.png",
+      "blue_range": {
+        "low": [
+          70,
+          70,
+          180
+        ],
+        "high": [
+          210,
+          210,
+          255
+        ]
+      },
+      "kept_ratio": 0.030866101924317095,
+      "blue_ratio": 0.0006369274619236802,
+      "axis_ratio": 0.030866101924317095,
+      "mask_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\area_20\\full_keep_blue_axis_mask.png",
+      "masked_image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\area_20\\full_keep_blue_axis_masked_image.png"
+    },
+    {
+      "case": "bar_22",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+      "blue_range": {
+        "low": [
+          70,
+          70,
+          180
+        ],
+        "high": [
+          210,
+          210,
+          255
+        ]
+      },
+      "kept_ratio": 0.21277507035486307,
+      "blue_ratio": 0.18345894250348915,
+      "axis_ratio": 0.11204246459377216,
+      "mask_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\bar_22\\full_keep_blue_axis_mask.png",
+      "masked_image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\bar_22\\full_keep_blue_axis_masked_image.png"
+    },
+    {
+      "case": "errorbar_25",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\errorbar_25\\direct_errorbar_25.png",
+      "blue_range": {
+        "low": [
+          70,
+          70,
+          180
+        ],
+        "high": [
+          210,
+          210,
+          255
+        ]
+      },
+      "kept_ratio": 0.19339036313444516,
+      "blue_ratio": 0.0024348780941111075,
+      "axis_ratio": 0.1929930756022828,
+      "mask_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\errorbar_25\\full_keep_blue_axis_mask.png",
+      "masked_image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\errorbar_25\\full_keep_blue_axis_masked_image.png"
+    }
+  ]
+}

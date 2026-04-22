@@ -1,0 +1,45 @@
+{
+  "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+  "query": "?????????????????????????????",
+  "subplot_bbox_norm": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+  ],
+  "subplot_bbox_pixel": [
+    0,
+    0,
+    857,
+    1275
+  ],
+  "target_color_range_rgb": {
+    "low": [
+      70,
+      70,
+      180
+    ],
+    "high": [
+      210,
+      210,
+      255
+    ]
+  },
+  "converted_target_color_rgb": [
+    140,
+    140,
+    218
+  ],
+  "converted_tolerance": 76.21889282226562,
+  "replaced_pixel_count": 964830,
+  "replaced_pixel_ratio": 0.8829981467499485,
+  "artifacts": {
+    "subplot_overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22\\subplot_bbox_bbox_overlay.png",
+    "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22\\subplot_keep_blue_mask.png",
+    "roi_before": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22\\subplot_keep_blue_roi_before.png",
+    "roi_after": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22\\subplot_keep_blue_roi_after.png",
+    "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22\\subplot_keep_blue_masked_image.png",
+    "bbox_json": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22\\subplot_bbox_bbox_result.json",
+    "mask_json": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22\\subplot_keep_blue_summary.json"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "method": "subplot bbox + blue color-range keep + replace others",
+  "cases": [
+    {
+      "case": "area_20",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\area_20\\direct_area_20.png",
+      "bbox_norm": [
+        0.125,
+        0.11,
+        0.9,
+        0.88
+      ],
+      "bbox_pixel": [
+        124,
+        112,
+        890,
+        894
+      ],
+      "target_range": {
+        "low": [
+          70,
+          70,
+          180
+        ],
+        "high": [
+          210,
+          210,
+          255
+        ]
+      },
+      "target_color_rgb": [
+        140,
+        140,
+        218
+      ],
+      "tolerance": 76.21889282226562,
+      "replaced_pixel_ratio": 0.982737430909864,
+      "subplot_overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\area_20\\subplot_try1_bbox_overlay.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\area_20\\subplot_keep_blue_masked_image.png",
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\area_20\\subplot_keep_blue_mask.png",
+      "attempts": [
+        {
+          "try": 1,
+          "query": "Find the axes data region (subplot) only. Do not include legend/title/ticks/labels.",
+          "bbox_norm": [
+            0.125,
+            0.11,
+            0.9,
+            0.88
+          ],
+          "bbox_pixel": [
+            124,
+            112,
+            890,
+            894
+          ],
+          "area_ratio": 0.59675,
+          "overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\area_20\\subplot_try1_bbox_overlay.png",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "case": "bar_22",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+      "bbox_norm": [
+        0.1,
+        0.15,
+        0.9,
+        0.85
+      ],
+      "bbox_pixel": [
+        86,
+        191,
+        771,
+        1084
+      ],
+      "target_range": {
+        "low": [
+          70,
+          70,
+          180
+        ],
+        "high": [
+          210,
+          210,
+          255
+        ]
+      },
+      "target_color_rgb": [
+        140,
+        140,
+        218
+      ],
+      "tolerance": 76.21889282226562,
+      "replaced_pixel_ratio": 0.8696460094769116,
+      "subplot_overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\bar_22\\subplot_try1_bbox_overlay.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\bar_22\\subplot_keep_blue_masked_image.png",
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\bar_22\\subplot_keep_blue_mask.png",
+      "attempts": [
+        {
+          "try": 1,
+          "query": "Find the axes data region (subplot) only. Do not include legend/title/ticks/labels.",
+          "bbox_norm": [
+            0.1,
+            0.15,
+            0.9,
+            0.85
+          ],
+          "bbox_pixel": [
+            86,
+            191,
+            771,
+            1084
+          ],
+          "area_ratio": 0.5599999999999999,
+          "overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\bar_22\\subplot_try1_bbox_overlay.png",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "case": "errorbar_25",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\errorbar_25\\direct_errorbar_25.png",
+      "bbox_norm": [
+        0.125,
+        0.2,
+        0.9,
+        0.8
+      ],
+      "bbox_pixel": [
+        124,
+        119,
+        890,
+        474
+      ],
+      "target_range": {
+        "low": [
+          70,
+          70,
+          180
+        ],
+        "high": [
+          210,
+          210,
+          255
+        ]
+      },
+      "target_color_rgb": [
+        140,
+        140,
+        218
+      ],
+      "tolerance": 76.21889282226562,
+      "replaced_pixel_ratio": 0.7832961309523809,
+      "subplot_overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\errorbar_25\\subplot_try1_bbox_overlay.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\errorbar_25\\subplot_keep_blue_masked_image.png",
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\errorbar_25\\subplot_keep_blue_mask.png",
+      "attempts": [
+        {
+          "try": 1,
+          "query": "Find the axes data region (subplot) only. Do not include legend/title/ticks/labels.",
+          "bbox_norm": [
+            0.125,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "bbox_pixel": [
+            124,
+            119,
+            890,
+            474
+          ],
+          "area_ratio": 0.4650000000000001,
+          "overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\errorbar_25\\subplot_try1_bbox_overlay.png",
+          "status": "ok"
+        }
+      ]
+    }
+  ]
+}

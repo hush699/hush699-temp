@@ -1,0 +1,101 @@
+{
+  "method": "full image bbox + blue range keep + replace others",
+  "results": [
+    {
+      "case": "area_20",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\area_20\\direct_area_20.png",
+      "bbox_xyxy_norm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "target_color_range": {
+        "low": [
+          70,
+          70,
+          180
+        ],
+        "high": [
+          210,
+          210,
+          255
+        ]
+      },
+      "target_color_rgb": [
+        140,
+        140,
+        218
+      ],
+      "tolerance": 76.21889282226562,
+      "replaced_pixel_ratio": 0.9865130609937661,
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_batch3\\area_20\\full_keep_blue_mask.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_batch3\\area_20\\full_keep_blue_masked_image.png",
+      "summary": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_batch3\\area_20\\full_keep_blue_summary.json"
+    },
+    {
+      "case": "bar_22",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+      "bbox_xyxy_norm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "target_color_range": {
+        "low": [
+          70,
+          70,
+          180
+        ],
+        "high": [
+          210,
+          210,
+          255
+        ]
+      },
+      "target_color_rgb": [
+        140,
+        140,
+        218
+      ],
+      "tolerance": 76.21889282226562,
+      "replaced_pixel_ratio": 0.8829981467499485,
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_batch3\\bar_22\\full_keep_blue_mask.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_batch3\\bar_22\\full_keep_blue_masked_image.png",
+      "summary": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_batch3\\bar_22\\full_keep_blue_summary.json"
+    },
+    {
+      "case": "errorbar_25",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\errorbar_25\\direct_errorbar_25.png",
+      "bbox_xyxy_norm": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "target_color_range": {
+        "low": [
+          70,
+          70,
+          180
+        ],
+        "high": [
+          210,
+          210,
+          255
+        ]
+      },
+      "target_color_rgb": [
+        140,
+        140,
+        218
+      ],
+      "tolerance": 76.21889282226562,
+      "replaced_pixel_ratio": 0.8454022919909903,
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_batch3\\errorbar_25\\full_keep_blue_mask.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_batch3\\errorbar_25\\full_keep_blue_masked_image.png",
+      "summary": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_batch3\\errorbar_25\\full_keep_blue_summary.json"
+    }
+  ]
+}

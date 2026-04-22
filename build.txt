@@ -738,3 +738,131 @@ Known limitations
 Next recommended task
 - Add a lightweight startup self-check in OCR tool for `easyocr` import and clearer remediation guidance when missing.
 - Add an integration smoke test that runs OCR CLI against one tiny synthetic detection JSON fixture in CI-safe mode.
+
+Update - 2026-04-22 (Standalone legend masking + natural-language bbox tools)
+-----------------------------------------------------------------------------
+Current status
+- Added standalone `legend_color_mask_tool` in `src/tools/legend_color_mask_tool.py`.
+- `LegendColorMaskTool.run(...)` now supports bbox-scoped color masking with no denoise/morphology steps.
+- Masking behavior is now "preserve target color, replace non-target colors with background color" inside bbox only.
+- Background color defaults to center-region dominant color estimation, with explicit override via `background_rgb`.
+- Added standalone `nl_bbox_tool` in `src/tools/nl_bbox_tool.py`.
+- `NLBBoxTool.run(...)` now sends multimodal request (`query + image data URL`) to OpenAI-compatible API and parses one normalized bbox.
+- NLBBox parsing now supports markdown code-fenced JSON and strict bbox validation after clamp to `[0,1]`.
+- Both tools now persist deterministic artifacts (`mask/roi/masked/summary` and `bbox_overlay/bbox_result`).
+- Exported both new tools from `src/tools/__init__.py`.
+
+Files created or changed
+- `src/tools/legend_color_mask_tool.py` (new)
+- `src/tools/nl_bbox_tool.py` (new)
+- `src/tools/__init__.py`
+- `tests/test_legend_color_mask_tool.py` (new)
+- `tests/test_nl_bbox_tool.py` (new)
+- `build.txt`
+
+Current interfaces
+- `LegendColorMaskTool.run(image_path, bbox_xyxy_norm, target_color_rgb, output_dir, label='legend', color_tolerance=20.0, background_rgb=None) -> LegendColorMaskResult`
+- `NLBBoxTool.run(image_path, query, output_dir, label='nl_bbox', model_name='gpt-4o-2024-11-20', temperature=0.0, api_key=None, base_url=None, model_client=None) -> NLBBoxResult`
+
+Known limitations
+- New tools are intentionally not wired into `tool_registry`, `EvidencePlanner`, `EvidenceToolExecutionLoop`, or `PipelineController` in this task.
+- `NLBBoxTool` requires valid API credentials (`api_key` arg or `NL_BBOX_API_KEY/CHARTCRAFT_MODEL_API_KEY`) when a mock/injected client is not used.
+- BBox inference quality is model-dependent; this task adds strict parsing/validation but not semantic post-verification against scene content.
+
+Next recommended task
+- If these tools should participate in evidence collection, add explicit registry + dispatch + verifier wiring in a dedicated follow-up task.
+- Add optional live integration test gate for `NLBBoxTool` that runs only when env credentials are present.
+
+Update - 2026-04-22 (Legend color mask aligned to mask-lines style)
+-------------------------------------------------------------------
+Current status
+- Updated `legend_color_mask_tool` to better match mask-lines style behavior for chart editing.
+- Added optional color-range matching (`target_color_range_rgb.low/high`) in addition to single target color matching.
+- Target-color matching now supports LAB-distance mode (perceptual distance) when range is not provided.
+- Added axis-preservation behavior (dark + low-saturation structure keep) so axes/ticks/text are not over-whitened.
+- Added richer output stats: `axis_preserved_pixel_count` and `target_matched_pixel_count`.
+- Improved automatic background estimation to prefer light low-chroma dominant colors from the full image.
+
+Files created or changed
+- `src/tools/legend_color_mask_tool.py`
+- `tests/test_legend_color_mask_tool.py`
+- `build.txt`
+
+Current interfaces
+- `LegendColorMaskTool.run(image_path, bbox_xyxy_norm, target_color_rgb, output_dir, label='legend', color_tolerance=20.0, background_rgb=None, target_color_range_rgb=None, keep_axis=True, axis_dark_luma_threshold=120, axis_low_saturation_threshold=22) -> LegendColorMaskResult`
+- `LegendColorMaskResult` now includes:
+  - `target_color_range_rgb`
+  - `axis_preserved_pixel_count`
+  - `target_matched_pixel_count`
+
+Known limitations
+- Axis-preservation currently uses a heuristic (dark+low-saturation) and is not yet chart-layout aware.
+- Color-range matching is RGB-box based; it does not yet support hue-angle constraints.
+
+Next recommended task
+- If needed, add an explicit `preserve_axis_mask` debug artifact to tune thresholds per chart family.
+- Add one live regression test over `output/` cases with fixed expected keep-ratio bands.
+
+Update - 2026-04-22 (Legend mask direction switched to target-color masking)
+----------------------------------------------------------------------------
+Current status
+- Adjusted `legend_color_mask_tool` semantics to mask the target color itself (matching mask-lines usage), instead of masking non-target colors.
+- Effective replacement rule is now:
+  - `replace = target_match AND NOT axis_keep`
+- Non-target colors are preserved by default.
+- Axis-preservation remains enabled to avoid removing dark low-saturation line structures when they accidentally fall into target match.
+- Unit tests were updated to reflect new direction:
+  - target pixels are replaced
+  - non-target pixels stay unchanged
+  - RGB-range target matching now masks in-range colors
+
+Files created or changed
+- `src/tools/legend_color_mask_tool.py`
+- `tests/test_legend_color_mask_tool.py`
+- `build.txt`
+
+Current interfaces
+- Signature unchanged:
+  - `LegendColorMaskTool.run(image_path, bbox_xyxy_norm, target_color_rgb, output_dir, label='legend', color_tolerance=20.0, background_rgb=None, target_color_range_rgb=None, keep_axis=True, axis_dark_luma_threshold=120, axis_low_saturation_threshold=22) -> LegendColorMaskResult`
+- Behavior changed:
+  - `replaced_pixel_count` now represents masked target-color pixel count (after axis protection), not non-target replacement count.
+
+Known limitations
+- Axis-protection is still heuristic and only protects dark low-saturation structures.
+
+Next recommended task
+- If needed, add a mode flag (`mask_target` / `mask_non_target`) for backward compatibility with legacy calls.
+
+Update - 2026-04-22 (Legend mask supports multi-color and multi-range inputs)
+-----------------------------------------------------------------------------
+Current status
+- Extended `legend_color_mask_tool` to support masking multiple targets in one call.
+- Tool now accepts combinations of:
+  - single exact color: `target_color_rgb`
+  - single range: `target_color_range_rgb`
+  - multiple exact colors: `target_colors_rgb`
+  - multiple ranges: `target_color_ranges_rgb`
+- Matching logic now OR-combines all provided target selectors into one target-match mask.
+- Existing single-color/single-range behavior remains compatible.
+- Added unit tests for:
+  - multiple exact colors in one call
+  - multiple ranges in one call
+- Added a real-image smoke run confirming two blue colors can be masked in one call.
+
+Files created or changed
+- `src/tools/legend_color_mask_tool.py`
+- `tests/test_legend_color_mask_tool.py`
+- `build.txt`
+
+Current interfaces
+- `LegendColorMaskTool.run(image_path, bbox_xyxy_norm, target_color_rgb, output_dir, label='legend', color_tolerance=20.0, background_rgb=None, target_color_range_rgb=None, target_colors_rgb=None, target_color_ranges_rgb=None, keep_axis=True, axis_dark_luma_threshold=120, axis_low_saturation_threshold=22) -> LegendColorMaskResult`
+- `LegendColorMaskResult` now additionally includes:
+  - `target_colors_rgb`
+  - `target_color_ranges_rgb`
+
+Known limitations
+- `target_color_rgb` remains a positional argument for compatibility; range-only usage should pass `target_color_rgb=None`.
+- Multi-target matching currently uses union logic only (no per-target weighting or priority).
+
+Next recommended task
+- If needed, add a compact `target_specs` schema (`[{type:'rgb',...},{type:'range',...}]`) to simplify planner-side argument generation.

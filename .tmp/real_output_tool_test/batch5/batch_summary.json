@@ -1,0 +1,141 @@
+{
+  "total": 5,
+  "ok": 4,
+  "error": 1,
+  "results": [
+    {
+      "case": "area_20",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\area_20\\direct_area_20.png",
+      "status": "ok",
+      "bbox_xyxy_norm": [
+        0.35,
+        0.92,
+        0.65,
+        0.98
+      ],
+      "bbox_xyxy_pixel": [
+        346,
+        935,
+        643,
+        996
+      ],
+      "target_color_rgb": [
+        0,
+        0,
+        0
+      ],
+      "background_color_rgb": [
+        255,
+        255,
+        255
+      ],
+      "replaced_pixel_count": 18152,
+      "replaced_pixel_ratio": 0.9857716954491148,
+      "bbox_overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\area_20\\area_20_legend_bbox_bbox_overlay.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\area_20\\area_20_legend_mask_masked_image.png",
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\area_20\\area_20_legend_mask_mask.png"
+    },
+    {
+      "case": "bar_22",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+      "status": "ok",
+      "bbox_xyxy_norm": [
+        0.35,
+        0.02,
+        0.65,
+        0.1
+      ],
+      "bbox_xyxy_pixel": [
+        300,
+        26,
+        557,
+        128
+      ],
+      "target_color_rgb": [
+        170,
+        170,
+        255
+      ],
+      "background_color_rgb": [
+        255,
+        255,
+        255
+      ],
+      "replaced_pixel_count": 24387,
+      "replaced_pixel_ratio": 0.9141582636728268,
+      "bbox_overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\bar_22\\bar_22_legend_bbox_bbox_overlay.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\bar_22\\bar_22_legend_mask_masked_image.png",
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\bar_22\\bar_22_legend_mask_mask.png"
+    },
+    {
+      "case": "box_13",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\box_13\\direct_box_13.png",
+      "status": "error",
+      "error": "bbox_xyxy_norm must satisfy x0 < x1 and y0 < y1 after clamp."
+    },
+    {
+      "case": "CB_24",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\CB_24\\direct_CB_24.png",
+      "status": "ok",
+      "bbox_xyxy_norm": [
+        0.75,
+        0.05,
+        0.95,
+        0.2
+      ],
+      "bbox_xyxy_pixel": [
+        742,
+        34,
+        940,
+        138
+      ],
+      "target_color_rgb": [
+        113,
+        113,
+        113
+      ],
+      "background_color_rgb": [
+        255,
+        255,
+        255
+      ],
+      "replaced_pixel_count": 20489,
+      "replaced_pixel_ratio": 0.9899980672593738,
+      "bbox_overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\CB_24\\CB_24_legend_bbox_bbox_overlay.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\CB_24\\CB_24_legend_mask_masked_image.png",
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\CB_24\\CB_24_legend_mask_mask.png"
+    },
+    {
+      "case": "errorbar_25",
+      "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\errorbar_25\\direct_errorbar_25.png",
+      "status": "ok",
+      "bbox_xyxy_norm": [
+        0.35,
+        0.05,
+        0.65,
+        0.15
+      ],
+      "bbox_xyxy_pixel": [
+        346,
+        30,
+        643,
+        89
+      ],
+      "target_color_rgb": [
+        0,
+        0,
+        0
+      ],
+      "background_color_rgb": [
+        255,
+        255,
+        255
+      ],
+      "replaced_pixel_count": 16358,
+      "replaced_pixel_ratio": 0.9179573512906847,
+      "bbox_overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\errorbar_25\\errorbar_25_legend_bbox_bbox_overlay.png",
+      "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\errorbar_25\\errorbar_25_legend_mask_masked_image.png",
+      "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\errorbar_25\\errorbar_25_legend_mask_mask.png"
+    }
+  ]
+}

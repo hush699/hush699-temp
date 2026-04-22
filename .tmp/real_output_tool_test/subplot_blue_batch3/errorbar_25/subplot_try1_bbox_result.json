@@ -1,0 +1,21 @@
+{
+  "image_path": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\errorbar_25\\direct_errorbar_25.png",
+  "query": "Find the axes data region (subplot) only. Do not include legend/title/ticks/labels.",
+  "model_name": "gpt-4o-2024-11-20",
+  "bbox_xyxy_norm": [
+    0.125,
+    0.2,
+    0.9,
+    0.8
+  ],
+  "bbox_xyxy_pixel": [
+    124,
+    119,
+    890,
+    474
+  ],
+  "confidence": null,
+  "reason": "",
+  "overlay_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\errorbar_25\\subplot_try1_bbox_overlay.png",
+  "raw_response": "{\"id\":\"chatcmpl-DXOp0IhqXfVtrtoTgYNwqferXo0Q9\",\"object\":\"chat.completion\",\"created\":1776852610,\"model\":\"gpt-4o-2024-11-20\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"bbox_xyxy_norm\\\":[0.125,0.2,0.9,0.8]}\",\"refusal\":null,\"annotations\":[]},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":757,\"completion_tokens\":23,\"total_tokens\":780,\"prompt_tokens_details\":{\"cached_tokens\":0,\"audio_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"audio_tokens\":0,\"accepted_prediction_tokens\":0,\"rejected_prediction_tokens\":0}},\"system_fingerprint\":\"fp_af7f7349a4\",\"service_tier\":\"default\"}"
+}

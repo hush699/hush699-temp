@@ -1,0 +1,48 @@
+{
+  "image_path": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+  "bbox_xyxy_norm": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+  ],
+  "bbox_xyxy_pixel": [
+    0,
+    0,
+    857,
+    1275
+  ],
+  "target_color_rgb": [
+    170,
+    170,
+    255
+  ],
+  "target_color_range_rgb": null,
+  "target_colors_rgb": [
+    [
+      170,
+      170,
+      255
+    ],
+    [
+      85,
+      85,
+      255
+    ]
+  ],
+  "target_color_ranges_rgb": [],
+  "background_color_rgb": [
+    255,
+    255,
+    255
+  ],
+  "color_tolerance": 0.0,
+  "replaced_pixel_count": 199177,
+  "replaced_pixel_ratio": 0.18228384469306977,
+  "axis_preserved_pixel_count": 0,
+  "target_matched_pixel_count": 199177,
+  "mask_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\multi_color_one_call\\mask_two_blues_mask.png",
+  "roi_before_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\multi_color_one_call\\mask_two_blues_roi_before.png",
+  "roi_after_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\multi_color_one_call\\mask_two_blues_roi_after.png",
+  "masked_image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\multi_color_one_call\\mask_two_blues_masked_image.png"
+}

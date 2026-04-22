@@ -1,0 +1,21 @@
+{
+  "case": "bar_22",
+  "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+  "blue_range": {
+    "low": [
+      70,
+      70,
+      180
+    ],
+    "high": [
+      210,
+      210,
+      255
+    ]
+  },
+  "kept_ratio": 0.21277507035486307,
+  "blue_ratio": 0.18345894250348915,
+  "axis_ratio": 0.11204246459377216,
+  "mask_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\bar_22\\full_keep_blue_axis_mask.png",
+  "masked_image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\bar_22\\full_keep_blue_axis_masked_image.png"
+}

@@ -1,0 +1,21 @@
+{
+  "image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\smoke_tools\\nl_bbox\\chart.png",
+  "query": "??????",
+  "model_name": "gpt-4o-2024-11-20",
+  "bbox_xyxy_norm": [
+    0.1,
+    0.2,
+    0.7,
+    0.9
+  ],
+  "bbox_xyxy_pixel": [
+    10,
+    16,
+    70,
+    72
+  ],
+  "confidence": 0.88,
+  "reason": "mock",
+  "overlay_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\smoke_tools\\nl_bbox\\smoke_bbox_overlay.png",
+  "raw_response": "{\"mock\":true}"
+}

@@ -1,0 +1,21 @@
+{
+  "image_path": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+  "query": "?????????????????????????????",
+  "model_name": "gpt-4o-2024-11-20",
+  "bbox_xyxy_norm": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+  ],
+  "bbox_xyxy_pixel": [
+    0,
+    0,
+    857,
+    1275
+  ],
+  "confidence": null,
+  "reason": "",
+  "overlay_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22\\subplot_bbox_bbox_overlay.png",
+  "raw_response": "{\"id\":\"chatcmpl-DXOmmnutcei5vhXodWN5Si8kd6sf3\",\"object\":\"chat.completion\",\"created\":1776852472,\"model\":\"gpt-4o-2024-11-20\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"bbox_xyxy_norm\\\": [0.0, 0.0, 1.0, 1.0]\\n}\",\"refusal\":null,\"annotations\":[]},\"logprobs\":null,\"finish_reason\":\"stop\",\"content_filter_result\":{\"error\":{\"code\":\"content_filter_error\",\"message\":\"The contents are not filtered\"}}}],\"usage\":{\"prompt_tokens\":1023,\"completion_tokens\":30,\"total_tokens\":1053,\"prompt_tokens_details\":{\"cached_tokens\":0,\"audio_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"audio_tokens\":0,\"accepted_prediction_tokens\":0,\"rejected_prediction_tokens\":0}},\"system_fingerprint\":\"fp_af7f7349a4\",\"service_tier\":\"default\"}"
+}

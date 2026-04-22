@@ -1,0 +1,73 @@
+{
+  "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\bar_22\\direct_bar_22.png",
+  "bbox_attempts": [
+    {
+      "try": 1,
+      "query": "Locate only the inner plotting area where bars are drawn. Exclude title, legend, axis labels, and outer margins.",
+      "status": "error",
+      "error": "Model API connection failed: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1017)"
+    },
+    {
+      "try": 2,
+      "query": "Find the axes data region (subplot) only. Do not include legend/title/ticks/labels.",
+      "bbox_norm": [
+        0.1,
+        0.15,
+        0.9,
+        0.85
+      ],
+      "bbox_pixel": [
+        86,
+        191,
+        771,
+        1084
+      ],
+      "area_ratio": 0.5599999999999999,
+      "overlay": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22_retry\\subplot_bbox_try2_bbox_overlay.png",
+      "status": "ok"
+    }
+  ],
+  "selected_bbox": {
+    "bbox_xyxy_norm": [
+      0.1,
+      0.15,
+      0.9,
+      0.85
+    ],
+    "bbox_xyxy_pixel": [
+      86,
+      191,
+      771,
+      1084
+    ],
+    "fallback": false,
+    "reason": "picked first valid area ratio"
+  },
+  "target_color_range_rgb": {
+    "low": [
+      70,
+      70,
+      180
+    ],
+    "high": [
+      210,
+      210,
+      255
+    ]
+  },
+  "converted_target_color_rgb": [
+    140,
+    140,
+    218
+  ],
+  "converted_tolerance": 76.21889282226562,
+  "replaced_pixel_count": 533520,
+  "replaced_pixel_ratio": 0.8696460094769116,
+  "artifacts": {
+    "mask": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22_retry\\subplot_keep_blue_mask.png",
+    "roi_before": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22_retry\\subplot_keep_blue_roi_before.png",
+    "roi_after": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22_retry\\subplot_keep_blue_roi_after.png",
+    "masked_image": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22_retry\\subplot_keep_blue_masked_image.png",
+    "mask_json": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_bar22_retry\\subplot_keep_blue_summary.json"
+  }
+}

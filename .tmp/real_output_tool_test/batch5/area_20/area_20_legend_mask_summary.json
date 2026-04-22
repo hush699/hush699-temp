@@ -1,0 +1,32 @@
+{
+  "image_path": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\area_20\\direct_area_20.png",
+  "bbox_xyxy_norm": [
+    0.35,
+    0.92,
+    0.65,
+    0.98
+  ],
+  "bbox_xyxy_pixel": [
+    346,
+    934,
+    643,
+    996
+  ],
+  "target_color_rgb": [
+    0,
+    0,
+    0
+  ],
+  "background_color_rgb": [
+    255,
+    255,
+    255
+  ],
+  "color_tolerance": 20.0,
+  "replaced_pixel_count": 18152,
+  "replaced_pixel_ratio": 0.9857716954491148,
+  "mask_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\area_20\\area_20_legend_mask_mask.png",
+  "roi_before_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\area_20\\area_20_legend_mask_roi_before.png",
+  "roi_after_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\area_20\\area_20_legend_mask_roi_after.png",
+  "masked_image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\batch5\\area_20\\area_20_legend_mask_masked_image.png"
+}

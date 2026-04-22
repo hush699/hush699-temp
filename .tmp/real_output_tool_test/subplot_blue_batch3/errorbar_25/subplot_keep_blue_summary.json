@@ -1,0 +1,32 @@
+{
+  "image_path": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\errorbar_25\\direct_errorbar_25.png",
+  "bbox_xyxy_norm": [
+    0.125,
+    0.2,
+    0.9,
+    0.8
+  ],
+  "bbox_xyxy_pixel": [
+    123,
+    118,
+    891,
+    475
+  ],
+  "target_color_rgb": [
+    140,
+    140,
+    218
+  ],
+  "background_color_rgb": [
+    255,
+    255,
+    255
+  ],
+  "color_tolerance": 76.21889282226562,
+  "replaced_pixel_count": 214761,
+  "replaced_pixel_ratio": 0.7832961309523809,
+  "mask_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\errorbar_25\\subplot_keep_blue_mask.png",
+  "roi_before_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\errorbar_25\\subplot_keep_blue_roi_before.png",
+  "roi_after_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\errorbar_25\\subplot_keep_blue_roi_after.png",
+  "masked_image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\subplot_blue_batch3\\errorbar_25\\subplot_keep_blue_masked_image.png"
+}

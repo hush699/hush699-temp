@@ -1,0 +1,32 @@
+{
+  "image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\smoke_tools\\legend\\chart.png",
+  "bbox_xyxy_norm": [
+    0.25,
+    0.25,
+    0.75,
+    0.75
+  ],
+  "bbox_xyxy_pixel": [
+    30,
+    20,
+    90,
+    60
+  ],
+  "target_color_rgb": [
+    255,
+    0,
+    0
+  ],
+  "background_color_rgb": [
+    255,
+    255,
+    255
+  ],
+  "color_tolerance": 10.0,
+  "replaced_pixel_count": 1200,
+  "replaced_pixel_ratio": 0.5,
+  "mask_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\smoke_tools\\legend\\smoke_mask.png",
+  "roi_before_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\smoke_tools\\legend\\smoke_roi_before.png",
+  "roi_after_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\smoke_tools\\legend\\smoke_roi_after.png",
+  "masked_image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\smoke_tools\\legend\\smoke_masked_image.png"
+}

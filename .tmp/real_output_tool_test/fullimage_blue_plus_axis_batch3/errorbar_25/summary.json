@@ -1,0 +1,21 @@
+{
+  "case": "errorbar_25",
+  "image": "D:\\WORK\\agent\\hush699-temp\\output\\batch5_full_20260421\\errorbar_25\\direct_errorbar_25.png",
+  "blue_range": {
+    "low": [
+      70,
+      70,
+      180
+    ],
+    "high": [
+      210,
+      210,
+      255
+    ]
+  },
+  "kept_ratio": 0.19339036313444516,
+  "blue_ratio": 0.0024348780941111075,
+  "axis_ratio": 0.1929930756022828,
+  "mask_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\errorbar_25\\full_keep_blue_axis_mask.png",
+  "masked_image_path": "D:\\WORK\\agent\\hush699-temp\\.tmp\\real_output_tool_test\\fullimage_blue_plus_axis_batch3\\errorbar_25\\full_keep_blue_axis_masked_image.png"
+}
