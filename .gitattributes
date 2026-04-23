@@ -1,1 +1,4 @@
-*.pth filter=lfs diff=lfs merge=lfs -text
+src/tools/nemotron_graphic_elements_v1/weights.pth filter=lfs diff=lfs merge=lfs -text
+src/tools/sam_checkpoints/sam_vit_b_01ec64.pth filter=lfs diff=lfs merge=lfs -text
+assets/lfs_models/craft_mlt_25k.pth filter=lfs diff=lfs merge=lfs -text
+assets/lfs_models/english_g2.pth filter=lfs diff=lfs merge=lfs -text
