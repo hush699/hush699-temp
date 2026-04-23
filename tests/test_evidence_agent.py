@@ -17,8 +17,10 @@ from src.modules.evidence_agent import (
     EvidenceFormatter,
     EvidencePlanner,
 )
+from src.memory.evidence_memory import EvidenceMemory
 from src.schemas.core import (
     EvidenceAgentRequest,
+    EvidencePlan,
     EvidencePlanStep,
     EvidencePlannerInput,
     ExecutionStepModelInput,
@@ -141,6 +143,36 @@ class _FailIfCalledStepModel:
     def run(self, model_input: ExecutionStepModelInput) -> ExecutionStepModelOutput:
         """Raise to ensure preparation tools bypass model invocation."""
         raise AssertionError("ExecutionStepModel should not be called for preparation tools")
+
+
+class _FailingNoRetryStepModel:
+    """Step model stub that emits one failing decision with no retry."""
+
+    def run(self, model_input: ExecutionStepModelInput) -> ExecutionStepModelOutput:
+        """Return empty args and disable retry to force one failed attempt."""
+        return ExecutionStepModelOutput(
+            tool_name=model_input.step.tool_name,
+            tool_args={},
+            why="forced failure for strict-stop test",
+            need_retry=False,
+        )
+
+
+class _AxisSemanticOnlyStepModel:
+    """Step model stub returning axis semantic args only (no runtime paths)."""
+
+    def run(self, model_input: ExecutionStepModelInput) -> ExecutionStepModelOutput:
+        """Return axis semantic arguments without image/output/history paths."""
+        return ExecutionStepModelOutput(
+            tool_name=model_input.step.tool_name,
+            tool_args={
+                "axis": "y",
+                "target_role": "min",
+                "probe_values": [10.0, 15.0, 20.0],
+            },
+            why="semantic-axis-args-only",
+            need_retry=False,
+        )
 
 
 class _FakePlannerModelClient:
@@ -561,6 +593,60 @@ class EvidenceAgentTest(unittest.TestCase):
             self.assertEqual(len(result.step_attempts), 3)
             self.assertFalse(any(item.accepted for item in result.step_attempts))
 
+    def test_execution_loop_strict_stop_halts_after_first_failed_step(self) -> None:
+        """Loop should stop remaining steps when strict-stop mode is enabled."""
+        tool_registry = build_default_tool_registry()
+        loop = EvidenceToolExecutionLoop(
+            tool_runner=_FakeToolRunner(),
+            tool_output_verifier=_FakeToolOutputVerifier(),
+            segment_tool=_FakeSegmentTool(),
+            tool_registry=tool_registry,
+            step_model=_FailingNoRetryStepModel(),
+        )
+        plan = EvidencePlan(
+            evidence_goal="strict stop demo",
+            planner_note="test_plan",
+            resolved_image_mode="unknown",
+            steps=[
+                EvidencePlanStep(
+                    step_id="step_fail_segment",
+                    tool_name="segment_from_bbox",
+                    purpose="force first step failure",
+                    target_ref="region",
+                    requires_grounding=True,
+                ),
+                EvidencePlanStep(
+                    step_id="step_should_not_run",
+                    tool_name="nemotron_bbox_ocr_tool",
+                    purpose="would succeed if executed",
+                    target_ref="global",
+                    requires_grounding=False,
+                ),
+            ],
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            attempts = loop.run(
+                request=EvidenceAgentRequest(
+                    evidence_goal="strict stop demo",
+                    triage_route="tool_assisted",
+                    triage_reason="need tool evidence",
+                    issue_summary="strict stop test",
+                    case_dir=temp_dir,
+                    png_stem="strict_stop_case",
+                    triage_artifact_path=str(Path(temp_dir) / "triage_strict_stop_case.json"),
+                    gt_image_path=str(Path(temp_dir) / "gt.png"),
+                    generated_image_path=str(Path(temp_dir) / "gen.png"),
+                    available_tools=["segment_from_bbox", "nemotron_bbox_ocr_tool"],
+                    planning_constraints=PlanningConstraints(max_steps=2, max_attempts_per_step=1),
+                ),
+                plan=plan,
+                memory=EvidenceMemory(),
+                stop_on_step_failure=True,
+            )
+        self.assertEqual(len(attempts), 1)
+        self.assertEqual(attempts[0].step_id, "step_fail_segment")
+        self.assertFalse(attempts[0].accepted)
+
     def test_preparation_tool_runs_without_step_model_call(self) -> None:
         """Preparation tools should run locally without invoking step model."""
         tool_registry = build_default_tool_registry()
@@ -604,6 +690,61 @@ class EvidenceAgentTest(unittest.TestCase):
             self.assertEqual(len(result.step_attempts), 1)
             self.assertTrue(result.step_attempts[0].accepted)
             self.assertEqual(result.step_attempts[0].decision_mode, "local_preparation")
+
+    def test_axis_step_accepts_runtime_injected_paths(self) -> None:
+        """Axis step should execute when model returns semantic args without path fields."""
+        tool_registry = build_default_tool_registry()
+        loop = EvidenceToolExecutionLoop(
+            tool_runner=_FakeToolRunner(),
+            tool_output_verifier=_FakeToolOutputVerifier(),
+            segment_tool=_FakeSegmentTool(),
+            tool_registry=tool_registry,
+            step_model=_AxisSemanticOnlyStepModel(),
+        )
+        plan = EvidencePlan(
+            evidence_goal="axis runtime injection",
+            planner_note="test_plan",
+            resolved_image_mode="unknown",
+            steps=[
+                EvidencePlanStep(
+                    step_id="step_prepare",
+                    tool_name="nemotron_bbox_ocr_tool",
+                    purpose="prepare bbox+ocr",
+                    target_ref="global",
+                    requires_grounding=False,
+                ),
+                EvidencePlanStep(
+                    step_id="step_axis",
+                    tool_name="axis_tool",
+                    purpose="analyze axis",
+                    target_ref="axis",
+                    requires_grounding=False,
+                ),
+            ],
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            attempts = loop.run(
+                request=EvidenceAgentRequest(
+                    evidence_goal="axis runtime injection",
+                    triage_route="tool_assisted",
+                    triage_reason="need axis",
+                    issue_summary="axis test",
+                    case_dir=temp_dir,
+                    png_stem="axis_runtime_case",
+                    triage_artifact_path=str(Path(temp_dir) / "triage_axis_runtime_case.json"),
+                    gt_image_path=str(Path(temp_dir) / "gt.png"),
+                    generated_image_path=str(Path(temp_dir) / "gen.png"),
+                    available_tools=["nemotron_bbox_ocr_tool", "axis_tool"],
+                    planning_constraints=PlanningConstraints(max_steps=2, max_attempts_per_step=1),
+                ),
+                plan=plan,
+                memory=EvidenceMemory(),
+            )
+        self.assertEqual(len(attempts), 2)
+        self.assertTrue(attempts[1].accepted)
+        self.assertNotIn("image_path", attempts[1].decision_tool_args)
+        self.assertNotIn("output_dir", attempts[1].decision_tool_args)
+        self.assertNotIn("ocr_tool_history_path", attempts[1].decision_tool_args)
 
     def test_execution_step_model_auto_client_uses_execution_config(self) -> None:
         """ExecutionStepModel should honor execution-specific env config switches."""
@@ -763,6 +904,39 @@ class EvidenceAgentTest(unittest.TestCase):
         self.assertEqual(len(result.step_attempts), 1)
         self.assertFalse(result.step_attempts[0].accepted)
         self.assertIn("missing required model arg", result.step_attempts[0].error)
+
+    def test_axis_context_includes_x_and_y_titles_and_ticks(self) -> None:
+        """Axis context extractor should include x_title/x_ticks/y_ticks in compact form."""
+        tool_registry = build_default_tool_registry()
+        loop = EvidenceToolExecutionLoop(
+            tool_runner=_FakeToolRunner(),
+            tool_output_verifier=_FakeToolOutputVerifier(),
+            segment_tool=_FakeSegmentTool(),
+            tool_registry=tool_registry,
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            ocr_path = Path(temp_dir) / "tool_bbox_ocr.json"
+            ocr_payload = {
+                "items": [
+                    {"label": "chart_title", "box": [0.2, 0.02, 0.8, 0.05], "ocr": {"text": "Demo"}},
+                    {"label": "x_title", "box": [0.3, 0.9, 0.7, 0.95], "ocr": {"text": "Category"}},
+                    {"label": "y_title", "box": [0.02, 0.3, 0.05, 0.6], "ocr": {"text": "Value"}},
+                    {"label": "xlabel", "box": [0.1, 0.8, 0.2, 0.86], "ocr": {"text": "A"}},
+                    {"label": "xlabel", "box": [0.3, 0.8, 0.4, 0.86], "ocr": {"text": "B"}},
+                    {"label": "y-axis label(s)", "box": [0.05, 0.6, 0.08, 0.65], "ocr": {"text": "10"}},
+                    {"label": "ylabel", "box": [0.05, 0.4, 0.08, 0.45], "ocr": {"text": "20"}},
+                ]
+            }
+            ocr_path.write_text(json.dumps(ocr_payload, ensure_ascii=False), encoding="utf-8")
+            context = loop._build_axis_context(  # noqa: SLF001
+                {"ocr_tool_history_path": str(ocr_path)}
+            )
+        self.assertEqual(context["chart_title"], "Demo")
+        self.assertEqual(context["axes"]["x"]["title"]["text"], "Category")
+        self.assertEqual(context["axes"]["y"]["title"]["text"], "Value")
+        self.assertEqual(len(context["axes"]["x"]["ticks"]), 2)
+        self.assertEqual(len(context["axes"]["y"]["ticks"]), 2)
+        self.assertEqual(context["axes"]["y"]["ticks"][0]["value"], 10.0)
 
 
 if __name__ == "__main__":

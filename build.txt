@@ -738,3 +738,236 @@ Known limitations
 Next recommended task
 - Add a lightweight startup self-check in OCR tool for `easyocr` import and clearer remediation guidance when missing.
 - Add an integration smoke test that runs OCR CLI against one tiny synthetic detection JSON fixture in CI-safe mode.
+
+Update - 2026-04-23 (Execution-only strict-stop policy)
+-------------------------------------------------------
+Current status
+- Added strict-stop control to execution loop runtime so step execution can halt immediately after the first failed step.
+- `EvidenceToolExecutionLoop.run(...)` now accepts `stop_on_step_failure` (default `False` to preserve existing full pipeline behavior).
+- In strict-stop mode, both preparation and model-guided steps stop the remaining plan when the current step is not accepted after bounded attempts.
+- Execution-only runner now enables strict-stop by default (`loop_policy.strict_stop` defaults to `true`), matching serial debugging expectations.
+- Execution-only artifact now records effective loop policy fields:
+  - `max_attempts_per_step`
+  - `strict_stop`
+- Added loop-level unit coverage that verifies second step is not executed when first step fails under strict-stop mode.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `src/execution/execution_only_runner.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- `EvidenceToolExecutionLoop.run(request, plan, memory, stop_on_step_failure: bool = False) -> list[ToolExecutionAttempt]`
+- Execution-only behavior change:
+  - `run_execution_only_case(...)` now reads optional `loop_policy.strict_stop` and passes it to loop runtime.
+  - Execution-only output JSON now includes `loop_policy`.
+
+Known limitations
+- Strict-stop currently applies to execution loop runtime only; planner still emits full plans even when later steps may never execute in strict-stop mode.
+- `strict_stop` is only consumed by execution-only runner right now; full pipeline `EvidenceAgent.run(...)` still uses the default (`False`).
+
+Next recommended task
+- Expose the same strict-stop switch in non-debug pipeline entry points when needed for controlled production behavior.
+- Add execution-only integration test fixture that validates artifact truncation (`step_attempts`) after first failed step.
+
+Update - 2026-04-23 (Axis context compaction + runtime path injection)
+-----------------------------------------------------------------------
+Current status
+- Added compact axis-context extraction from step1 OCR artifacts so step2 model input can use concise semantic fields instead of raw file-path-centric payloads.
+- New axis context is built from `tool_bbox_ocr_*.json` items and keeps only lightweight fields:
+  - `chart_title`
+  - `y_title` (`text`, `box_norm`)
+  - `x_labels[]` (`text`, `box_norm`)
+  - `y_ticks[]` (`text`, `box_norm`, optional parsed `value`)
+- `ExecutionStepPromptBuilder` now guides axis decision to use `tool_contract.axis_context` and avoid returning runtime path fields.
+- Added runtime-owned arg injection for `axis_tool` in execution loop:
+  - `image_path`
+  - `output_dir`
+  - `ocr_tool_history_path`
+- This lets model return semantic axis args only (`axis`, `target_role`, `probe_values`) while local runtime fills execution paths.
+- Updated axis tool registry input contract to semantic-first (`axis/target_role/probe_values/axis_context`).
+- Fixed local `AxisTool` OCR parsing to support nested OCR text (`items[].ocr.text`) in addition to legacy `ocr_text`.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `src/prompts/execution_step_prompt.py`
+- `src/tools/tool_registry.py`
+- `src/tools/axis_tool.py`
+- `tests/test_evidence_agent.py`
+- `tests/test_local_tools.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal execution-loop changes:
+  - axis model-visible contract is now compacted via `_build_model_tool_contract(...)`.
+  - axis runtime args are injected before tool execution via `_apply_runtime_injection(...)`.
+- Registry metadata change:
+  - `axis_tool.input_contract` now documents semantic args and compact `axis_context`.
+
+Known limitations
+- Axis context currently focuses on x/y label/tick summaries and does not yet include richer heuristics (for example subplot-specific disambiguation).
+- Execution-only runs still require model connectivity in model mode; connection failures (e.g., WinError 10061) still hard-fail by design.
+
+Next recommended task
+- Add verifier-side quality checks for axis outputs (e.g., reject empty `visible_ticks` when y-axis evidence is expected) to avoid false-positive accepted steps.
+- Add optional axis-context token budget controls (top-k labels/ticks by layout priority) if prompt size grows on dense charts.
+
+Update - 2026-04-23 (Axis context robustness: x_title/x_ticks coverage)
+-----------------------------------------------------------------------
+Current status
+- Extended compact axis-context extraction to cover both axes more robustly.
+- Axis context now includes:
+  - `x_title` and `y_title`
+  - `x_ticks` and `y_ticks`
+  - backward-compatible `x_labels`
+  - `axes.x` / `axes.y` grouped view (`title`, `ticks`)
+- Added label-variant support for noisy upstream schemas:
+  - x-title variants: `x_title`, `xtitle`, `x_axis_title`, `axis_x_title`
+  - y-title variants: `y_title`, `ytitle`, `y_axis_title`, `axis_y_title`
+  - x-tick variants: `xlabel`, `x_tick`, `xtick`, `x_tick_label`, `x_ticklabel`
+  - y-tick variants: `ylabel`, `y_tick`, `ytick`, `y_tick_label`, `y_ticklabel`
+- Added internal dedup for compact items (`text + box_norm`) to reduce prompt noise.
+- Added stable empty-shape payload for axis context to keep model-side contract predictable.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal execution-contract enhancement:
+  - `tool_contract.axis_context` now carries richer x/y title+tick summaries while preserving previous fields.
+
+Known limitations
+- Current axis context still does not perform subplot-level disambiguation when multiple axes are present.
+- Axis verifier strictness is unchanged; low-quality axis results may still pass verification unless downstream checks are tightened.
+
+Next recommended task
+- Add axis-quality verifier guardrails (for expected-axis tasks, reject empty ticks/title-only responses unless explicitly allowed).
+- Add optional top-k truncation strategy per axis side (e.g., closest ticks to axis line) for very dense OCR outputs.
+
+Update - 2026-04-23 (Canonical text-component label matching)
+-------------------------------------------------------------
+Current status
+- Updated axis-context label matching to use a fixed canonical taxonomy aligned to the project text-component set:
+  - `chart_title`
+  - `x_axis_title`
+  - `y_axis_title`
+  - `x_axis_label`
+  - `y_axis_label`
+  - `legend_title`
+  - `legend_label`
+  - `marker_label`
+  - `value_label`
+  - `other`
+- Added a dedicated normalization helper to map upstream label variants (hyphen/underscore/case/`(s)` forms and descriptive phrases) into these canonical labels.
+- Axis context extraction now derives x/y titles and ticks strictly from canonical label buckets.
+- Unknown/unmapped labels now safely collapse to `other`.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Internal behavior change:
+  - `_normalize_text_component_label(...)` now enforces canonical component categories for axis-context extraction.
+
+Known limitations
+- Current canonical mapping is rule-based and still depends on label text quality from upstream OCR/detection output.
+
+Next recommended task
+- Add fixture tests that cover full 10-category mixed payloads (including legend/marker/value/other) and verify expected canonical mapping counts.
+
+Update - 2026-04-23 (Axis context dedup: keep grouped axes only)
+-----------------------------------------------------------------
+Current status
+- Removed duplicated flat axis fields from compact axis context payload.
+- Axis context now keeps:
+  - `chart_title`
+  - `axes.x` (`title`, `ticks`, `labels`)
+  - `axes.y` (`title`, `ticks`)
+- Dropped redundant top-level fields (`x_title`, `y_title`, `x_labels`, `x_ticks`, `y_ticks`) to reduce token usage and ambiguity.
+- Updated axis-context test expectations to validate grouped `axes` structure only.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Internal contract change:
+  - `tool_contract.axis_context` now provides grouped axis fields only (plus `chart_title`).
+
+Known limitations
+- `axes.x.labels` and `axes.x.ticks` may still overlap semantically for category axes; this is intentional for now to support both category and numeric x-axis patterns.
+
+Next recommended task
+- Optionally add a mode flag (`x_axis_kind: categorical|numeric|unknown`) to help model choose whether to prioritize `labels` or numeric `ticks`.
+
+Update - 2026-04-23 (Axis probe guidance overlay in local AxisTool)
+--------------------------------------------------------------------
+Current status
+- Extended local `AxisTool` to support probe-guided visual overlays for model inspection.
+- `AxisTool.run(...)` now normalizes numeric `probe_values` and projects them onto axis pixel coordinates using tick interpolation/extrapolation.
+- Axis crop output is now split into:
+  - `axis_focus_path` (base crop),
+  - `axis_focus_guided_path` (crop with probe guides when probes exist).
+- Added `probe_points` output entries with:
+  - requested value,
+  - projected axis pixel,
+  - crop pixel (`x`, `y`),
+  - relation to visible ticks (`inside` / beyond visible range markers).
+- Added guided overlay rendering (line + point marker + value text) for both x/y axis modes.
+- Added test coverage ensuring guided output is generated when `probe_values` are provided.
+
+Files created or changed
+- `src/tools/axis_tool.py`
+- `tests/test_local_tools.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- `AxisTool.run(...)` behavior enhancement:
+  - existing args unchanged,
+  - return payload now includes meaningful `probe_points`,
+  - `axis_focus_guided_path` is produced when probe-guided overlay is drawn.
+
+Known limitations
+- Probe projection currently assumes approximately monotonic numeric ticks and median-step extrapolation outside visible range.
+- Crop geometry is tick-driven and may be suboptimal on heavily rotated or multi-axis charts.
+
+Next recommended task
+- Add verifier-side checks for invalid probe projection (for example, dense overlapping probes or out-of-crop collapse).
+- Add optional probe label de-overlap strategy for dense guided overlays.
+
+Update - 2026-04-23 (Axis crop policy: constrain left/right only)
+------------------------------------------------------------------
+Current status
+- Updated `AxisTool` crop policy to avoid vertical clipping of probe lines and extrapolated values.
+- Axis crop now constrains horizontal span from tick boxes (with margins) but keeps full image height:
+  - `top = 0`
+  - `bottom = image_height`
+- This applies to both `axis='y'` and `axis='x'` crop construction.
+- Existing probe projection and guided overlay logic remain unchanged.
+
+Files created or changed
+- `src/tools/axis_tool.py`
+- `tests/test_local_tools.py`
+- `build.txt`
+
+Current interfaces
+- No public interface change.
+- Behavioral change:
+  - `AxisTool._build_axis_focus_crop(...)` now returns full-height crops.
+
+Known limitations
+- Full-height crops may include more unrelated content on dense charts, increasing visual noise.
+
+Next recommended task
+- Add optional crop policy switch (for example `full_height=true/false`) when balancing context vs noise.

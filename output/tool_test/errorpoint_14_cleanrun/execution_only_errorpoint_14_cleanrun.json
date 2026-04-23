@@ -1,0 +1,348 @@
+{
+  "case_id": "errorpoint_14_cleanrun",
+  "case_dir": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun",
+  "input_png": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+  "plan": {
+    "planner_note": "mock_plan_from_case_manifest",
+    "resolved_image_mode": "unknown",
+    "steps": [
+      {
+        "step_id": "mock_step_1_nemotron_bbox_ocr_tool",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+        "target_ref": "global",
+        "requires_grounding": false
+      },
+      {
+        "step_id": "mock_step_2_axis_tool",
+        "tool_name": "axis_tool",
+        "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+        "target_ref": "axis",
+        "requires_grounding": false
+      },
+      {
+        "step_id": "mock_step_3_segment_from_bbox",
+        "tool_name": "segment_from_bbox",
+        "purpose": "Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+        "target_ref": "region",
+        "requires_grounding": true
+      },
+      {
+        "step_id": "mock_step_4_verify_tool",
+        "tool_name": "verify_tool",
+        "purpose": "Verify segmented target usability and optionally refine bbox.",
+        "target_ref": "region",
+        "requires_grounding": false
+      },
+      {
+        "step_id": "mock_step_5_color_tool",
+        "tool_name": "color_tool",
+        "purpose": "Extract dominant/mean colors from segmented mask region.",
+        "target_ref": "region",
+        "requires_grounding": false
+      }
+    ]
+  },
+  "loop_policy": {
+    "max_attempts_per_step": 3,
+    "strict_stop": true
+  },
+  "step_attempts": [
+    {
+      "step_id": "mock_step_1_nemotron_bbox_ocr_tool",
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_bbox_ocr_payload",
+      "payload": "{\"tool_history_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\tool_bbox_ocr_errorpoint_14_cleanrun.json\", \"labeled_image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\tool_bbox_labeled_errorpoint_14_cleanrun.png\", \"ocr_tool_history_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\tool_bbox_ocr_errorpoint_14_cleanrun.json\", \"ocr_crops_dir\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\ocr_crops_errorpoint_14_cleanrun\", \"num_detections\": 15, \"num_ocr_items\": 15}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\tool_bbox_ocr_errorpoint_14_cleanrun.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\tool_bbox_labeled_errorpoint_14_cleanrun.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\tool_bbox_ocr_errorpoint_14_cleanrun.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\ocr_crops_errorpoint_14_cleanrun"
+      ],
+      "error": "",
+      "decision_mode": "local_preparation",
+      "decision_why": "preparation_tool_is_executed_locally_without_model",
+      "decision_tool_name": "nemotron_bbox_ocr_tool",
+      "decision_tool_args": {
+        "evidence_goal": "execution-only:errorpoint_14_cleanrun",
+        "case_dir": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun",
+        "png_stem": "errorpoint_14_cleanrun",
+        "gt_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "generated_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png"
+      },
+      "decision_raw_response": ""
+    },
+    {
+      "step_id": "mock_step_2_axis_tool",
+      "tool_name": "axis_tool",
+      "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_axis_payload",
+      "payload": "{\"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\ref.png\", \"axis\": \"y\", \"target_role\": \"min\", \"visible_ticks\": [20.0, 30.0, 40.0, 50.0], \"tick_step\": 10.0, \"tick_items\": [{\"value\": 20.0, \"ocr_text\": \"20\", \"pixel_box\": {\"left\": 39.0, \"top\": 534.0, \"right\": 83.0, \"bottom\": 565.0}, \"center_x\": 61.0, \"center_y\": 549.5}, {\"value\": 30.0, \"ocr_text\": \"30\", \"pixel_box\": {\"left\": 40.0, \"top\": 397.0, \"right\": 83.0, \"bottom\": 427.0}, \"center_x\": 61.5, \"center_y\": 412.0}, {\"value\": 40.0, \"ocr_text\": \"@ 40\", \"pixel_box\": {\"left\": 39.0, \"top\": 260.0, \"right\": 83.0, \"bottom\": 290.0}, \"center_x\": 61.0, \"center_y\": 275.0}, {\"value\": 50.0, \"ocr_text\": \"50\", \"pixel_box\": {\"left\": 39.0, \"top\": 123.0, \"right\": 82.0, \"bottom\": 153.0}, \"center_x\": 60.5, \"center_y\": 138.0}], \"estimated_axis_min\": 10.0, \"probe_values\": [10.0, 15.0, 20.0], \"probe_points\": [{\"value\": 10.0, \"axis_pixel\": 686.5, \"crop_pixel\": {\"x\": 18.0, \"y\": 686.5}, \"relation_to_visible_ticks\": \"below_lowest_visible_tick\"}, {\"value\": 15.0, \"axis_pixel\": 618.0, \"crop_pixel\": {\"x\": 18.0, \"y\": 618.0}, \"relation_to_visible_ticks\": \"below_lowest_visible_tick\"}, {\"value\": 20.0, \"axis_pixel\": 549.5, \"crop_pixel\": {\"x\": 18.0, \"y\": 549.5}, \"relation_to_visible_ticks\": \"inside\"}], \"axis_focus_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\ref_y_axis_focus.png\", \"axis_focus_guided_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\ref_y_axis_focus_guided.png\", \"guidance\": {\"local_axis_analysis\": true, \"preserve_visible_tick_labels\": true, \"suggest_setting_explicit_ticks\": true}}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\ref_y_axis_focus.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\ref_y_axis_focus_guided.png"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The y-axis has clear tick values and a title, making it suitable for analysis with the provided probe values.",
+      "decision_tool_name": "axis_tool",
+      "decision_tool_args": {
+        "axis": "y",
+        "target_role": "min",
+        "probe_values": [
+          10.0,
+          15.0,
+          20.0
+        ],
+        "axis_context": {
+          "chart_title": "Average Number of Unique Speakers and Shouters in Different Tech Fields",
+          "axes": {
+            "y": {
+              "title": {
+                "text": "Number of Unique Speakers",
+                "box_norm": [
+                  0.025226552039384842,
+                  0.3149566054344177,
+                  0.039214011281728745,
+                  0.554494321346283
+                ]
+              },
+              "ticks": [
+                {
+                  "text": "20",
+                  "box_norm": [
+                    0.04207416623830795,
+                    0.6618204712867737,
+                    0.05776255205273628,
+                    0.6784499883651733
+                  ],
+                  "value": 20.0
+                },
+                {
+                  "text": "30",
+                  "box_norm": [
+                    0.04282090812921524,
+                    0.49468788504600525,
+                    0.05784735456109047,
+                    0.5111266374588013
+                  ],
+                  "value": 30.0
+                },
+                {
+                  "text": "@ 40",
+                  "box_norm": [
+                    0.041970252990722656,
+                    0.3270889222621918,
+                    0.0576598197221756,
+                    0.34353476762771606
+                  ],
+                  "value": 40.0
+                },
+                {
+                  "text": "50",
+                  "box_norm": [
+                    0.04227666184306145,
+                    0.16039906442165375,
+                    0.05730287730693817,
+                    0.17661945521831512
+                  ],
+                  "value": 50.0
+                }
+              ]
+            }
+          }
+        }
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"axis\": \"y\",\n    \"target_role\": \"min\",\n    \"probe_values\": [10.0, 15.0, 20.0],\n    \"axis_context\": {\n      \"chart_title\": \"Average Number of Unique Speakers and Shouters in Different Tech Fields\",\n      \"axes\": {\n        \"y\": {\n          \"title\": {\n            \"text\": \"Number of Unique Speakers\",\n            \"box_norm\": [\n              0.025226552039384842,\n              0.3149566054344177,\n              0.039214011281728745,\n              0.554494321346283\n            ]\n          },\n          \"ticks\": [\n            {\n              \"text\": \"20\",\n              \"box_norm\": [\n                0.04207416623830795,\n                0.6618204712867737,\n                0.05776255205273628,\n                0.6784499883651733\n              ],\n              \"value\": 20.0\n            },\n            {\n              \"text\": \"30\",\n              \"box_norm\": [\n                0.04282090812921524,\n                0.49468788504600525,\n                0.05784735456109047,\n                0.5111266374588013\n              ],\n              \"value\": 30.0\n            },\n            {\n              \"text\": \"@ 40\",\n              \"box_norm\": [\n                0.041970252990722656,\n                0.3270889222621918,\n                0.0576598197221756,\n                0.34353476762771606\n              ],\n              \"value\": 40.0\n            },\n            {\n              \"text\": \"50\",\n              \"box_norm\": [\n                0.04227666184306145,\n                0.16039906442165375,\n                0.05730287730693817,\n                0.17661945521831512\n              ],\n              \"value\": 50.0\n            }\n          ]\n        }\n      }\n    }\n  },\n  \"why\": \"The y-axis has clear tick values and a title, making it suitable for analysis with the provided probe values.\",\n  \"need_retry\": false\n}"
+    },
+    {
+      "step_id": "mock_step_3_segment_from_bbox",
+      "tool_name": "segment_from_bbox",
+      "purpose": "Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_segment_payload",
+      "payload": "{\"summary_json_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_from_bbox.json\", \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_mask.png\", \"overlay_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_overlay.png\", \"mask_area_pixels\": 953591, \"grounding_bbox_xyxy_norm\": [0.0, 0.0, 1.0, 1.0]}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_from_bbox.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_mask.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_overlay.png"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The tool requires an image path, bounding box, output directory, and label. These values are provided based on the runtime context and suggested bounding box.",
+      "decision_tool_name": "segment_from_bbox",
+      "decision_tool_args": {
+        "image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "bbox_xyxy_norm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "output_dir": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history",
+        "label": "region"
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"segment_from_bbox\",\n  \"tool_args\": {\n    \"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\ref.png\",\n    \"bbox_xyxy_norm\": [0.0, 0.0, 1.0, 1.0],\n    \"output_dir\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\",\n    \"label\": \"region\"\n  },\n  \"why\": \"The tool requires an image path, bounding box, output directory, and label. These values are provided based on the runtime context and suggested bounding box.\",\n  \"need_retry\": false\n}"
+    },
+    {
+      "step_id": "mock_step_4_verify_tool",
+      "tool_name": "verify_tool",
+      "purpose": "Verify segmented target usability and optionally refine bbox.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_verify_payload",
+      "payload": "{\"ready_for_next_step\": true, \"needs_refinement\": false, \"confidence\": 0.9, \"reason\": \"mask_usable_for_next_step\", \"refined_box_xyxy_norm\": [0.0, 0.0, 1.0, 1.0], \"notes\": \"mask overlaps current bbox and is usable\", \"is_match\": true, \"target_description\": \"region\", \"isolated_crop_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_isolated_crop_white.png\", \"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\ref.png\", \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_mask.png\", \"overlay_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_overlay.png\", \"context\": {\"chart_title\": \"Average Number of Unique Speakers and Shouters in Different Tech Fields\", \"x_axis_labels\": [\"Artificial Intelligence\", \"ecurity Cybersec\", \"1\", \"Computing Quantum\", \"Computing Cloud\", \"'Things Internet =\"], \"y_axis_title\": \"Number of Unique Speakers\", \"y_axis_ticks\": [20, 30, 40, 50]}}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_isolated_crop_white.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_mask.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_overlay.png"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The verify_tool requires the image path, target description, bounding box, mask, overlay, and context to validate the segmented region.",
+      "decision_tool_name": "verify_tool",
+      "decision_tool_args": {
+        "image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "target_description": "region",
+        "current_box_xyxy_norm": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "mask_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_mask.png",
+        "overlay_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_overlay.png",
+        "context": {
+          "chart_title": "Average Number of Unique Speakers and Shouters in Different Tech Fields",
+          "x_axis_labels": [
+            "Artificial Intelligence",
+            "ecurity Cybersec",
+            "1",
+            "Computing Quantum",
+            "Computing Cloud",
+            "'Things Internet ="
+          ],
+          "y_axis_title": "Number of Unique Speakers",
+          "y_axis_ticks": [
+            20,
+            30,
+            40,
+            50
+          ]
+        }
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"verify_tool\",\n  \"tool_args\": {\n    \"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\ref.png\",\n    \"target_description\": \"region\",\n    \"current_box_xyxy_norm\": [0.0, 0.0, 1.0, 1.0],\n    \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_mask.png\",\n    \"overlay_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_overlay.png\",\n    \"context\": {\n      \"chart_title\": \"Average Number of Unique Speakers and Shouters in Different Tech Fields\",\n      \"x_axis_labels\": [\n        \"Artificial Intelligence\",\n        \"ecurity Cybersec\",\n        \"1\",\n        \"Computing Quantum\",\n        \"Computing Cloud\",\n        \"'Things Internet =\"\n      ],\n      \"y_axis_title\": \"Number of Unique Speakers\",\n      \"y_axis_ticks\": [20, 30, 40, 50]\n    }\n  },\n  \"why\": \"The verify_tool requires the image path, target description, bounding box, mask, overlay, and context to validate the segmented region.\",\n  \"need_retry\": false\n}"
+    },
+    {
+      "step_id": "mock_step_5_color_tool",
+      "tool_name": "color_tool",
+      "purpose": "Extract dominant/mean colors from segmented mask region.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_color_payload",
+      "payload": "{\"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\ref.png\", \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_mask.png\", \"mode\": \"dominant\", \"sample_pixel_count\": 953591, \"dominant_color_rgb\": [255, 255, 255], \"mean_color_rgb\": [249.95059097663463, 250.04576700073721, 250.22171664791298]}",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_mask.png"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The tool requires an image path, mask path, and mode. The preferred mode is 'dominant', and valid paths are provided in the latest segment payload.",
+      "decision_tool_name": "color_tool",
+      "decision_tool_args": {
+        "image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "mask_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_mask.png",
+        "mode": "dominant"
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"color_tool\",\n  \"tool_args\": {\n    \"image_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\ref.png\",\n    \"mask_path\": \"D:\\\\Research\\\\2-ChartAgent\\\\0_ChartCraft\\\\output\\\\tool_test\\\\errorpoint_14_cleanrun\\\\tool_history\\\\region_mask.png\",\n    \"mode\": \"dominant\"\n  },\n  \"why\": \"The tool requires an image path, mask path, and mode. The preferred mode is 'dominant', and valid paths are provided in the latest segment payload.\",\n  \"need_retry\": false\n}"
+    }
+  ],
+  "evidence_records": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "mock_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\tool_bbox_ocr_errorpoint_14_cleanrun.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\tool_bbox_labeled_errorpoint_14_cleanrun.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\tool_bbox_ocr_errorpoint_14_cleanrun.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\ocr_crops_errorpoint_14_cleanrun"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14_cleanrun",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    },
+    {
+      "summary": "[axis_tool] Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "source": "mock_step_2_axis_tool:verified_axis_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\ref_y_axis_focus.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\ref_y_axis_focus_guided.png"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14_cleanrun",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    },
+    {
+      "summary": "[segment_from_bbox] Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "source": "mock_step_3_segment_from_bbox:verified_segment_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_from_bbox.json",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_mask.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_overlay.png"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14_cleanrun",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    },
+    {
+      "summary": "[verify_tool] Verify segmented target usability and optionally refine bbox.",
+      "source": "mock_step_4_verify_tool:verified_verify_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_isolated_crop_white.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_mask.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_overlay.png"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14_cleanrun",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    },
+    {
+      "summary": "[color_tool] Extract dominant/mean colors from segmented mask region.",
+      "source": "mock_step_5_color_tool:verified_color_payload",
+      "artifact_paths": [
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+        "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_mask.png"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "execution-only:errorpoint_14_cleanrun",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted"
+    }
+  ],
+  "execution_stats": {
+    "step_success_rate": 1.0,
+    "retry_rate": 0.0,
+    "total_steps": 5,
+    "total_attempts": 5,
+    "common_failure_reasons": []
+  }
+}

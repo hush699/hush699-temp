@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from src.execution.logging_utils import get_logger, log_kv
 
@@ -46,14 +46,36 @@ class AxisTool:
             else:
                 estimated_axis_min = visible_ticks[0]
 
+        normalized_probe_values = [float(value) for value in (probe_values or []) if isinstance(value, (int, float))]
+        probe_points: list[dict[str, Any]] = []
         axis_focus_path = None
+        axis_focus_guided_path = None
         if output_dir and tick_items:
-            axis_focus_path = self._save_axis_focus_crop(
+            crop, crop_box = self._build_axis_focus_crop(
                 image_path=image_path,
                 tick_items=tick_items,
                 axis=axis,
-                output_dir=output_dir,
             )
+            out_dir = Path(output_dir)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            base_name = f"{Path(image_path).stem}_{axis}_axis_focus"
+            axis_focus_path_obj = out_dir / f"{base_name}.png"
+            crop.save(axis_focus_path_obj)
+            axis_focus_path = str(axis_focus_path_obj)
+
+            if normalized_probe_values:
+                probe_points = self._build_probe_points(
+                    axis=axis,
+                    tick_items=tick_items,
+                    probe_values=normalized_probe_values,
+                    crop_box=crop_box,
+                    crop_size=crop.size,
+                )
+                if probe_points:
+                    guided = self._draw_probe_guides(axis=axis, crop=crop, probe_points=probe_points)
+                    axis_focus_guided_path_obj = out_dir / f"{base_name}_guided.png"
+                    guided.save(axis_focus_guided_path_obj)
+                    axis_focus_guided_path = str(axis_focus_guided_path_obj)
 
         result = {
             "image_path": image_path,
@@ -63,9 +85,10 @@ class AxisTool:
             "tick_step": tick_step,
             "tick_items": tick_items,
             "estimated_axis_min": estimated_axis_min,
-            "probe_values": [float(value) for value in (probe_values or [])],
+            "probe_values": normalized_probe_values,
+            "probe_points": probe_points,
             "axis_focus_path": axis_focus_path,
-            "axis_focus_guided_path": None,
+            "axis_focus_guided_path": axis_focus_guided_path,
             "guidance": {
                 "local_axis_analysis": True,
                 "preserve_visible_tick_labels": True,
@@ -110,7 +133,8 @@ class AxisTool:
             label = str(item.get("label", "")).strip()
             if label != tick_label:
                 continue
-            value = self._parse_numeric(str(item.get("ocr_text", "")))
+            text = self._extract_item_text(item)
+            value = self._parse_numeric(text)
             if value is None:
                 continue
             box = item.get("box_xyxy_pixel") or item.get("pixel_box") or {}
@@ -119,17 +143,31 @@ class AxisTool:
             tick_items.append(
                 {
                     "value": value,
-                    "ocr_text": str(item.get("ocr_text", "")),
+                    "ocr_text": text,
                     "pixel_box": {
                         "left": float(box.get("left", 0.0)),
                         "top": float(box.get("top", 0.0)),
                         "right": float(box.get("right", 0.0)),
                         "bottom": float(box.get("bottom", 0.0)),
                     },
+                    "center_x": (float(box.get("left", 0.0)) + float(box.get("right", 0.0))) / 2.0,
+                    "center_y": (float(box.get("top", 0.0)) + float(box.get("bottom", 0.0))) / 2.0,
                 }
             )
         tick_items.sort(key=lambda tick: tick["value"])
         return tick_items
+
+    def _extract_item_text(self, item: dict[str, Any]) -> str:
+        """Extract OCR text from either normalized or nested OCR payload."""
+        text = str(item.get("ocr_text", "")).strip()
+        if text:
+            return text
+        ocr = item.get("ocr")
+        if isinstance(ocr, dict):
+            nested = str(ocr.get("text", "")).strip()
+            if nested:
+                return nested
+        return ""
 
     def _parse_numeric(self, text: str) -> float | None:
         """Parse numeric value from noisy OCR text."""
@@ -144,38 +182,156 @@ class AxisTool:
                 continue
         return None
 
-    def _save_axis_focus_crop(
+    def _build_axis_focus_crop(
         self,
         image_path: str,
         tick_items: list[dict[str, Any]],
         axis: str,
-        output_dir: str,
-    ) -> str:
-        """Save an axis-focused crop image around detected tick labels."""
+    ) -> tuple[Image.Image, tuple[int, int, int, int]]:
+        """Build axis-focused crop image and crop box around detected tick labels."""
         image = Image.open(image_path).convert("RGB")
         width, height = image.size
         left = min(item["pixel_box"]["left"] for item in tick_items)
-        top = min(item["pixel_box"]["top"] for item in tick_items)
         right = max(item["pixel_box"]["right"] for item in tick_items)
-        bottom = max(item["pixel_box"]["bottom"] for item in tick_items)
         margin = 20
+        # Keep full vertical extent to avoid clipping probe lines above/below visible ticks.
+        top = 0
+        bottom = height
         if axis == "y":
             crop_box = (
                 int(max(0, left - margin)),
-                int(max(0, top - margin)),
+                int(top),
                 int(min(width, right + 120)),
-                int(min(height, bottom + margin)),
+                int(bottom),
             )
         else:
             crop_box = (
                 int(max(0, left - margin)),
-                int(max(0, top - 80)),
+                int(top),
                 int(min(width, right + margin)),
-                int(min(height, bottom + 80)),
+                int(bottom),
             )
-        crop = image.crop(crop_box)
-        out_dir = Path(output_dir)
-        out_dir.mkdir(parents=True, exist_ok=True)
-        output_path = out_dir / f"{Path(image_path).stem}_{axis}_axis_focus.png"
-        crop.save(output_path)
-        return str(output_path)
+        return image.crop(crop_box), crop_box
+
+    def _build_probe_points(
+        self,
+        axis: str,
+        tick_items: list[dict[str, Any]],
+        probe_values: list[float],
+        crop_box: tuple[int, int, int, int],
+        crop_size: tuple[int, int],
+    ) -> list[dict[str, Any]]:
+        """Project axis values into crop-pixel coordinates for guided overlays."""
+        points: list[dict[str, Any]] = []
+        if not tick_items or not probe_values:
+            return points
+        sorted_ticks = sorted(tick_items, key=lambda item: item["value"])
+        min_value = sorted_ticks[0]["value"]
+        max_value = sorted_ticks[-1]["value"]
+        crop_left, crop_top, _, _ = crop_box
+        crop_width, crop_height = crop_size
+        for value in probe_values:
+            axis_pixel = self._project_axis_value_to_pixel(axis, value, sorted_ticks)
+            if axis_pixel is None:
+                continue
+            if axis == "y":
+                crop_x = min(crop_width - 1, max(0.0, 18.0))
+                crop_y = min(crop_height - 1, max(0.0, axis_pixel - crop_top))
+                relation = "inside"
+                if value < min_value:
+                    relation = "below_lowest_visible_tick"
+                elif value > max_value:
+                    relation = "above_highest_visible_tick"
+            else:
+                crop_x = min(crop_width - 1, max(0.0, axis_pixel - crop_left))
+                crop_y = min(crop_height - 1, max(0.0, crop_height - 18.0))
+                relation = "inside"
+                if value < min_value:
+                    relation = "left_of_lowest_visible_tick"
+                elif value > max_value:
+                    relation = "right_of_highest_visible_tick"
+            points.append(
+                {
+                    "value": value,
+                    "axis_pixel": round(axis_pixel, 2),
+                    "crop_pixel": {"x": round(float(crop_x), 2), "y": round(float(crop_y), 2)},
+                    "relation_to_visible_ticks": relation,
+                }
+            )
+        return points
+
+    def _project_axis_value_to_pixel(
+        self,
+        axis: str,
+        value: float,
+        sorted_ticks: list[dict[str, Any]],
+    ) -> float | None:
+        """Project one axis value to a pixel coordinate by interpolation/extrapolation."""
+        if not sorted_ticks:
+            return None
+        coordinate_key = "center_y" if axis == "y" else "center_x"
+        if len(sorted_ticks) == 1:
+            return float(sorted_ticks[0][coordinate_key])
+
+        for left_item, right_item in zip(sorted_ticks[:-1], sorted_ticks[1:]):
+            left_value = float(left_item["value"])
+            right_value = float(right_item["value"])
+            if left_value <= value <= right_value and right_value != left_value:
+                ratio = (value - left_value) / (right_value - left_value)
+                left_coord = float(left_item[coordinate_key])
+                right_coord = float(right_item[coordinate_key])
+                return left_coord + (right_coord - left_coord) * ratio
+
+        value_diffs = [
+            abs(float(sorted_ticks[i + 1]["value"]) - float(sorted_ticks[i]["value"]))
+            for i in range(len(sorted_ticks) - 1)
+            if float(sorted_ticks[i + 1]["value"]) != float(sorted_ticks[i]["value"])
+        ]
+        pixel_diffs = [
+            abs(float(sorted_ticks[i + 1][coordinate_key]) - float(sorted_ticks[i][coordinate_key]))
+            for i in range(len(sorted_ticks) - 1)
+        ]
+        if not value_diffs or not pixel_diffs:
+            return float(sorted_ticks[0][coordinate_key])
+        step_value = float(median(value_diffs))
+        step_pixels = float(median(pixel_diffs))
+        if step_value <= 0 or step_pixels <= 0:
+            return float(sorted_ticks[0][coordinate_key])
+
+        lowest = sorted_ticks[0]
+        highest = sorted_ticks[-1]
+        if value < float(lowest["value"]):
+            delta_steps = (float(lowest["value"]) - value) / step_value
+            if axis == "y":
+                return float(lowest[coordinate_key]) + step_pixels * delta_steps
+            return float(lowest[coordinate_key]) - step_pixels * delta_steps
+        delta_steps = (value - float(highest["value"])) / step_value
+        if axis == "y":
+            return float(highest[coordinate_key]) - step_pixels * delta_steps
+        return float(highest[coordinate_key]) + step_pixels * delta_steps
+
+    def _draw_probe_guides(
+        self,
+        axis: str,
+        crop: Image.Image,
+        probe_points: list[dict[str, Any]],
+    ) -> Image.Image:
+        """Draw probe guides and value markers on the axis crop."""
+        guided = crop.copy()
+        draw = ImageDraw.Draw(guided)
+        width, height = guided.size
+        for point in probe_points:
+            x = float(point["crop_pixel"]["x"])
+            y = float(point["crop_pixel"]["y"])
+            if axis == "y":
+                draw.line((0, y, width, y), fill=(56, 120, 216), width=1)
+                draw.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(220, 64, 64))
+                text_x = min(width - 32.0, x + 8.0)
+                text_y = max(0.0, y - 16.0)
+            else:
+                draw.line((x, 0, x, height), fill=(56, 120, 216), width=1)
+                draw.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(220, 64, 64))
+                text_x = max(0.0, x + 6.0)
+                text_y = max(0.0, height - 18.0)
+            draw.text((text_x, text_y), str(point["value"]), fill=(32, 32, 32))
+        return guided

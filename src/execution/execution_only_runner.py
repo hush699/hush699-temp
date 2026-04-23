@@ -25,6 +25,19 @@ from src.tools.tool_runner import ToolRunner
 from src.verification.tool_output_verifier import ToolOutputVerifier
 
 
+def _coerce_bool(value: Any, default: bool) -> bool:
+    """Coerce loop policy boolean values from JSON payloads."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in {"1", "true", "yes", "on"}:
+            return True
+        if normalized in {"0", "false", "no", "off"}:
+            return False
+    return default
+
+
 def load_case_manifest(case_dir: Path) -> dict[str, Any]:
     """Load `case_manifest.json` for an execution-only case run."""
     manifest_path = case_dir / "case_manifest.json"
@@ -148,6 +161,7 @@ def run_execution_only_case(case_dir: str) -> Path:
         loop_policy = {}
     max_attempts = int(loop_policy.get("max_attempts_per_step", 3))
     max_attempts = min(3, max(1, max_attempts))
+    strict_stop = _coerce_bool(loop_policy.get("strict_stop", True), default=True)
 
     tool_registry = build_default_tool_registry()
     plan = build_mock_plan_from_manifest(case_id, manifest, tool_registry)
@@ -195,7 +209,12 @@ def run_execution_only_case(case_dir: str) -> Path:
             f"Current state is disabled. Reason: {loop.step_model.model_disable_reason or 'unknown'}"
         )
     memory = EvidenceMemory()
-    step_attempts = loop.run(request, plan, memory)
+    step_attempts = loop.run(
+        request,
+        plan,
+        memory,
+        stop_on_step_failure=strict_stop,
+    )
     formatter = EvidenceFormatter()
     evidence_records = formatter.run(request.evidence_goal, memory.read_accepted_attempts())
     execution_stats = _build_execution_stats(plan, step_attempts)
@@ -218,6 +237,10 @@ def run_execution_only_case(case_dir: str) -> Path:
                 }
                 for step in plan.steps
             ],
+        },
+        "loop_policy": {
+            "max_attempts_per_step": max_attempts,
+            "strict_stop": strict_stop,
         },
         "step_attempts": [
             {
@@ -257,6 +280,7 @@ def run_execution_only_case(case_dir: str) -> Path:
         case_id=case_id,
         artifact_path=str(artifact_path),
         attempt_count=len(step_attempts),
+        strict_stop=strict_stop,
     )
     return artifact_path
 

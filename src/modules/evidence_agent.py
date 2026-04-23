@@ -590,11 +590,13 @@ class EvidenceToolExecutionLoop:
         request: EvidenceAgentRequest,
         plan: EvidencePlan,
         memory: EvidenceMemory,
+        stop_on_step_failure: bool = False,
     ) -> list[ToolExecutionAttempt]:
         """Execute steps in order and record attempts."""
         attempts: list[ToolExecutionAttempt] = []
         max_attempts = min(3, max(1, request.planning_constraints.max_attempts_per_step))
         for step in plan.steps:
+            step_succeeded = False
             if self._is_preparation_tool(step.tool_name):
                 for attempt_index in range(1, max_attempts + 1):
                     attempt = self._run_preparation_attempt(
@@ -605,7 +607,17 @@ class EvidenceToolExecutionLoop:
                     attempts.append(attempt)
                     memory.record_attempt(attempt)
                     if attempt.accepted:
+                        step_succeeded = True
                         break
+                if stop_on_step_failure and not step_succeeded:
+                    log_kv(
+                        self.logger,
+                        "tool_execution_loop_stopped_on_failed_step",
+                        step_id=step.step_id,
+                        tool_name=step.tool_name,
+                        decision_mode="local_preparation",
+                    )
+                    break
                 continue
             step_history: list[ExecutionStepHistoryItem] = []
             last_error = ""
@@ -625,11 +637,15 @@ class EvidenceToolExecutionLoop:
                     grounding=grounding,
                     accepted_attempts=memory.read_accepted_attempts(),
                 )
+                model_tool_contract = self._build_model_tool_contract(
+                    step.tool_name,
+                    tool_contract,
+                )
                 decision = self.step_model.run(
                     ExecutionStepModelInput(
                         step=step,
                         target_ref=step.target_ref or "global",
-                        tool_contract=tool_contract,
+                        tool_contract=model_tool_contract,
                         history=step_history,
                         last_error=last_error,
                     )
@@ -639,10 +655,12 @@ class EvidenceToolExecutionLoop:
                     step=step,
                     attempt_index=attempt_index,
                     decision=decision,
+                    tool_contract=tool_contract,
                 )
                 attempts.append(attempt)
                 memory.record_attempt(attempt)
                 if attempt.accepted:
+                    step_succeeded = True
                     break
                 step_history.append(
                     ExecutionStepHistoryItem(
@@ -656,6 +674,15 @@ class EvidenceToolExecutionLoop:
                 last_error = attempt.error or attempt.verifier_note
                 if not decision.need_retry:
                     break
+            if stop_on_step_failure and not step_succeeded:
+                log_kv(
+                    self.logger,
+                    "tool_execution_loop_stopped_on_failed_step",
+                    step_id=step.step_id,
+                    tool_name=step.tool_name,
+                    decision_mode="model",
+                )
+                break
         log_kv(
             self.logger,
             "tool_execution_loop_completed",
@@ -712,6 +739,7 @@ class EvidenceToolExecutionLoop:
             step=step,
             attempt_index=attempt_index,
             decision=decision,
+            tool_contract={},
         )
 
     def _build_tool_contract(
@@ -734,11 +762,19 @@ class EvidenceToolExecutionLoop:
             if refined_bbox
             else (grounding.bbox_xyxy_norm or [0.0, 0.0, 1.0, 1.0])
         )
+        axis_context = self._build_axis_context(latest_bbox_ocr)
+        axis_runtime_injection = {
+            "image_path": request.gt_image_path,
+            "output_dir": str(Path(request.case_dir) / "tool_history"),
+            "ocr_tool_history_path": str(latest_bbox_ocr.get("ocr_tool_history_path", "")),
+        }
         return {
             "input_contract": dict(spec.input_contract) if spec else {},
             "output_contract": dict(spec.output_contract) if spec else {},
             "suggested_bbox_xyxy_norm": suggested_bbox,
             "axis_probe_candidates": [10.0, 15.0, 20.0],
+            "axis_context": axis_context,
+            "axis_runtime_injection": axis_runtime_injection,
             "preferred_color_mode": "dominant",
             "latest_segment_payload": latest_segment,
             "latest_verify_payload": latest_verify,
@@ -751,6 +787,20 @@ class EvidenceToolExecutionLoop:
                 "generated_image_path": request.generated_image_path,
             },
         }
+
+    def _build_model_tool_contract(
+        self,
+        tool_name: str,
+        tool_contract: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Build a model-visible contract, hiding runtime-only path fields when possible."""
+        model_contract = dict(tool_contract)
+        model_enabled = bool(getattr(self.step_model, "model_enabled", True))
+        if tool_name == "axis_tool" and model_enabled:
+            model_contract.pop("runtime_context", None)
+            model_contract.pop("latest_bbox_ocr_payload", None)
+            model_contract.pop("axis_runtime_injection", None)
+        return model_contract
 
     def _find_latest_segment_payload(
         self,
@@ -800,16 +850,216 @@ class EvidenceToolExecutionLoop:
                 return parsed
         return {}
 
+    def _build_axis_context(self, latest_bbox_ocr: dict[str, Any]) -> dict[str, Any]:
+        """Build a compact axis context for model prompting from bbox+ocr history."""
+        ocr_path = str(latest_bbox_ocr.get("ocr_tool_history_path", "")).strip()
+        if not ocr_path:
+            return self._empty_axis_context()
+        path = Path(ocr_path)
+        if not path.exists():
+            return self._empty_axis_context()
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            return self._empty_axis_context()
+        if not isinstance(payload, dict):
+            return self._empty_axis_context()
+        raw_items = payload.get("items", [])
+        if not isinstance(raw_items, list):
+            return self._empty_axis_context()
+
+        chart_title = ""
+        x_title: dict[str, Any] = {}
+        y_title: dict[str, Any] = {}
+        x_labels: list[dict[str, Any]] = []
+        x_ticks: list[dict[str, Any]] = []
+        y_ticks: list[dict[str, Any]] = []
+
+        for raw in raw_items:
+            if not isinstance(raw, dict):
+                continue
+            label = self._normalize_text_component_label(str(raw.get("label", "")))
+            text = self._extract_ocr_text(raw)
+            box_norm = self._extract_norm_box(raw)
+            if label == "chart_title" and text and not chart_title:
+                chart_title = text
+                continue
+            if label == "x_axis_title" and text and not x_title:
+                x_title = {"text": text, "box_norm": box_norm}
+                continue
+            if label == "y_axis_title" and text and not y_title:
+                y_title = {"text": text, "box_norm": box_norm}
+                continue
+            if label == "x_axis_label" and text:
+                x_item: dict[str, Any] = {"text": text, "box_norm": box_norm}
+                x_value = self._parse_numeric_text(text)
+                if x_value is not None:
+                    x_item["value"] = x_value
+                x_ticks.append(x_item)
+                x_labels.append({"text": text, "box_norm": box_norm})
+                continue
+            if label == "y_axis_label" and text:
+                tick_item: dict[str, Any] = {"text": text, "box_norm": box_norm}
+                tick_value = self._parse_numeric_text(text)
+                if tick_value is not None:
+                    tick_item["value"] = tick_value
+                y_ticks.append(tick_item)
+
+        x_labels = self._dedupe_text_box_items(x_labels)[:8]
+        x_ticks = self._dedupe_text_box_items(x_ticks)[:12]
+        y_ticks = self._dedupe_text_box_items(y_ticks)[:12]
+        return {
+            "chart_title": chart_title,
+            "axes": {
+                "x": {"title": x_title, "ticks": x_ticks, "labels": x_labels},
+                "y": {"title": y_title, "ticks": y_ticks},
+            },
+        }
+
+    def _empty_axis_context(self) -> dict[str, Any]:
+        """Return empty but shape-stable axis context payload."""
+        return {
+            "chart_title": "",
+            "axes": {
+                "x": {"title": {}, "ticks": [], "labels": []},
+                "y": {"title": {}, "ticks": []},
+            },
+        }
+
+    def _dedupe_text_box_items(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Dedupe compact items by text + normalized box tuple while preserving order."""
+        seen: set[tuple[str, tuple[float, ...]]] = set()
+        deduped: list[dict[str, Any]] = []
+        for item in items:
+            text = str(item.get("text", "")).strip()
+            box = item.get("box_norm", [])
+            if not isinstance(box, list):
+                box = []
+            norm_box = tuple(float(v) for v in box if isinstance(v, (int, float)))
+            key = (text, norm_box)
+            if key in seen:
+                continue
+            seen.add(key)
+            deduped.append(item)
+        return deduped
+
+    def _normalize_text_component_label(self, raw_label: str) -> str:
+        """Normalize upstream text-component labels to a fixed canonical set."""
+        label = raw_label.strip().lower()
+        label = label.replace("(s)", "s")
+        cleaned = (
+            label.replace("_", " ")
+            .replace("-", " ")
+            .replace("(", " ")
+            .replace(")", " ")
+            .replace("'", "")
+        )
+        cleaned = " ".join(cleaned.split())
+
+        canonical_aliases = {
+            "chart title": "chart_title",
+            "title or caption associated to the chart": "chart_title",
+            "chart title or caption": "chart_title",
+            "chart_title": "chart_title",
+            "x axis title": "x_axis_title",
+            "title associated to the x axis": "x_axis_title",
+            "x title": "x_axis_title",
+            "x_axis_title": "x_axis_title",
+            "x_title": "x_axis_title",
+            "y axis title": "y_axis_title",
+            "title associated to the y axis": "y_axis_title",
+            "y title": "y_axis_title",
+            "y_axis_title": "y_axis_title",
+            "y_title": "y_axis_title",
+            "x axis labels": "x_axis_label",
+            "x axis label": "x_axis_label",
+            "labels associated to the x axis": "x_axis_label",
+            "x label": "x_axis_label",
+            "x labels": "x_axis_label",
+            "x_axis_label": "x_axis_label",
+            "xlabel": "x_axis_label",
+            "y axis labels": "y_axis_label",
+            "y axis label": "y_axis_label",
+            "labels associated to the y axis": "y_axis_label",
+            "y label": "y_axis_label",
+            "y labels": "y_axis_label",
+            "y_axis_label": "y_axis_label",
+            "ylabel": "y_axis_label",
+            "legend title": "legend_title",
+            "title of the legend": "legend_title",
+            "legend_title": "legend_title",
+            "legend labels": "legend_label",
+            "legend label": "legend_label",
+            "labels associated to the legend": "legend_label",
+            "legend_label": "legend_label",
+            "marker labels": "marker_label",
+            "marker label": "marker_label",
+            "labels associated to markers": "marker_label",
+            "marker_label": "marker_label",
+            "value labels": "value_label",
+            "value label": "value_label",
+            "labels associated to values": "value_label",
+            "value_label": "value_label",
+            "other": "other",
+            "miscellaneous other text components": "other",
+        }
+        if cleaned in canonical_aliases:
+            return canonical_aliases[cleaned]
+        if label in canonical_aliases:
+            return canonical_aliases[label]
+        return "other"
+
+    def _extract_ocr_text(self, item: dict[str, Any]) -> str:
+        """Extract text from normalized or nested OCR item payloads."""
+        text = str(item.get("ocr_text", "")).strip()
+        if text:
+            return text
+        ocr_payload = item.get("ocr")
+        if isinstance(ocr_payload, dict):
+            nested = str(ocr_payload.get("text", "")).strip()
+            if nested:
+                return nested
+        return ""
+
+    def _extract_norm_box(self, item: dict[str, Any]) -> list[float]:
+        """Extract normalized xyxy box if present and valid."""
+        box = item.get("box")
+        if not isinstance(box, list) or len(box) != 4:
+            return []
+        if not all(isinstance(value, (int, float)) for value in box):
+            return []
+        return [float(value) for value in box]
+
+    def _parse_numeric_text(self, text: str) -> float | None:
+        """Parse a numeric scalar from OCR text for axis tick summary."""
+        cleaned = text.strip().replace("@", "").replace("O", "0").replace("o", "0")
+        cleaned = cleaned.replace("l", "1").replace("I", "1").replace(",", "")
+        for token in [cleaned, *cleaned.split()]:
+            if not token:
+                continue
+            try:
+                return float(token)
+            except ValueError:
+                continue
+        return None
+
     def _run_and_verify_attempt(
         self,
         request: EvidenceAgentRequest,
         step: EvidencePlanStep,
         attempt_index: int,
         decision: ExecutionStepModelOutput,
+        tool_contract: dict[str, Any],
     ) -> ToolExecutionAttempt:
         """Execute one model-produced tool decision and verify result."""
         try:
-            tool_outputs = self._run_step_tool(request, step, decision)
+            effective_decision = self._apply_runtime_injection(
+                request=request,
+                step=step,
+                decision=decision,
+                tool_contract=tool_contract,
+            )
+            tool_outputs = self._run_step_tool(request, step, effective_decision)
             verified = self.tool_output_verifier.run(tool_outputs)
             return self._build_attempt(step, attempt_index, verified, decision)
         except Exception as exc:  # noqa: BLE001
@@ -829,6 +1079,45 @@ class EvidenceToolExecutionLoop:
                 decision_tool_args=dict(decision.tool_args),
                 decision_raw_response=decision.raw_response,
             )
+
+    def _apply_runtime_injection(
+        self,
+        request: EvidenceAgentRequest,
+        step: EvidencePlanStep,
+        decision: ExecutionStepModelOutput,
+        tool_contract: dict[str, Any],
+    ) -> ExecutionStepModelOutput:
+        """Inject runtime-owned args for tools that should not require model path parameters."""
+        if step.tool_name != "axis_tool":
+            return decision
+        injected_args = dict(decision.tool_args)
+        runtime_defaults = tool_contract.get("axis_runtime_injection", {})
+        if not isinstance(runtime_defaults, dict):
+            runtime_defaults = {}
+
+        image_path = str(runtime_defaults.get("image_path", "")).strip() or request.gt_image_path
+        output_dir = str(runtime_defaults.get("output_dir", "")).strip() or str(
+            Path(request.case_dir) / "tool_history"
+        )
+        ocr_tool_history_path = str(runtime_defaults.get("ocr_tool_history_path", "")).strip()
+
+        if "image_path" not in injected_args or not str(injected_args.get("image_path", "")).strip():
+            injected_args["image_path"] = image_path
+        if "output_dir" not in injected_args or not str(injected_args.get("output_dir", "")).strip():
+            injected_args["output_dir"] = output_dir
+        if "ocr_tool_history_path" not in injected_args or not str(
+            injected_args.get("ocr_tool_history_path", "")
+        ).strip():
+            injected_args["ocr_tool_history_path"] = ocr_tool_history_path
+
+        return ExecutionStepModelOutput(
+            tool_name=decision.tool_name,
+            tool_args=injected_args,
+            why=decision.why,
+            need_retry=decision.need_retry,
+            decision_mode=decision.decision_mode,
+            raw_response=decision.raw_response,
+        )
 
     def _run_step_tool(
         self,

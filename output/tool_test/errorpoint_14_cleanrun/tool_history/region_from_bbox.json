@@ -1,0 +1,30 @@
+{
+  "image": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\ref.png",
+  "model_type": "vit_b",
+  "checkpoint": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\src\\tools\\sam_checkpoints\\sam_vit_b_01ec64.pth",
+  "device": "cpu",
+  "input_box_xyxy_norm": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+  ],
+  "input_box_xyxy_pixel": [
+    0,
+    0,
+    1218,
+    820
+  ],
+  "sam_mask_score": 0.9924845099449158,
+  "mask_area_pixels": 953591,
+  "mask_bbox_pixel": {
+    "x0": 10,
+    "y0": 7,
+    "x1": 1206,
+    "y1": 808
+  },
+  "mask_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_mask.png",
+  "bbox_crop_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_bbox_crop.png",
+  "masked_crop_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_masked_crop.png",
+  "overlay_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\tool_test\\errorpoint_14_cleanrun\\tool_history\\region_overlay.png"
+}

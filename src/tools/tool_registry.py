@@ -84,12 +84,10 @@ def build_default_tool_registry() -> ToolRegistry:
             description="Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
             requires_grounding=False,
             input_contract={
-                "image_path": "string",
                 "axis": "string(y|x)",
                 "target_role": "string",
                 "probe_values": "list[float]",
-                "output_dir": "string",
-                "ocr_tool_history_path": "string",
+                "axis_context": "dict(optional, text+box summary from bbox_ocr)",
             },
             output_contract={
                 "visible_ticks": "list[float]",

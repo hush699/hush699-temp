@@ -32,7 +32,8 @@ class ExecutionStepPromptBuilder:
             "- If last_error is non-empty, improve arguments for retry.\n"
             "- Keep arguments minimal and executable.\n"
             "- For axis_tool, prioritize args: axis='y', target_role='min', and non-empty probe_values.\n"
-            "- For axis_tool, reuse ocr_tool_history_path from tool_contract.latest_bbox_ocr_payload when available.\n"
+            "- For axis_tool, use tool_contract.axis_context (text + box summaries) to decide axis args.\n"
+            "- For axis_tool, do not return runtime path fields unless explicitly requested by contract.\n"
             "- For color_tool, consume mask_path from latest_segment_payload and prefer mode='dominant' by default."
         )
         user_payload = {
