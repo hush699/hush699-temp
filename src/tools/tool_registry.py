@@ -133,5 +133,31 @@ def build_default_tool_registry() -> ToolRegistry:
                 "sample_pixel_count": "int",
             },
         ),
+        ToolSpec(
+            name="legend_color_mask_tool",
+            description=(
+                "Mask all provided non-target colors per keep-each run and export one artifact set "
+                "for each retained color/range selector."
+            ),
+            requires_grounding=False,
+            input_contract={
+                "image_path": "string",
+                "bbox_xyxy_norm": "list[float]",
+                "output_dir": "string",
+                "label": "string",
+                "target_colors_rgb": "list[list[int]]",
+                "target_color_ranges_rgb": "list[dict(low:list[int],high:list[int])]",
+                "color_tolerance": "float",
+                "keep_axis": "bool",
+            },
+            output_contract={
+                "summary_json_path": "string",
+                "output_count": "int",
+                "outputs": "list[dict]",
+                "mask_path": "string",
+                "masked_image_path": "string",
+                "replaced_pixel_count": "int",
+            },
+        ),
     ]
     return ToolRegistry(specs)

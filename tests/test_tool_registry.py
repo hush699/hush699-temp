@@ -20,6 +20,7 @@ class ToolRegistryTest(unittest.TestCase):
         self.assertIn("axis_tool", names)
         self.assertIn("verify_tool", names)
         self.assertIn("color_tool", names)
+        self.assertIn("legend_color_mask_tool", names)
 
         bbox_spec = registry.get("nemotron_bbox_ocr_tool")
         self.assertIsNotNone(bbox_spec)
@@ -39,6 +40,11 @@ class ToolRegistryTest(unittest.TestCase):
         self.assertIsNotNone(color_spec)
         self.assertIn("mask_path", color_spec.input_contract)
 
+        legend_spec = registry.get("legend_color_mask_tool")
+        self.assertIsNotNone(legend_spec)
+        self.assertIn("target_colors_rgb", legend_spec.input_contract)
+        self.assertIn("target_color_ranges_rgb", legend_spec.input_contract)
+
     def test_registry_contracts_match_strict_runtime_args(self) -> None:
         """Contracts should not mark runtime-required args as optional."""
         registry = build_default_tool_registry()
@@ -49,8 +55,10 @@ class ToolRegistryTest(unittest.TestCase):
 
         axis_spec = registry.get("axis_tool")
         self.assertIsNotNone(axis_spec)
-        self.assertEqual(axis_spec.input_contract["output_dir"], "string")
-        self.assertEqual(axis_spec.input_contract["ocr_tool_history_path"], "string")
+        self.assertEqual(
+            axis_spec.input_contract["axis_context"],
+            "dict(optional, text+box summary from bbox_ocr)",
+        )
 
         verify_spec = registry.get("verify_tool")
         self.assertIsNotNone(verify_spec)
@@ -59,6 +67,12 @@ class ToolRegistryTest(unittest.TestCase):
         color_spec = registry.get("color_tool")
         self.assertIsNotNone(color_spec)
         self.assertEqual(color_spec.input_contract["mode"], "string")
+
+        legend_spec = registry.get("legend_color_mask_tool")
+        self.assertIsNotNone(legend_spec)
+        self.assertEqual(legend_spec.input_contract["label"], "string")
+        self.assertEqual(legend_spec.input_contract["keep_axis"], "bool")
+        self.assertEqual(legend_spec.output_contract["output_count"], "int")
 
 
 if __name__ == "__main__":

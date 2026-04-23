@@ -11,6 +11,8 @@ from unittest.mock import patch
 
 from PIL import Image
 from src.execution.execution_only_runner import (
+    _parse_known_target_color_ranges_rgb,
+    _parse_known_target_colors_rgb,
     build_mock_plan_from_manifest,
     load_case_manifest,
     run_execution_only_case,
@@ -44,6 +46,7 @@ class ExecutionOnlyRunnerTest(unittest.TestCase):
                 "segment_from_bbox",
                 "verify_tool",
                 "color_tool",
+                "legend_color_mask_tool",
             ]
         }
         plan = build_mock_plan_from_manifest("errorpoint_14", manifest, tool_registry)
@@ -51,6 +54,27 @@ class ExecutionOnlyRunnerTest(unittest.TestCase):
         self.assertEqual([step.tool_name for step in plan.steps], manifest["plan_steps"])
         self.assertEqual(plan.steps[1].target_ref, "axis")
         self.assertEqual(plan.steps[2].target_ref, "region")
+        self.assertEqual(plan.steps[5].target_ref, "region")
+
+    def test_parse_known_color_fields_from_manifest(self) -> None:
+        """Known manifest selector fields should parse into normalized RGB structures."""
+        manifest = {
+            "known_target_colors_rgb": [[255, 0, 10], [12.2, 50.8, 80.1]],
+            "known_target_color_ranges_rgb": [
+                {"low": [10, 20, 30], "high": [40, 50, 60]},
+                {"low": [0, 0, 0], "high": [255, 255, 255]},
+            ],
+        }
+        colors = _parse_known_target_colors_rgb(manifest)
+        ranges = _parse_known_target_color_ranges_rgb(manifest)
+        self.assertEqual(colors, [[255, 0, 10], [12, 51, 80]])
+        self.assertEqual(
+            ranges,
+            [
+                {"low": [10, 20, 30], "high": [40, 50, 60]},
+                {"low": [0, 0, 0], "high": [255, 255, 255]},
+            ],
+        )
 
     def test_run_execution_only_case_requires_model_enabled(self) -> None:
         """Execution-only runner should fail fast when execution model is disabled."""

@@ -459,6 +459,44 @@ class EvidenceAgentTest(unittest.TestCase):
             self.assertIn("planned_", result.evidence_plan.planner_note)
             self.assertEqual(len(result.evidence_plan.steps), 2)
 
+    def test_planner_fallback_appends_legend_after_color(self) -> None:
+        """Fallback chain should append legend tool after color when available."""
+        planner = EvidencePlanner(tool_registry=build_default_tool_registry())
+        plan = planner.run(
+            EvidencePlannerInput(
+                route="tool_assisted",
+                evidence_goals=[
+                    TriageEvidenceGoal(
+                        target_ref="legend",
+                        evidence_type="Local Region Evidence",
+                        reason="segment legend and mask colors",
+                        priority=1,
+                    )
+                ],
+                available_tools=[
+                    "nemotron_bbox_ocr_tool",
+                    "segment_from_bbox",
+                    "verify_tool",
+                    "color_tool",
+                    "legend_color_mask_tool",
+                ],
+                tool_registry_specs=[],
+                constraints=PlanningConstraints(max_steps=6, max_attempts_per_step=2),
+                image_context=ImageContext(),
+            )
+        )
+        tool_names = [step.tool_name for step in plan.steps]
+        self.assertEqual(
+            tool_names,
+            [
+                "nemotron_bbox_ocr_tool",
+                "segment_from_bbox",
+                "verify_tool",
+                "color_tool",
+                "legend_color_mask_tool",
+            ],
+        )
+
     def test_planner_auto_model_client_runs_model_path_when_enabled(self) -> None:
         """Planner should run model path when env-enabled and client is auto-initialized."""
         planner_json = (
@@ -850,6 +888,91 @@ class EvidenceAgentTest(unittest.TestCase):
         self.assertEqual(output.tool_name, "color_tool")
         self.assertEqual(output.tool_args.get("mode"), "dominant")
         self.assertEqual(output.tool_args.get("mask_path"), "D:/tmp/segment_mask.png")
+
+    def test_execution_step_model_legend_fallback_uses_selector_inputs(self) -> None:
+        """Legend fallback should emit keep-each args from known selector contract fields."""
+        model = ExecutionStepModel(tool_registry=build_default_tool_registry())
+        output = model.run(
+            ExecutionStepModelInput(
+                step=EvidencePlanStep(
+                    step_id="legend_step",
+                    tool_name="legend_color_mask_tool",
+                    purpose="mask interfering legend colors",
+                    target_ref="region",
+                    requires_grounding=False,
+                ),
+                target_ref="region",
+                tool_contract={
+                    "legend_target_colors_rgb": [[220, 20, 20], [20, 20, 220]],
+                    "legend_target_color_ranges_rgb": [
+                        {"low": [0, 0, 180], "high": [60, 60, 255]}
+                    ],
+                    "legend_color_tolerance": 20.0,
+                    "legend_keep_axis": True,
+                    "suggested_bbox_xyxy_norm": [0.1, 0.2, 0.9, 0.95],
+                    "runtime_context": {
+                        "gt_image_path": "D:/tmp/ref.png",
+                        "case_dir": "D:/tmp/case",
+                    },
+                },
+                history=[],
+                last_error="",
+            )
+        )
+        self.assertEqual(output.tool_name, "legend_color_mask_tool")
+        self.assertEqual(output.tool_args.get("target_colors_rgb"), [[220, 20, 20], [20, 20, 220]])
+        self.assertEqual(
+            output.tool_args.get("target_color_ranges_rgb"),
+            [{"low": [0, 0, 180], "high": [60, 60, 255]}],
+        )
+        self.assertEqual(output.tool_args.get("bbox_xyxy_norm"), [0.1, 0.2, 0.9, 0.95])
+
+    def test_legend_step_fails_with_clear_error_when_selectors_missing(self) -> None:
+        """Legend step should fail fast with explicit selector-chain error when no colors exist."""
+        tool_registry = build_default_tool_registry()
+        loop = EvidenceToolExecutionLoop(
+            tool_runner=_FakeToolRunner(),
+            tool_output_verifier=_FakeToolOutputVerifier(),
+            segment_tool=_FakeSegmentTool(),
+            tool_registry=tool_registry,
+            step_model=_FailingNoRetryStepModel(),
+        )
+        plan = EvidencePlan(
+            evidence_goal="legend keep-each step",
+            planner_note="legend_only_test",
+            resolved_image_mode="unknown",
+            steps=[
+                EvidencePlanStep(
+                    step_id="step_legend",
+                    tool_name="legend_color_mask_tool",
+                    purpose="mask interfering colors in region",
+                    target_ref="region",
+                    requires_grounding=False,
+                ),
+            ],
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            attempts = loop.run(
+                request=EvidenceAgentRequest(
+                    evidence_goal="legend keep-each step",
+                    triage_route="tool_assisted",
+                    triage_reason="legend mismatch",
+                    issue_summary="selector chain test",
+                    case_dir=temp_dir,
+                    png_stem="legend_selector_case",
+                    triage_artifact_path=str(Path(temp_dir) / "triage_legend_selector_case.json"),
+                    gt_image_path=str(Path(temp_dir) / "gt.png"),
+                    generated_image_path=str(Path(temp_dir) / "gen.png"),
+                    available_tools=["legend_color_mask_tool"],
+                    planning_constraints=PlanningConstraints(max_steps=1, max_attempts_per_step=1),
+                ),
+                plan=plan,
+                memory=EvidenceMemory(),
+                stop_on_step_failure=True,
+            )
+        self.assertEqual(len(attempts), 1)
+        self.assertFalse(attempts[0].accepted)
+        self.assertIn("requires at least one color selector", attempts[0].error)
 
     def test_execution_model_missing_required_args_fails_step(self) -> None:
         """Model mode should not auto-fill missing required tool args."""

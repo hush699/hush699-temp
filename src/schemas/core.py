@@ -133,6 +133,8 @@ class EvidenceAgentRequest:
     max_rounds: int = 1
     round_index: int = 1
     available_tools: List[str] = field(default_factory=list)
+    known_target_colors_rgb: List[List[int]] = field(default_factory=list)
+    known_target_color_ranges_rgb: List[dict[str, List[int]]] = field(default_factory=list)
     image_context: ImageContext = field(default_factory=ImageContext)
     planning_constraints: PlanningConstraints = field(default_factory=PlanningConstraints)
     verified_tool_outputs: List[VerifiedToolOutput] = field(default_factory=list)

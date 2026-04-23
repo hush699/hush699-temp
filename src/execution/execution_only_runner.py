@@ -38,6 +38,56 @@ def _coerce_bool(value: Any, default: bool) -> bool:
     return default
 
 
+def _validate_rgb_triplet(value: Any, field_name: str) -> list[int]:
+    """Validate one RGB triplet from manifest payload."""
+    if not isinstance(value, list) or len(value) != 3:
+        raise ValueError(f"{field_name} must be a list with 3 numeric channels")
+    normalized: list[int] = []
+    for channel in value:
+        if not isinstance(channel, (int, float)):
+            raise ValueError(f"{field_name} channels must be numeric")
+        channel_int = int(round(float(channel)))
+        if channel_int < 0 or channel_int > 255:
+            raise ValueError(f"{field_name} channels must be in [0, 255]")
+        normalized.append(channel_int)
+    return normalized
+
+
+def _parse_known_target_colors_rgb(manifest: dict[str, Any]) -> list[list[int]]:
+    """Parse known RGB targets from execution-only manifest."""
+    raw = manifest.get("known_target_colors_rgb", [])
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise ValueError("Manifest field `known_target_colors_rgb` must be a list")
+    parsed: list[list[int]] = []
+    for index, item in enumerate(raw):
+        parsed.append(_validate_rgb_triplet(item, f"known_target_colors_rgb[{index}]"))
+    return parsed
+
+
+def _parse_known_target_color_ranges_rgb(manifest: dict[str, Any]) -> list[dict[str, list[int]]]:
+    """Parse known RGB ranges from execution-only manifest."""
+    raw = manifest.get("known_target_color_ranges_rgb", [])
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise ValueError("Manifest field `known_target_color_ranges_rgb` must be a list")
+    parsed: list[dict[str, list[int]]] = []
+    for index, item in enumerate(raw):
+        if not isinstance(item, dict):
+            raise ValueError(f"known_target_color_ranges_rgb[{index}] must be an object")
+        low = _validate_rgb_triplet(item.get("low"), f"known_target_color_ranges_rgb[{index}].low")
+        high = _validate_rgb_triplet(item.get("high"), f"known_target_color_ranges_rgb[{index}].high")
+        for channel, (low_value, high_value) in enumerate(zip(low, high)):
+            if low_value > high_value:
+                raise ValueError(
+                    f"known_target_color_ranges_rgb[{index}] channel {channel} has low > high"
+                )
+        parsed.append({"low": low, "high": high})
+    return parsed
+
+
 def load_case_manifest(case_dir: Path) -> dict[str, Any]:
     """Load `case_manifest.json` for an execution-only case run."""
     manifest_path = case_dir / "case_manifest.json"
@@ -69,6 +119,7 @@ def build_mock_plan_from_manifest(
         "segment_from_bbox": "region",
         "verify_tool": "region",
         "color_tool": "region",
+        "legend_color_mask_tool": "region",
     }
     steps: list[EvidencePlanStep] = []
     for index, tool_name in enumerate(step_names, start=1):
@@ -162,6 +213,8 @@ def run_execution_only_case(case_dir: str) -> Path:
     max_attempts = int(loop_policy.get("max_attempts_per_step", 3))
     max_attempts = min(3, max(1, max_attempts))
     strict_stop = _coerce_bool(loop_policy.get("strict_stop", True), default=True)
+    known_target_colors_rgb = _parse_known_target_colors_rgb(manifest)
+    known_target_color_ranges_rgb = _parse_known_target_color_ranges_rgb(manifest)
 
     tool_registry = build_default_tool_registry()
     plan = build_mock_plan_from_manifest(case_id, manifest, tool_registry)
@@ -185,6 +238,8 @@ def run_execution_only_case(case_dir: str) -> Path:
         gt_image_path=str(input_png_path),
         generated_image_path=str(input_png_path),
         available_tools=available_tools,
+        known_target_colors_rgb=known_target_colors_rgb,
+        known_target_color_ranges_rgb=known_target_color_ranges_rgb,
         image_context=ImageContext(
             gt_image_path=str(input_png_path),
             generated_image_path=str(input_png_path),
@@ -242,6 +297,8 @@ def run_execution_only_case(case_dir: str) -> Path:
             "max_attempts_per_step": max_attempts,
             "strict_stop": strict_stop,
         },
+        "known_target_colors_rgb": known_target_colors_rgb,
+        "known_target_color_ranges_rgb": known_target_color_ranges_rgb,
         "step_attempts": [
             {
                 "step_id": attempt.step_id,

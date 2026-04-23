@@ -34,7 +34,8 @@ class ExecutionStepPromptBuilder:
             "- For axis_tool, prioritize args: axis='y', target_role='min', and non-empty probe_values.\n"
             "- For axis_tool, use tool_contract.axis_context (text + box summaries) to decide axis args.\n"
             "- For axis_tool, do not return runtime path fields unless explicitly requested by contract.\n"
-            "- For color_tool, consume mask_path from latest_segment_payload and prefer mode='dominant' by default."
+            "- For color_tool, consume mask_path from latest_segment_payload and prefer mode='dominant' by default.\n"
+            "- For legend_color_mask_tool, provide selectors via target_colors_rgb and/or target_color_ranges_rgb for keep-each masking."
         )
         user_payload = {
             "step": {

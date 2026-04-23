@@ -75,4 +75,24 @@ class ToolOutputVerifier:
             if "sample_pixel_count" in payload:
                 return "verified_color_payload"
             return ""
+        if tool_name == "legend_color_mask_tool":
+            required_keys = (
+                "summary_json_path",
+                "output_count",
+                "outputs",
+                "mask_path",
+                "masked_image_path",
+                "replaced_pixel_count",
+            )
+            if not all(key in payload for key in required_keys):
+                return ""
+            output_count = payload.get("output_count")
+            outputs = payload.get("outputs")
+            if not isinstance(output_count, int) or output_count < 1:
+                return ""
+            if not isinstance(outputs, list) or not outputs:
+                return ""
+            if output_count != len(outputs):
+                return ""
+            return "verified_legend_color_mask_payload"
         return "verified_unknown_tool_payload"

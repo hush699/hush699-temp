@@ -41,6 +41,7 @@ from src.schemas.core import (
 from src.schemas.model import ModelRequest
 from src.tools.axis_tool import AxisTool
 from src.tools.color_tool import ColorTool
+from src.tools.legend_color_mask_tool import LegendColorMaskTool
 from src.tools.segment_from_bbox import SegmentFromBboxTool
 from src.tools.tool_runner import ToolRunner
 from src.tools.tool_registry import ToolRegistry, build_default_tool_registry
@@ -175,6 +176,17 @@ class EvidencePlanner:
                         purpose=color_spec.description,
                         target_ref="region",
                         requires_grounding=color_spec.requires_grounding,
+                    )
+                )
+            legend_spec = self.tool_registry.get("legend_color_mask_tool")
+            if legend_spec and legend_spec.name in available:
+                steps.append(
+                    EvidencePlanStep(
+                        step_id="step_6_legend",
+                        tool_name=legend_spec.name,
+                        purpose=legend_spec.description,
+                        target_ref="region",
+                        requires_grounding=legend_spec.requires_grounding,
                     )
                 )
         if steps:
@@ -484,6 +496,24 @@ class ExecutionStepModel:
                 need_retry=False,
                 decision_mode="fallback",
             )
+        if step.tool_name == "legend_color_mask_tool":
+            tool_args = {
+                "image_path": runtime_context.get("gt_image_path", ""),
+                "bbox_xyxy_norm": contract.get("suggested_bbox_xyxy_norm", [0.0, 0.0, 1.0, 1.0]),
+                "output_dir": str(Path(runtime_context.get("case_dir", "")) / "tool_history"),
+                "label": step.step_id,
+                "target_colors_rgb": contract.get("legend_target_colors_rgb", []),
+                "target_color_ranges_rgb": contract.get("legend_target_color_ranges_rgb", []),
+                "color_tolerance": float(contract.get("legend_color_tolerance", 20.0)),
+                "keep_axis": bool(contract.get("legend_keep_axis", True)),
+            }
+            return ExecutionStepModelOutput(
+                tool_name=step.tool_name,
+                tool_args=tool_args,
+                why="default_legend_arguments_from_known_or_upstream_colors",
+                need_retry=False,
+                decision_mode="fallback",
+            )
         return ExecutionStepModelOutput(
             tool_name=step.tool_name,
             tool_args={},
@@ -567,6 +597,7 @@ class EvidenceToolExecutionLoop:
         axis_tool: AxisTool | None = None,
         verify_tool: VerifyTool | None = None,
         color_tool: ColorTool | None = None,
+        legend_color_mask_tool: LegendColorMaskTool | None = None,
         step_model: ExecutionStepModel | None = None,
         grounding_adapter: GroundingAdapter | None = None,
         max_attempts_per_step: int = 3,
@@ -578,6 +609,7 @@ class EvidenceToolExecutionLoop:
         self.axis_tool = axis_tool or AxisTool()
         self.verify_tool = verify_tool or VerifyTool()
         self.color_tool = color_tool or ColorTool()
+        self.legend_color_mask_tool = legend_color_mask_tool or LegendColorMaskTool()
         self.tool_registry = tool_registry
         self.step_model = step_model or ExecutionStepModel(tool_registry=tool_registry)
         self.grounding_adapter = grounding_adapter or GroundingAdapter()
@@ -754,6 +786,8 @@ class EvidenceToolExecutionLoop:
         latest_segment = self._find_latest_segment_payload(accepted_attempts)
         latest_verify = self._find_latest_verify_payload(accepted_attempts)
         latest_bbox_ocr = self._find_latest_bbox_ocr_payload(accepted_attempts)
+        latest_color = self._find_latest_color_payload(accepted_attempts)
+        latest_getcolor = self._find_latest_getcolor_payload(accepted_attempts)
         refined_bbox = latest_verify.get("refined_box_xyxy_norm", [])
         if not isinstance(refined_bbox, list) or len(refined_bbox) != 4:
             refined_bbox = []
@@ -768,6 +802,21 @@ class EvidenceToolExecutionLoop:
             "output_dir": str(Path(request.case_dir) / "tool_history"),
             "ocr_tool_history_path": str(latest_bbox_ocr.get("ocr_tool_history_path", "")),
         }
+        legend_target_colors_rgb, legend_target_color_ranges_rgb = self._resolve_legend_target_selectors(
+            request=request,
+            latest_getcolor=latest_getcolor,
+            latest_color=latest_color,
+        )
+        legend_runtime_injection = {
+            "image_path": request.gt_image_path,
+            "output_dir": str(Path(request.case_dir) / "tool_history"),
+            "label": step.step_id,
+            "bbox_xyxy_norm": suggested_bbox,
+            "target_colors_rgb": legend_target_colors_rgb,
+            "target_color_ranges_rgb": legend_target_color_ranges_rgb,
+            "color_tolerance": 20.0,
+            "keep_axis": True,
+        }
         return {
             "input_contract": dict(spec.input_contract) if spec else {},
             "output_contract": dict(spec.output_contract) if spec else {},
@@ -779,6 +828,13 @@ class EvidenceToolExecutionLoop:
             "latest_segment_payload": latest_segment,
             "latest_verify_payload": latest_verify,
             "latest_bbox_ocr_payload": latest_bbox_ocr,
+            "latest_color_payload": latest_color,
+            "latest_getcolor_payload": latest_getcolor,
+            "legend_target_colors_rgb": legend_target_colors_rgb,
+            "legend_target_color_ranges_rgb": legend_target_color_ranges_rgb,
+            "legend_color_tolerance": 20.0,
+            "legend_keep_axis": True,
+            "legend_runtime_injection": legend_runtime_injection,
             "runtime_context": {
                 "evidence_goal": request.evidence_goal,
                 "case_dir": request.case_dir,
@@ -800,6 +856,13 @@ class EvidenceToolExecutionLoop:
             model_contract.pop("runtime_context", None)
             model_contract.pop("latest_bbox_ocr_payload", None)
             model_contract.pop("axis_runtime_injection", None)
+        if tool_name == "legend_color_mask_tool" and model_enabled:
+            model_contract.pop("runtime_context", None)
+            model_contract.pop("latest_segment_payload", None)
+            model_contract.pop("latest_verify_payload", None)
+            model_contract.pop("latest_color_payload", None)
+            model_contract.pop("latest_getcolor_payload", None)
+            model_contract.pop("legend_runtime_injection", None)
         return model_contract
 
     def _find_latest_segment_payload(
@@ -849,6 +912,226 @@ class EvidenceToolExecutionLoop:
             if isinstance(parsed, dict):
                 return parsed
         return {}
+
+    def _find_latest_color_payload(
+        self,
+        accepted_attempts: list[ToolExecutionAttempt],
+    ) -> dict[str, Any]:
+        """Return latest accepted color payload if available."""
+        for attempt in reversed(accepted_attempts):
+            if attempt.tool_name != "color_tool":
+                continue
+            try:
+                parsed = json.loads(attempt.payload)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(parsed, dict):
+                return parsed
+        return {}
+
+    def _find_latest_getcolor_payload(
+        self,
+        accepted_attempts: list[ToolExecutionAttempt],
+    ) -> dict[str, Any]:
+        """Return latest accepted getcolor-like payload if available."""
+        getcolor_like_names = {
+            "getcolor_tool",
+            "getcolor",
+            "color_selector_tool",
+            "color_selector",
+        }
+        for attempt in reversed(accepted_attempts):
+            if attempt.tool_name not in getcolor_like_names:
+                continue
+            try:
+                parsed = json.loads(attempt.payload)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(parsed, dict):
+                return parsed
+        return {}
+
+    def _resolve_legend_target_selectors(
+        self,
+        request: EvidenceAgentRequest,
+        latest_getcolor: dict[str, Any],
+        latest_color: dict[str, Any],
+    ) -> tuple[list[list[int]], list[dict[str, list[int]]]]:
+        """Resolve legend selectors from getcolor -> request known fields -> color fallback."""
+        getcolor_colors = self._extract_selector_colors_from_payload(latest_getcolor)
+        getcolor_ranges = self._extract_selector_ranges_from_payload(latest_getcolor)
+        if getcolor_colors or getcolor_ranges:
+            return getcolor_colors, getcolor_ranges
+
+        known_colors = self._normalize_selector_colors(request.known_target_colors_rgb)
+        known_ranges = self._normalize_selector_ranges(request.known_target_color_ranges_rgb)
+        if known_colors or known_ranges:
+            return known_colors, known_ranges
+
+        dominant_color = self._normalize_selector_colors(latest_color.get("dominant_color_rgb"))
+        return dominant_color, []
+
+    def _extract_selector_colors_from_payload(self, payload: dict[str, Any]) -> list[list[int]]:
+        """Extract selector colors from a getcolor-like payload."""
+        if not payload:
+            return []
+        color_keys = (
+            "target_colors_rgb",
+            "known_target_colors_rgb",
+            "colors_rgb",
+            "colors",
+            "selected_colors_rgb",
+            "selected_colors",
+        )
+        single_color_keys = (
+            "target_color_rgb",
+            "known_target_color_rgb",
+            "color_rgb",
+            "selected_color_rgb",
+        )
+        collected: list[list[int]] = []
+        for key in color_keys:
+            if key in payload:
+                collected.extend(self._normalize_selector_colors(payload.get(key)))
+        for key in single_color_keys:
+            if key in payload:
+                collected.extend(self._normalize_selector_colors(payload.get(key)))
+        return self._dedupe_selector_colors(collected)
+
+    def _extract_selector_ranges_from_payload(
+        self,
+        payload: dict[str, Any],
+    ) -> list[dict[str, list[int]]]:
+        """Extract selector ranges from a getcolor-like payload."""
+        if not payload:
+            return []
+        range_keys = (
+            "target_color_ranges_rgb",
+            "known_target_color_ranges_rgb",
+            "color_ranges_rgb",
+            "color_ranges",
+            "selected_color_ranges_rgb",
+            "selected_color_ranges",
+        )
+        single_range_keys = (
+            "target_color_range_rgb",
+            "known_target_color_range_rgb",
+            "color_range_rgb",
+            "selected_color_range_rgb",
+        )
+        collected: list[dict[str, list[int]]] = []
+        for key in range_keys:
+            if key in payload:
+                collected.extend(self._normalize_selector_ranges(payload.get(key)))
+        for key in single_range_keys:
+            if key in payload:
+                collected.extend(self._normalize_selector_ranges(payload.get(key)))
+        # Support top-level low/high as a single range payload.
+        if "low" in payload and "high" in payload:
+            collected.extend(self._normalize_selector_ranges(payload))
+        return self._dedupe_selector_ranges(collected)
+
+    def _normalize_selector_colors(self, value: Any) -> list[list[int]]:
+        """Normalize one or many RGB selectors into list[list[int]]."""
+        if value is None:
+            return []
+        if isinstance(value, list) and len(value) == 3 and all(
+            isinstance(channel, (int, float)) for channel in value
+        ):
+            rgb = self._normalize_rgb_triplet(value)
+            return [rgb] if rgb else []
+        if not isinstance(value, list):
+            return []
+        normalized: list[list[int]] = []
+        for item in value:
+            rgb = self._normalize_rgb_triplet(item)
+            if rgb:
+                normalized.append(rgb)
+        return self._dedupe_selector_colors(normalized)
+
+    def _normalize_selector_ranges(self, value: Any) -> list[dict[str, list[int]]]:
+        """Normalize one or many RGB range selectors into list[dict]."""
+        if value is None:
+            return []
+        if isinstance(value, dict):
+            normalized = self._normalize_rgb_range(value)
+            return [normalized] if normalized else []
+        if not isinstance(value, list):
+            return []
+        normalized_ranges: list[dict[str, list[int]]] = []
+        for item in value:
+            normalized = self._normalize_rgb_range(item)
+            if normalized:
+                normalized_ranges.append(normalized)
+        return self._dedupe_selector_ranges(normalized_ranges)
+
+    def _normalize_rgb_triplet(self, value: Any) -> list[int] | None:
+        """Normalize RGB triplet from flexible numeric payloads."""
+        if not isinstance(value, list) or len(value) != 3:
+            return None
+        normalized: list[int] = []
+        for channel in value:
+            if not isinstance(channel, (int, float)):
+                return None
+            channel_int = int(round(float(channel)))
+            if channel_int < 0 or channel_int > 255:
+                return None
+            normalized.append(channel_int)
+        return normalized
+
+    def _normalize_rgb_range(self, value: Any) -> dict[str, list[int]] | None:
+        """Normalize one RGB range payload with low/high bounds."""
+        if not isinstance(value, dict):
+            return None
+        low = self._normalize_rgb_triplet(value.get("low"))
+        high = self._normalize_rgb_triplet(value.get("high"))
+        if low is None or high is None:
+            return None
+        for low_channel, high_channel in zip(low, high):
+            if low_channel > high_channel:
+                return None
+        return {"low": low, "high": high}
+
+    def _dedupe_selector_colors(self, values: list[list[int]]) -> list[list[int]]:
+        """Dedupe RGB selectors while preserving order."""
+        seen: set[tuple[int, int, int]] = set()
+        deduped: list[list[int]] = []
+        for color in values:
+            if len(color) != 3:
+                continue
+            key = (int(color[0]), int(color[1]), int(color[2]))
+            if key in seen:
+                continue
+            seen.add(key)
+            deduped.append([key[0], key[1], key[2]])
+        return deduped
+
+    def _dedupe_selector_ranges(
+        self,
+        values: list[dict[str, list[int]]],
+    ) -> list[dict[str, list[int]]]:
+        """Dedupe RGB range selectors while preserving order."""
+        seen: set[tuple[tuple[int, int, int], tuple[int, int, int]]] = set()
+        deduped: list[dict[str, list[int]]] = []
+        for item in values:
+            low = item.get("low")
+            high = item.get("high")
+            if (
+                not isinstance(low, list)
+                or not isinstance(high, list)
+                or len(low) != 3
+                or len(high) != 3
+            ):
+                continue
+            key = (
+                (int(low[0]), int(low[1]), int(low[2])),
+                (int(high[0]), int(high[1]), int(high[2])),
+            )
+            if key in seen:
+                continue
+            seen.add(key)
+            deduped.append({"low": [*key[0]], "high": [*key[1]]})
+        return deduped
 
     def _build_axis_context(self, latest_bbox_ocr: dict[str, Any]) -> dict[str, Any]:
         """Build a compact axis context for model prompting from bbox+ocr history."""
@@ -1088,10 +1371,41 @@ class EvidenceToolExecutionLoop:
         tool_contract: dict[str, Any],
     ) -> ExecutionStepModelOutput:
         """Inject runtime-owned args for tools that should not require model path parameters."""
-        if step.tool_name != "axis_tool":
+        if step.tool_name == "axis_tool":
+            injected_args = dict(decision.tool_args)
+            runtime_defaults = tool_contract.get("axis_runtime_injection", {})
+            if not isinstance(runtime_defaults, dict):
+                runtime_defaults = {}
+
+            image_path = str(runtime_defaults.get("image_path", "")).strip() or request.gt_image_path
+            output_dir = str(runtime_defaults.get("output_dir", "")).strip() or str(
+                Path(request.case_dir) / "tool_history"
+            )
+            ocr_tool_history_path = str(runtime_defaults.get("ocr_tool_history_path", "")).strip()
+
+            if "image_path" not in injected_args or not str(injected_args.get("image_path", "")).strip():
+                injected_args["image_path"] = image_path
+            if "output_dir" not in injected_args or not str(injected_args.get("output_dir", "")).strip():
+                injected_args["output_dir"] = output_dir
+            if "ocr_tool_history_path" not in injected_args or not str(
+                injected_args.get("ocr_tool_history_path", "")
+            ).strip():
+                injected_args["ocr_tool_history_path"] = ocr_tool_history_path
+
+            return ExecutionStepModelOutput(
+                tool_name=decision.tool_name,
+                tool_args=injected_args,
+                why=decision.why,
+                need_retry=decision.need_retry,
+                decision_mode=decision.decision_mode,
+                raw_response=decision.raw_response,
+            )
+
+        if step.tool_name != "legend_color_mask_tool":
             return decision
+
         injected_args = dict(decision.tool_args)
-        runtime_defaults = tool_contract.get("axis_runtime_injection", {})
+        runtime_defaults = tool_contract.get("legend_runtime_injection", {})
         if not isinstance(runtime_defaults, dict):
             runtime_defaults = {}
 
@@ -1099,16 +1413,49 @@ class EvidenceToolExecutionLoop:
         output_dir = str(runtime_defaults.get("output_dir", "")).strip() or str(
             Path(request.case_dir) / "tool_history"
         )
-        ocr_tool_history_path = str(runtime_defaults.get("ocr_tool_history_path", "")).strip()
+        label = str(runtime_defaults.get("label", "")).strip() or step.step_id
+        bbox_xyxy_norm = runtime_defaults.get(
+            "bbox_xyxy_norm",
+            tool_contract.get("suggested_bbox_xyxy_norm", [0.0, 0.0, 1.0, 1.0]),
+        )
+        target_colors_rgb = runtime_defaults.get(
+            "target_colors_rgb",
+            tool_contract.get("legend_target_colors_rgb", []),
+        )
+        target_color_ranges_rgb = runtime_defaults.get(
+            "target_color_ranges_rgb",
+            tool_contract.get("legend_target_color_ranges_rgb", []),
+        )
+        color_tolerance = runtime_defaults.get("color_tolerance", 20.0)
+        keep_axis = runtime_defaults.get("keep_axis", True)
 
         if "image_path" not in injected_args or not str(injected_args.get("image_path", "")).strip():
             injected_args["image_path"] = image_path
         if "output_dir" not in injected_args or not str(injected_args.get("output_dir", "")).strip():
             injected_args["output_dir"] = output_dir
-        if "ocr_tool_history_path" not in injected_args or not str(
-            injected_args.get("ocr_tool_history_path", "")
-        ).strip():
-            injected_args["ocr_tool_history_path"] = ocr_tool_history_path
+        if "label" not in injected_args or not str(injected_args.get("label", "")).strip():
+            injected_args["label"] = label
+        if "bbox_xyxy_norm" not in injected_args:
+            injected_args["bbox_xyxy_norm"] = bbox_xyxy_norm
+        if "target_colors_rgb" not in injected_args:
+            injected_args["target_colors_rgb"] = target_colors_rgb
+        if "target_color_ranges_rgb" not in injected_args:
+            injected_args["target_color_ranges_rgb"] = target_color_ranges_rgb
+        if "color_tolerance" not in injected_args:
+            injected_args["color_tolerance"] = color_tolerance
+        if "keep_axis" not in injected_args:
+            injected_args["keep_axis"] = keep_axis
+
+        normalized_colors = self._normalize_selector_colors(injected_args.get("target_colors_rgb"))
+        normalized_ranges = self._normalize_selector_ranges(injected_args.get("target_color_ranges_rgb"))
+        injected_args["target_colors_rgb"] = normalized_colors
+        injected_args["target_color_ranges_rgb"] = normalized_ranges
+        self._require_bbox_arg(injected_args, "bbox_xyxy_norm", step.tool_name)
+        if not normalized_colors and not normalized_ranges:
+            raise ValueError(
+                "legend_color_mask_tool requires at least one color selector from getcolor "
+                "or known_target_colors_rgb/known_target_color_ranges_rgb."
+            )
 
         return ExecutionStepModelOutput(
             tool_name=decision.tool_name,
@@ -1218,7 +1565,73 @@ class EvidenceToolExecutionLoop:
                 mode=str(mode),
             )
             return [ToolOutput(tool_name=tool_name, payload=json.dumps(result, ensure_ascii=False))]
+        if tool_name == "legend_color_mask_tool":
+            args = decision.tool_args
+            image_path = self._require_arg(args, "image_path", tool_name)
+            bbox_xyxy_norm = self._require_bbox_arg(args, "bbox_xyxy_norm", tool_name)
+            output_dir = self._require_arg(args, "output_dir", tool_name)
+            label = self._require_arg(args, "label", tool_name)
+            target_colors_rgb = self._normalize_selector_colors(args.get("target_colors_rgb"))
+            target_color_ranges_rgb = self._normalize_selector_ranges(
+                args.get("target_color_ranges_rgb")
+            )
+            if not target_colors_rgb and not target_color_ranges_rgb:
+                raise ValueError(
+                    "legend_color_mask_tool requires non-empty target_colors_rgb "
+                    "or target_color_ranges_rgb."
+                )
+            color_tolerance = float(args.get("color_tolerance", 20.0))
+            keep_axis = bool(args.get("keep_axis", True))
+            result = self.legend_color_mask_tool.run_keep_each_color(
+                image_path=str(image_path),
+                bbox_xyxy_norm=bbox_xyxy_norm,
+                output_dir=str(output_dir),
+                label=str(label),
+                color_tolerance=color_tolerance,
+                target_colors_rgb=target_colors_rgb,
+                target_color_ranges_rgb=target_color_ranges_rgb,
+                keep_axis=keep_axis,
+            )
+            payload = json.dumps(self._serialize_legend_keep_each_result(result), ensure_ascii=False)
+            return [ToolOutput(tool_name=tool_name, payload=payload)]
         raise ValueError(f"Unsupported tool_name in execution step: {tool_name}")
+
+    def _serialize_legend_keep_each_result(self, result: Any) -> dict[str, Any]:
+        """Serialize keep-each legend result and keep compatibility fields."""
+        outputs_payload: list[dict[str, Any]] = []
+        outputs_raw = getattr(result, "outputs", [])
+        if isinstance(outputs_raw, list):
+            for item in outputs_raw:
+                keep_result = getattr(item, "result", None)
+                payload_item = {
+                    "keep_target_index": int(getattr(item, "keep_target_index", 0)),
+                    "keep_target_type": str(getattr(item, "keep_target_type", "")),
+                    "keep_color_rgb": getattr(item, "keep_color_rgb", None),
+                    "keep_color_range_rgb": getattr(item, "keep_color_range_rgb", None),
+                    "masked_target_colors_rgb": getattr(item, "masked_target_colors_rgb", []),
+                    "masked_target_color_ranges_rgb": getattr(
+                        item, "masked_target_color_ranges_rgb", []
+                    ),
+                    "mask_path": str(getattr(keep_result, "mask_path", "")),
+                    "masked_image_path": str(getattr(keep_result, "masked_image_path", "")),
+                    "summary_json_path": str(getattr(keep_result, "summary_json_path", "")),
+                    "replaced_pixel_count": int(getattr(keep_result, "replaced_pixel_count", 0)),
+                }
+                outputs_payload.append(payload_item)
+
+        first_output = outputs_payload[0] if outputs_payload else {}
+        return {
+            "image_path": str(getattr(result, "image_path", "")),
+            "bbox_xyxy_norm": list(getattr(result, "bbox_xyxy_norm", [])),
+            "bbox_xyxy_pixel": list(getattr(result, "bbox_xyxy_pixel", [])),
+            "summary_json_path": str(getattr(result, "summary_json_path", "")),
+            "output_count": len(outputs_payload),
+            "outputs": outputs_payload,
+            # Compatibility fields for existing downstream consumers/verifier.
+            "mask_path": str(first_output.get("mask_path", "")),
+            "masked_image_path": str(first_output.get("masked_image_path", "")),
+            "replaced_pixel_count": int(first_output.get("replaced_pixel_count", 0)),
+        }
 
     def _require_arg(self, args: dict[str, Any], key: str, tool_name: str) -> Any:
         """Require one tool argument to be present and non-empty."""
@@ -1467,6 +1880,8 @@ class EvidenceAgent:
             "triage_artifact_path": request.triage_artifact_path,
             "gt_image_path": request.gt_image_path,
             "generated_image_path": request.generated_image_path,
+            "known_target_colors_rgb": request.known_target_colors_rgb,
+            "known_target_color_ranges_rgb": request.known_target_color_ranges_rgb,
             "round_index": request.round_index,
             "max_rounds": request.max_rounds,
             "image_context": {

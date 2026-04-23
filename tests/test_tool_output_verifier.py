@@ -67,6 +67,65 @@ class ToolOutputVerifierTest(unittest.TestCase):
         )
         self.assertEqual(len(verified), 3)
 
+    def test_verifier_accepts_legend_keep_each_payload(self) -> None:
+        """Legend keep-each payload should pass when required compatibility keys exist."""
+        verifier = ToolOutputVerifier()
+        payload = json.dumps(
+            {
+                "summary_json_path": "legend_keep_each_summary.json",
+                "output_count": 2,
+                "outputs": [
+                    {
+                        "mask_path": "legend_keep_01_mask.png",
+                        "masked_image_path": "legend_keep_01.png",
+                        "summary_json_path": "legend_keep_01.json",
+                        "replaced_pixel_count": 31,
+                    },
+                    {
+                        "mask_path": "legend_keep_02_mask.png",
+                        "masked_image_path": "legend_keep_02.png",
+                        "summary_json_path": "legend_keep_02.json",
+                        "replaced_pixel_count": 22,
+                    },
+                ],
+                "mask_path": "legend_keep_01_mask.png",
+                "masked_image_path": "legend_keep_01.png",
+                "replaced_pixel_count": 31,
+            },
+            ensure_ascii=False,
+        )
+        verified = verifier.run(
+            [ToolOutput(tool_name="legend_color_mask_tool", payload=payload)]
+        )
+        self.assertEqual(len(verified), 1)
+        self.assertEqual(verified[0].verifier_note, "verified_legend_color_mask_payload")
+
+    def test_verifier_rejects_legend_payload_without_outputs(self) -> None:
+        """Legend payload should fail when output_count and outputs mismatch."""
+        verifier = ToolOutputVerifier()
+        payload = json.dumps(
+            {
+                "summary_json_path": "legend_keep_each_summary.json",
+                "output_count": 2,
+                "outputs": [
+                    {
+                        "mask_path": "legend_keep_01_mask.png",
+                        "masked_image_path": "legend_keep_01.png",
+                        "summary_json_path": "legend_keep_01.json",
+                        "replaced_pixel_count": 31,
+                    }
+                ],
+                "mask_path": "legend_keep_01_mask.png",
+                "masked_image_path": "legend_keep_01.png",
+                "replaced_pixel_count": 31,
+            },
+            ensure_ascii=False,
+        )
+        verified = verifier.run(
+            [ToolOutput(tool_name="legend_color_mask_tool", payload=payload)]
+        )
+        self.assertEqual(verified, [])
+
 
 if __name__ == "__main__":
     unittest.main()
