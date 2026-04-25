@@ -1,0 +1,14 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the areas and legend items in the generated chart do not match the GT chart, requiring extraction of GT colors for repair.",
+  "evidence_goals": [
+    {
+      "target_ref": "Colors of the areas and legend items in GT",
+      "evidence_type": "Color Evidence",
+      "reason": "To ensure the generated chart matches the GT chart's color mapping for areas and legend items.",
+      "priority": 1
+    }
+  ]
+}

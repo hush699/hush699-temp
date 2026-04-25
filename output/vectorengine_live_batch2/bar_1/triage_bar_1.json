@@ -1,0 +1,7 @@
+{
+  "route": "judge_only",
+  "suspected_failure_type": "Bar alignment and spacing mismatch",
+  "image_mode": "unknown",
+  "reason": "The generated chart has noticeable differences in bar alignment and spacing compared to the GT chart, but no additional evidence is required to confirm the issue.",
+  "evidence_goals": []
+}

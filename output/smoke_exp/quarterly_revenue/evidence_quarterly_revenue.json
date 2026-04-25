@@ -4,14 +4,14 @@
   "triage_reason": "Needs global judging but no extra evidence.",
   "issue_summary": "Needs global judging but no extra evidence.",
   "triage_artifact_path": "output\\smoke_exp\\quarterly_revenue\\triage_quarterly_revenue.json",
-  "gt_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\data\\smoke_dataset\\quarterly_revenue.png",
-  "generated_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\smoke_exp\\quarterly_revenue\\direct_quarterly_revenue.png",
+  "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\smoke_dataset\\quarterly_revenue.png",
+  "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\smoke_exp\\quarterly_revenue\\direct_quarterly_revenue.png",
   "round_index": 1,
   "max_rounds": 1,
   "image_context": {
-    "gt_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\data\\smoke_dataset\\quarterly_revenue.png",
-    "generated_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\smoke_exp\\quarterly_revenue\\direct_quarterly_revenue.png",
-    "comparison_image_path": "D:\\Research\\2-ChartAgent\\0_ChartCraft\\output\\smoke_exp\\quarterly_revenue\\comparison_quarterly_revenue.png"
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\smoke_dataset\\quarterly_revenue.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\smoke_exp\\quarterly_revenue\\direct_quarterly_revenue.png",
+    "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\smoke_exp\\quarterly_revenue\\comparison_quarterly_revenue.png"
   },
   "planning_constraints": {
     "max_steps": 3,
@@ -19,8 +19,7 @@
     "allow_segmentation": true
   },
   "plan": {
-    "planner_note": "no tools selected",
-    "resolved_image_mode": "unknown",
+    "recipes": [],
     "steps": []
   },
   "step_attempts": [],
@@ -30,9 +29,11 @@
       "source": "evidence_formatter:fallback_no_accepted_attempt",
       "artifact_paths": [],
       "measurement_metadata": {},
-      "verification_status": "fallback"
+      "verification_status": "fallback",
+      "recipe_name": ""
     }
   ],
+  "recipe_results": [],
   "execution_stats": {
     "step_success_rate": 0.0,
     "retry_rate": 0.0,

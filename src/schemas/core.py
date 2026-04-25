@@ -291,12 +291,34 @@ class EvidenceAgentResult:
 
 
 @dataclass(slots=True)
+class VisualJudgeRequest:
+    """Complete input package for multimodal visual judging."""
+
+    generator_output: CodeGeneratorOutput
+    execution_result: CodeExecutionResult
+    triage_result: InitialTriageResult
+    evidence_result: EvidenceAgentResult
+
+
+@dataclass(slots=True)
 class VisualJudgeResult:
     """Assessment of whether the current code appears correct."""
 
     verdict: str
     reasoning: str
     should_repair: bool
+    diagnosis: dict[str, Any] = field(default_factory=dict)
+    repair_targets: List[dict[str, Any]] = field(default_factory=list)
+    raw_response: str = ""
+
+
+@dataclass(slots=True)
+class CodeRepairRequest:
+    """Complete input package for model-backed code repair."""
+
+    generator_output: CodeGeneratorOutput
+    execution_result: CodeExecutionResult
+    visual_judge_result: VisualJudgeResult
 
 
 @dataclass(slots=True)
@@ -313,6 +335,8 @@ class CodeRepairResult:
 
     repair_proposal: RepairProposal
     new_code: str
+    raw_response: str = ""
+    prompt: str = ""
 
 
 @dataclass(slots=True)

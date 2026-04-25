@@ -1,0 +1,154 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\3d_1.png",
+  "detections_json": "D:\\WORK\\agent\\loop\\hush699-temp\\.tmp\\ocr_env_check\\detections.json",
+  "num_detections": 1,
+  "languages": [
+    "en"
+  ],
+  "items": [
+    {
+      "id": 0,
+      "label": "chart_title",
+      "score": 0.99,
+      "box": [
+        0.1,
+        0.05,
+        0.9,
+        0.2
+      ],
+      "pixel_box": {
+        "left": 68,
+        "top": 32,
+        "right": 760,
+        "bottom": 175
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "10iy Predic",
+        "confidence": 0.34007962992551133,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "10iy",
+            "confidence": 0.15987618267536163,
+            "polygon": [
+              [
+                643.0,
+                0.0
+              ],
+              [
+                679.0,
+                0.0
+              ],
+              [
+                679.0,
+                13.0
+              ],
+              [
+                643.0,
+                13.0
+              ]
+            ]
+          },
+          {
+            "text": "Predic",
+            "confidence": 0.520283077175661,
+            "polygon": [
+              [
+                639.0,
+                15.0
+              ],
+              [
+                692.0,
+                15.0
+              ],
+              [
+                692.0,
+                35.0
+              ],
+              [
+                639.0,
+                35.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "000_chart_title.png"
+    }
+  ],
+  "grouped_by_label": {
+    "chart_title": [
+      {
+        "id": 0,
+        "label": "chart_title",
+        "score": 0.99,
+        "box": [
+          0.1,
+          0.05,
+          0.9,
+          0.2
+        ],
+        "pixel_box": {
+          "left": 68,
+          "top": 32,
+          "right": 760,
+          "bottom": 175
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "10iy Predic",
+          "confidence": 0.34007962992551133,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "10iy",
+              "confidence": 0.15987618267536163,
+              "polygon": [
+                [
+                  643.0,
+                  0.0
+                ],
+                [
+                  679.0,
+                  0.0
+                ],
+                [
+                  679.0,
+                  13.0
+                ],
+                [
+                  643.0,
+                  13.0
+                ]
+              ]
+            },
+            {
+              "text": "Predic",
+              "confidence": 0.520283077175661,
+              "polygon": [
+                [
+                  639.0,
+                  15.0
+                ],
+                [
+                  692.0,
+                  15.0
+                ],
+                [
+                  692.0,
+                  35.0
+                ],
+                [
+                  639.0,
+                  35.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "000_chart_title.png"
+      }
+    ]
+  }
+}

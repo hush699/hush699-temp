@@ -1,0 +1,30 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\area_1.png",
+  "model_type": "vit_b",
+  "checkpoint": "D:\\WORK\\agent\\loop\\hush699-temp\\src\\tools\\sam_checkpoints\\sam_vit_b_01ec64.pth",
+  "device": "cpu",
+  "input_box_xyxy_norm": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+  ],
+  "input_box_xyxy_pixel": [
+    0,
+    0,
+    1068,
+    960
+  ],
+  "sam_mask_score": 0.9741235375404358,
+  "mask_area_pixels": 959459,
+  "mask_bbox_pixel": {
+    "x0": 0,
+    "y0": 4,
+    "x1": 1067,
+    "y1": 955
+  },
+  "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_live_batch2\\area_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_mask.png",
+  "bbox_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_live_batch2\\area_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_bbox_crop.png",
+  "masked_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_live_batch2\\area_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_masked_crop.png",
+  "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_live_batch2\\area_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_overlay.png"
+}

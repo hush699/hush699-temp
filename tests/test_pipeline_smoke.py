@@ -133,7 +133,7 @@ class PipelineSmokeTest(unittest.TestCase):
         )
         self.assertTrue(result.visual_judge_result.should_repair)
         self.assertTrue(result.post_repair_result.passed)
-        self.assertIn("mock repair applied", result.repair_result.new_code)
+        self.assertEqual(result.repair_result.new_code, result.generator_output.generated_code)
 
 
 class InterfaceSeparationTest(unittest.TestCase):

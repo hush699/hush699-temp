@@ -1,0 +1,36 @@
+{
+  "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+  "tool_name": "nemotron_bbox_ocr_tool",
+  "attempt_index": 1,
+  "decision_mode": "local_preparation",
+  "decision_why": "preparation_tool_is_executed_locally_without_model",
+  "raw_model_response": "",
+  "raw_model_tool_args": {
+    "evidence_goal": "Color Evidence: To ensure the generated chart matches the GT chart's color mapping for areas and legend items.",
+    "case_dir": "output\\vectorengine_live_batch2\\area_1",
+    "png_stem": "area_1",
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\area_1.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_live_batch2\\area_1\\direct_area_1.png"
+  },
+  "effective_tool_args": {
+    "evidence_goal": "Color Evidence: To ensure the generated chart matches the GT chart's color mapping for areas and legend items.",
+    "case_dir": "output\\vectorengine_live_batch2\\area_1",
+    "png_stem": "area_1",
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\area_1.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_live_batch2\\area_1\\direct_area_1.png"
+  },
+  "tool_outputs": [
+    {
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "payload": "{\"tool_history_path\": \"output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\tool_bbox_ocr_area_1.json\", \"labeled_image_path\": \"output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\tool_bbox_labeled_area_1.png\", \"ocr_tool_history_path\": \"output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\tool_bbox_ocr_area_1.json\", \"ocr_crops_dir\": \"output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\ocr_crops_area_1\", \"num_detections\": 14, \"num_ocr_items\": 14}"
+    }
+  ],
+  "verified_outputs": [
+    {
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "payload": "{\"tool_history_path\": \"output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\tool_bbox_ocr_area_1.json\", \"labeled_image_path\": \"output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\tool_bbox_labeled_area_1.png\", \"ocr_tool_history_path\": \"output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\tool_bbox_ocr_area_1.json\", \"ocr_crops_dir\": \"output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\ocr_crops_area_1\", \"num_detections\": 14, \"num_ocr_items\": 14}",
+      "verifier_note": "verified_bbox_ocr_payload"
+    }
+  ],
+  "error": ""
+}

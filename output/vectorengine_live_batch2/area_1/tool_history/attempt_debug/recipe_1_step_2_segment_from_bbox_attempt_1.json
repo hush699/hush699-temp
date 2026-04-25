@@ -1,0 +1,44 @@
+{
+  "step_id": "recipe_1_step_2_segment_from_bbox",
+  "tool_name": "segment_from_bbox",
+  "attempt_index": 1,
+  "decision_mode": "fallback",
+  "decision_why": "default_segment_arguments_from_grounding",
+  "raw_model_response": "",
+  "raw_model_tool_args": {
+    "image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\area_1.png",
+    "bbox_xyxy_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "output_dir": "output\\vectorengine_live_batch2\\area_1\\tool_history\\segment_area_1",
+    "label": "recipe_1_step_2_segment_from_bbox"
+  },
+  "effective_tool_args": {
+    "image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\area_1.png",
+    "bbox_xyxy_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "output_dir": "output\\vectorengine_live_batch2\\area_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1",
+    "label": "region_a1"
+  },
+  "tool_outputs": [
+    {
+      "tool_name": "segment_from_bbox",
+      "payload": "{\"summary_json_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\region_a1_from_bbox.json\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\region_a1_mask.png\", \"overlay_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\region_a1_overlay.png\", \"mask_area_pixels\": 959459, \"grounding_bbox_xyxy_norm\": [0.0, 0.0, 1.0, 1.0]}"
+    }
+  ],
+  "verified_outputs": [
+    {
+      "tool_name": "segment_from_bbox",
+      "payload": "{\"summary_json_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\region_a1_from_bbox.json\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\region_a1_mask.png\", \"overlay_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_live_batch2\\\\area_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\region_a1_overlay.png\", \"mask_area_pixels\": 959459, \"grounding_bbox_xyxy_norm\": [0.0, 0.0, 1.0, 1.0]}",
+      "verifier_note": "verified_segment_payload"
+    }
+  ],
+  "error": ""
+}

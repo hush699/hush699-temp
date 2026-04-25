@@ -2607,3 +2607,64 @@ Known limitations
 
 Next recommended task
 - If desired, enforce strict key whitelist in parser (`selected_hex`, `why`) and record warning when extra keys appear.
+
+Update - 2026-04-25 (VisualJudge/CodeRepair adapter integration)
+----------------------------------------------------------------
+Current status
+- Added structured request schemas for real judge/repair integration:
+  - `VisualJudgeRequest(generator_output, execution_result, triage_result, evidence_result)`
+  - `CodeRepairRequest(generator_output, execution_result, visual_judge_result)`
+- Extended `VisualJudgeResult` with repair-ready fields:
+  - `diagnosis`
+  - `repair_targets`
+  - `raw_response`
+- Extended `CodeRepairResult` with debugging fields:
+  - `raw_response`
+  - `prompt`
+- `VisualJudge` can now call external `agents.MMJudgeAgent` when enabled or injected.
+- `VisualJudge` passes reference image, generated image, and objective evidence JSON into the multimodal judge.
+- `CodeRepair` can now call external `agents.RevisionAgent` when enabled or injected.
+- `CodeRepair` uses judge diagnosis JSON, execution status, traceback, and generated code to produce repaired source code only.
+- `CodeRepair` intentionally does not execute repaired code or create repaired images; execution remains owned by pipeline runner logic.
+- `PipelineController` now passes structured request objects into `VisualJudge` and `CodeRepair`.
+- Default behavior remains fallback-safe when model-backed judge/repair flags are not enabled.
+
+Files created or changed
+- `src/schemas/core.py`
+- `src/modules/visual_judge.py`
+- `src/modules/code_repair.py`
+- `src/pipeline/controller.py`
+- `tests/test_visual_judge_code_repair.py`
+- `tests/test_pipeline_smoke.py`
+- `build.txt`
+
+Current interfaces
+- `VisualJudge.run(request: VisualJudgeRequest) -> VisualJudgeResult`
+- `CodeRepair.run(request: CodeRepairRequest) -> CodeRepairResult`
+- Optional external agent root:
+  - `CHARTCRAFT_AGENTS_PARENT_DIR` defaults to `D:\WORK\agent`
+- Optional model switches:
+  - `CHARTCRAFT_ENABLE_MM_JUDGE=1`
+  - `CHARTCRAFT_ENABLE_CODE_REPAIR_MODEL=1`
+- Optional model names:
+  - `CHARTCRAFT_JUDGE_MODEL_NAME` or `CHARTCRAFT_MODEL_NAME`
+  - `CHARTCRAFT_REPAIR_MODEL_NAME` or `CHARTCRAFT_MODEL_NAME`
+
+Known limitations
+- Repaired code is not yet persisted to a dedicated `repair_<round>.py` artifact.
+- Repaired code is not yet re-executed by `CodeRunner` inside the full pipeline.
+- `PostRepairJudge` still reviews the repair object only; it does not yet judge a repaired comparison image.
+- Long-term packaging should move or vendor the needed external agent code instead of relying on `D:\WORK\agent\agents`.
+
+Tests
+- Passed targeted adapter and smoke tests:
+  - `D:\Anaconda\envs\agent\python.exe -m unittest tests.test_visual_judge_code_repair tests.test_pipeline_smoke -v`
+- Passed syntax compilation for changed modules.
+- Full test discovery was attempted, but unrelated existing tests fail in this sandbox due to temp-directory permission errors and pre-existing tool contract failures.
+
+Next recommended task
+- Add a repair artifact runner stage:
+  - save `CodeRepairResult.new_code`
+  - re-run it through `CodeRunner`
+  - pass the repaired comparison image into `PostRepairJudge`
+- Add an integration test with injected fake judge/repair agents covering repaired-code persistence and re-execution.

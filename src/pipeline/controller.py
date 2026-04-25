@@ -19,11 +19,13 @@ from src.modules.initial_triage import InitialTriage
 from src.modules.post_repair_judge import PostRepairJudge
 from src.modules.visual_judge import VisualJudge
 from src.schemas.core import (
+    CodeRepairRequest,
     EvidenceAgentRequest,
     GenerationRequest,
     ImageContext,
     PipelineRunResult,
     PlanningConstraints,
+    VisualJudgeRequest,
 )
 from src.tools.tool_runner import ToolRunner
 from src.verification.tool_output_verifier import ToolOutputVerifier
@@ -109,8 +111,21 @@ class PipelineController:
             )
         )
         self.evidence_memory.add_items(evidence_result.evidence_items)
-        visual_judge_result = self.visual_judge.run(triage_result, evidence_result)
-        repair_result = self.code_repair.run(generator_output, visual_judge_result)
+        visual_judge_result = self.visual_judge.run(
+            VisualJudgeRequest(
+                generator_output=generator_output,
+                execution_result=execution_result,
+                triage_result=triage_result,
+                evidence_result=evidence_result,
+            )
+        )
+        repair_result = self.code_repair.run(
+            CodeRepairRequest(
+                generator_output=generator_output,
+                execution_result=execution_result,
+                visual_judge_result=visual_judge_result,
+            )
+        )
         self.repair_memory.add_proposal(repair_result.repair_proposal)
         post_repair_result = self.post_repair_judge.run(repair_result)
         log_kv(

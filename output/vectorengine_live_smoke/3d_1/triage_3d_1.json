@@ -1,0 +1,7 @@
+{
+  "route": "judge_only",
+  "suspected_failure_type": "3D structure or axis mismatch",
+  "image_mode": "unknown",
+  "reason": "The generated chart appears to have a different 3D structure or axis alignment compared to the GT chart, but further inspection is needed to confirm.",
+  "evidence_goals": []
+}
