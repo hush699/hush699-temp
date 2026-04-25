@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from src import planner_main
-from src.schemas.core import EvidencePlan, EvidencePlanStep
+from src.schemas.core import EvidencePlan, EvidencePlanStep, RecipePlanItem
 
 
 class PlannerMainEntryTest(unittest.TestCase):
@@ -20,8 +20,13 @@ class PlannerMainEntryTest(unittest.TestCase):
         """CLI should map triage JSON into planner input and persist planner output."""
         fake_plan = EvidencePlan(
             evidence_goal="Local Region Evidence: segment legend region",
-            planner_note="model_plan",
-            resolved_image_mode="single",
+            recipes=[
+                RecipePlanItem(
+                    name="axis_range_recipe",
+                    target_ref="axis",
+                    goal="estimate axis range",
+                )
+            ],
             steps=[
                 EvidencePlanStep(
                     step_id="step_1",
@@ -86,7 +91,7 @@ class PlannerMainEntryTest(unittest.TestCase):
                 planner_artifact_path = case_dir / "planner_3d_21.json"
                 self.assertTrue(planner_artifact_path.exists())
                 planner_payload = json.loads(planner_artifact_path.read_text(encoding="utf-8"))
-                self.assertEqual(planner_payload["plan"]["planner_note"], "model_plan")
+                self.assertEqual(planner_payload["plan"]["recipes"][0]["name"], "axis_range_recipe")
                 self.assertEqual(planner_payload["plan"]["steps"][0]["tool_name"], "nemotron_bbox_ocr_tool")
             finally:
                 os.chdir(previous_cwd)
@@ -95,8 +100,13 @@ class PlannerMainEntryTest(unittest.TestCase):
         """When --image is omitted, planner_main should process all triage-ready cases under --cases-dir."""
         fake_plan = EvidencePlan(
             evidence_goal="Local Region Evidence: segment legend region",
-            planner_note="model_plan",
-            resolved_image_mode="single",
+            recipes=[
+                RecipePlanItem(
+                    name="axis_range_recipe",
+                    target_ref="axis",
+                    goal="estimate axis range",
+                )
+            ],
             steps=[
                 EvidencePlanStep(
                     step_id="step_1",

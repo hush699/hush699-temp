@@ -65,9 +65,15 @@ class ToolOutputVerifier:
             if "visible_ticks" in payload and "tick_step" in payload:
                 return "verified_axis_payload"
             return ""
+        if tool_name == "axis_confirm_tool":
+            axis_range = payload.get("confirmed_axis_range")
+            required_keys = ("confirmed_axis_min", "confirmed_axis_max", "notes")
+            if all(key in payload for key in required_keys) and isinstance(axis_range, list) and len(axis_range) == 2:
+                return "verified_axis_confirm_payload"
+            return ""
         if tool_name == "verify_tool":
             bbox = payload.get("refined_box_xyxy_norm")
-            required_keys = ("ready_for_next_step", "needs_refinement", "confidence", "reason")
+            required_keys = ("ready_for_next_step", "needs_refinement", "notes")
             if all(key in payload for key in required_keys) and isinstance(bbox, list) and len(bbox) == 4:
                 return "verified_verify_payload"
             return ""

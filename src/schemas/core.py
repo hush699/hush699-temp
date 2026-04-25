@@ -159,6 +159,16 @@ class EvidencePlanStep:
     purpose: str
     target_ref: str = ""
     requires_grounding: bool = False
+    recipe_name: str = ""
+
+
+@dataclass(slots=True)
+class RecipePlanItem:
+    """One recipe-level planning unit with explicit target and goal."""
+
+    name: str
+    target_ref: str = ""
+    goal: str = ""
 
 
 @dataclass(slots=True)
@@ -166,8 +176,7 @@ class EvidencePlan:
     """Ordered tool plan produced by the evidence planner."""
 
     evidence_goal: str
-    planner_note: str
-    resolved_image_mode: str = "unknown"
+    recipes: List[RecipePlanItem] = field(default_factory=list)
     steps: List[EvidencePlanStep] = field(default_factory=list)
 
 
@@ -210,6 +219,7 @@ class ToolExecutionAttempt:
     decision_tool_name: str = ""
     decision_tool_args: dict[str, Any] = field(default_factory=dict)
     decision_raw_response: str = ""
+    recipe_name: str = ""
 
 
 @dataclass(slots=True)
@@ -255,6 +265,7 @@ class EvidenceRecord:
     artifact_paths: List[str] = field(default_factory=list)
     measurement_metadata: dict[str, Any] = field(default_factory=dict)
     verification_status: str = "accepted"
+    recipe_name: str = ""
 
 
 @dataclass(slots=True)
@@ -274,6 +285,7 @@ class EvidenceAgentResult:
     evidence_plan: EvidencePlan | None = None
     evidence_records: List[EvidenceRecord] = field(default_factory=list)
     step_attempts: List[ToolExecutionAttempt] = field(default_factory=list)
+    recipe_results: List[dict[str, Any]] = field(default_factory=list)
     execution_stats: dict[str, Any] = field(default_factory=dict)
     evidence_artifact_path: str = ""
 

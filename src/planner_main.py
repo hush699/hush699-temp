@@ -123,8 +123,14 @@ def _run_one_case(args: argparse.Namespace, planner: EvidencePlanner, case_dir: 
         ],
         "plan": {
             "evidence_goal": plan.evidence_goal,
-            "planner_note": plan.planner_note,
-            "resolved_image_mode": plan.resolved_image_mode,
+            "recipes": [
+                {
+                    "name": item.name,
+                    "target_ref": item.target_ref,
+                    "goal": item.goal,
+                }
+                for item in plan.recipes
+            ],
             "steps": [
                 {
                     "step_id": step.step_id,

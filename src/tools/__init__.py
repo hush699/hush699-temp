@@ -6,6 +6,7 @@ from src.tools.nemotron_bbox_tool import (
     NemotronDetection,
 )
 from src.tools.axis_tool import AxisTool
+from src.tools.axis_confirm_tool import AxisConfirmTool
 from src.tools.color_tool import ColorTool
 from src.tools.ocr_from_bboxes_tool import OcrFromBboxesResult, OcrFromBboxesTool
 from src.tools.segment_from_bbox import SegmentFromBboxResult, SegmentFromBboxTool
@@ -16,6 +17,7 @@ __all__ = [
     "NemotronBBoxResult",
     "NemotronDetection",
     "AxisTool",
+    "AxisConfirmTool",
     "ColorTool",
     "VerifyTool",
     "OcrFromBboxesTool",

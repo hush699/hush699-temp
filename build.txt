@@ -208,6 +208,87 @@ Next recommended task
 - Verify the real `CodeGenerator` against a live provider by setting environment variables and running a targeted integration check.
 - Add explicit failure-path tests for HTTP errors and malformed provider responses before broadening model support.
 
+Update - 2026-04-23 (Verify step: model-judged yes/no with runtime injection)
+----------------------------------------------------------------------------
+Current status
+- `VerifyTool` now supports optional model-based visual judgement (`context.use_model_judge=true`) while preserving local heuristic fallback.
+- Verify model judgement consumes segment artifacts (overlay + bbox crop when resolvable) and returns structured `is_match/confidence/refined_box` to drive downstream refinement decisions.
+- `EvidenceToolExecutionLoop` now builds `verify_runtime_injection` defaults from latest segment payload and injects them before verify tool execution.
+- Verify fallback args now include `summary_json_path` and `use_model_judge=true` in context, so verify can locate `marker_bbox_crop.png` via segment summary.
+- Model-visible contract for `verify_tool` now prunes runtime/path-heavy fields similar to axis/segment contract pruning.
+
+Files created or changed
+- `src/tools/verify_tool.py`
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- `VerifyTool.run(...)` output now additionally includes `decision_mode` (`model` or `heuristic`), while keeping existing required keys unchanged.
+- `tool_contract` now includes `verify_runtime_injection` with runtime-owned verify args (`image_path`, `target_description`, `current_box_xyxy_norm`, `mask_path`, `overlay_path`, `context`).
+
+Known limitations
+- Verify-to-segment reloop orchestration remains plan/loop-level behavior; this update focuses on reliable verify judgement + refined bbox emission.
+- Model judgement is opt-in through verify context; if unavailable, tool falls back to local mask-box heuristic.
+
+Next recommended task
+- Add explicit verify-driven dynamic loop policy: when `needs_refinement=true`, rerun `segment_from_bbox` with `refined_box_xyxy_norm` before proceeding to `color_tool`.
+
+Update - 2026-04-23 (Verify-driven local refinement loop)
+---------------------------------------------------------
+Current status
+- `EvidenceToolExecutionLoop` now performs local refinement control for verify:
+  - when `verify_tool` payload reports `needs_refinement=true`, loop locally reruns `segment_from_bbox` with `refined_box_xyxy_norm`,
+  - then re-enters `verify_tool` within the same step-attempt window until `ready_for_next_step=true` or attempt cap is reached.
+- Verify-step success semantics now require `ready_for_next_step=true` (accepted payload format alone is no longer treated as semantic success).
+- Added internal helpers for verify-state parsing, segment-step resolution for refinement, and refined-segment execution path with `decision_mode="verify_refinement"`.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No schema changes; behavior update in execution loop:
+  - verify payload fields (`ready_for_next_step`, `needs_refinement`, `refined_box_xyxy_norm`) now directly drive loop control.
+
+Known limitations
+- Refinement currently targets the nearest prior `segment_from_bbox` step (or synthetic fallback when absent).
+- The refined re-segment is local-controller driven and does not ask execution model to pick a new bbox in that branch.
+
+Next recommended task
+- Add a configurable refinement policy in `case_manifest`/constraints (max refine rounds per verify step, optional model re-decision between refinement rounds).
+
+Update - 2026-04-23 (Execution-only manifest step overrides)
+------------------------------------------------------------
+Current status
+- `execution_only_runner.build_mock_plan_from_manifest(...)` now supports mixed `plan_steps` formats:
+  - legacy string steps (`"segment_from_bbox"`), and
+  - structured step objects (`{"tool_name","step_id","target_ref","purpose","requires_grounding"}`).
+- This allows execution-only debugging to pass explicit target semantics (for example `target_ref="marker"` + marker-focused `purpose`) into segment/verify model calls, avoiding generic `region` defaults.
+- Existing string-only manifests remain backward-compatible.
+
+Files created or changed
+- `src/execution/execution_only_runner.py`
+- `tests/test_execution_only_runner.py`
+- `build.txt`
+
+Current interfaces
+- `case_manifest.json.plan_steps` now accepts:
+  - `list[str]` (legacy), or
+  - `list[dict]` with per-step override keys:
+    - `tool_name` (required),
+    - `step_id` (optional),
+    - `purpose` (optional),
+    - `target_ref` (optional),
+    - `requires_grounding` (optional bool).
+
+Known limitations
+- In mixed runs, steps without overrides still use default tool-based target mapping.
+
+Next recommended task
+- Add a small manifest schema validator for `plan_steps` object mode to catch typo keys early.
+
 Update - 2026-04-21 (Model-guided execution loop)
 -------------------------------------------------
 Current status
@@ -971,3 +1052,1558 @@ Known limitations
 
 Next recommended task
 - Add optional crop policy switch (for example `full_height=true/false`) when balancing context vs noise.
+
+Update - 2026-04-23 (Segment step: model returns bbox-only, runtime injects execution paths)
+----------------------------------------------------------------------------------------------
+Current status
+- Refactored segment-step model contract toward semantic-only planning.
+- `segment_from_bbox` model prompt now requires normalized `bbox_xyxy_norm` selection and discourages full-image bbox (`[0,0,1,1]`) unless no better option exists.
+- Added compact `segment_context` extraction from bbox+OCR artifacts:
+  - `candidate_regions[]` with `{id, label, text, box_norm}` for model-side region selection.
+- Added runtime-owned arg injection for `segment_from_bbox`:
+  - `image_path`
+  - `output_dir`
+  - `label`
+- Updated model-visible contract filtering so segment step no longer depends on model-returned runtime path fields.
+- Added execution-loop test coverage to verify segment succeeds when model returns bbox-only args.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `src/prompts/execution_step_prompt.py`
+- `src/tools/tool_registry.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal contract/runtime behavior updates:
+  - `tool_contract.segment_context` added for model prompt context.
+  - `_apply_runtime_injection(...)` now supports `segment_from_bbox` path/label injection.
+  - Segment tool registry input contract now documents semantic model args (`bbox_xyxy_norm`, optional `segment_context`).
+
+Known limitations
+- Candidate region selection is currently direct item-summary based and does not yet rank candidates by task-target relevance.
+- Grounding fallback to full-image bbox is still possible if no reusable bbox exists and model also chooses broad bbox.
+
+Next recommended task
+- Add verifier guardrail for segment quality (e.g., reject near-full-image mask area for region-target tasks and trigger retry).
+- Add optional candidate ranking (title/legend/axis proximity + OCR keyword overlap) before exposing `segment_context` to model.
+
+Update - 2026-04-23 (Segment model-input bbox compression)
+-----------------------------------------------------------
+Current status
+- Compressed segment-step model input to bbox-first payloads from prior tool outputs.
+- `segment_context` now provides bbox-only candidates:
+  - `candidate_bboxes[]` with `{id, box_norm}`
+  - removed non-essential `label` and `text` fields for token reduction.
+- Added bbox deduplication by normalized `box_norm` to avoid duplicate candidate spam.
+- Segment model-visible contract now prunes cross-tool noise fields:
+  - removed axis-related fields (`axis_context`, `axis_probe_candidates`, `axis_runtime_injection`)
+  - removed unrelated runtime/helper payloads (`preferred_color_mode`, `latest_segment_payload`, `latest_verify_payload`)
+- When `suggested_bbox_xyxy_norm` is only fallback full-image `[0,0,1,1]`, it is now hidden from model-visible contract to avoid whole-image bias.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `src/prompts/execution_step_prompt.py`
+- `src/tools/tool_registry.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal contract changes:
+  - `tool_contract.segment_context` now uses `candidate_bboxes` (bbox-only) for segment model prompting.
+  - Segment model prompt guidance now references `segment_context.candidate_bboxes`.
+
+Known limitations
+- Candidate ordering is still source-order based; no semantic ranking by target intent yet.
+- Full-image fallback can still be used at runtime when grounding truly has no better box and model also chooses a broad box.
+
+Next recommended task
+- Add target-aware candidate ranking and top-k before sending `candidate_bboxes` to model.
+- Add segment verifier guardrail to reject near-full-image masks for local-region tasks.
+
+Update - 2026-04-23 (Remove suggested_bbox from segment model-visible contract)
+--------------------------------------------------------------------------------
+Current status
+- Removed `suggested_bbox_xyxy_norm` from segment model-visible contract entirely.
+- Segment step model input now relies on compressed `segment_context.candidate_bboxes` only, plus step metadata.
+- This avoids any residual bias from fallback or heuristic suggested boxes.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal behavior change:
+  - `_build_model_tool_contract(...)` now always drops `suggested_bbox_xyxy_norm` for `segment_from_bbox` in model-enabled mode.
+
+Known limitations
+- Candidate set may still be large on dense charts; ranking/truncation is still needed for best token efficiency.
+
+Next recommended task
+- Add target-aware top-k candidate selection before model call.
+
+Update - 2026-04-23 (Segment candidate_bboxes now include OCR text)
+--------------------------------------------------------------------
+Current status
+- Updated segment context compression to retain OCR text alongside bbox coordinates.
+- `segment_context.candidate_bboxes[]` now contains:
+  - `id`
+  - `box_norm`
+  - `text`
+- This preserves bbox-to-semantic mapping for model selection while keeping payload compact.
+- Bbox candidate dedup now keys on `(box_norm, text)` to avoid dropping meaningful distinct text that shares coordinates.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal contract change:
+  - `segment_context.candidate_bboxes` now includes `text`.
+
+Known limitations
+- Candidate ordering is still source-order; no target-aware ranking yet.
+
+Next recommended task
+- Add top-k ranking by target intent (e.g., legend/value/color-related cues) before model call.
+
+Update - 2026-04-23 (Segment candidate_bboxes id removal)
+----------------------------------------------------------
+Current status
+- Removed `id` from `segment_context.candidate_bboxes` to keep model input minimal.
+- Segment candidates now include only:
+  - `box_norm`
+  - `text`
+- Regenerated compressed preview artifact for `errorpoint_14_cleanrun` with id-free candidates.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal payload shape change:
+  - `segment_context.candidate_bboxes[]` no longer carries `id`.
+
+Known limitations
+- Candidate ordering still relies on source order from OCR payload.
+
+Next recommended task
+- Add target-aware ranking + top-k truncation for `candidate_bboxes`.
+
+Update - 2026-04-23 (Execution step prompt split: common base + per-tool rules)
+-------------------------------------------------------------------------------
+Current status
+- Refactored execution-step prompting to keep one common base prompt and inject only the current tool's rule block.
+- `ExecutionStepPromptBuilder` now builds:
+  - shared JSON/output contract and common execution rules,
+  - tool-specific rules selected by `step.tool_name` (`axis_tool`, `segment_from_bbox`, `verify_tool`, `color_tool`, `nemotron_bbox_ocr_tool`).
+- This removes cross-tool prompt noise (e.g., segment prompt no longer carries axis-only guidance text).
+- Kept external interface unchanged: `build_messages(model_input) -> list[ModelMessage]`.
+- Added dedicated prompt-unit tests verifying tool-specific separation and JSON payload structure.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `tests/test_execution_step_prompt.py` (new)
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Internal behavior change:
+  - system prompt content is now tool-routed instead of one all-tools rule block.
+
+Known limitations
+- Per-tool rules are still maintained in one source file; not yet split into separate prompt modules per tool.
+
+Next recommended task
+- If needed, move per-tool rule builders into separate files (`execution_step_prompt_axis.py`, etc.) while keeping the same routing interface.
+
+Update - 2026-04-23 (Segment prompt tightened for legend target selection)
+---------------------------------------------------------------------------
+Current status
+- Strengthened `segment_from_bbox` tool-specific prompt rules to reduce wrong selection of chart title boxes.
+- New segment rules now enforce:
+  - `step.target_ref` as hard constraint,
+  - relative-layout reasoning over all candidate boxes,
+  - explicit legend-target guidance (`target_ref='legend'`),
+  - explicit rejection of chart-title and axis-title/tick boxes for legend target.
+- Prompt still keeps common execution schema + shared constraints and only injects the current tool rule block.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Internal behavior change:
+  - Segment system prompt now has stricter target-aware constraints for bbox selection.
+
+Known limitations
+- Live model evaluation can still be affected by upstream network/provider instability.
+
+Next recommended task
+- Add a lightweight retry wrapper for transient model transport failures (`SSL EOF`, temporary connect reset) in execution-only experiments.
+
+Update - 2026-04-23 (Segment prompt wording generalized for better transfer)
+-----------------------------------------------------------------------------
+Current status
+- Revised segment tool-specific prompt wording to be target-driven and positively guided, without brittle hard-negative phrasing.
+- Segment rules now emphasize:
+  - target intent (`step.target_ref` + `step.purpose`),
+  - candidate evidence use (`candidate_bboxes` with `box_norm + text`),
+  - relative spatial reasoning over candidate sets,
+  - precise local region preference for downstream color extraction.
+- Kept runtime-ownership guidance for path fields unchanged.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `tests/test_execution_step_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No public interface changes.
+- Internal behavior change:
+  - Segment system prompt text is now more generalizable and less over-constrained.
+
+Known limitations
+- Candidate ranking is still source-order based; prompt-only guidance may still be suboptimal on dense layouts.
+
+Next recommended task
+- Add target-aware ranking + top-k truncation before model call to complement generalized prompt guidance.
+
+Update - 2026-04-24 (Execution model semantic-only args; runtime owns all paths)
+-------------------------------------------------------------------------------
+Current status
+- Updated execution step prompt common rules to enforce semantic-only model outputs.
+- Removed prompt pressure that required model to fill all required keys/path fields.
+- Added explicit global rule: model must not return runtime-owned paths.
+- Strengthened tool-specific guidance:
+  - `verify_tool`: runtime injects image/mask/overlay paths.
+  - `color_tool`: model decides `mode` only; runtime injects image/mask.
+  - `nemotron_bbox_ocr_tool`: treat as local preparation with empty args in model prompt context.
+- Added model-visible input-contract filtering in `EvidenceToolExecutionLoop`:
+  - `segment_from_bbox` -> `bbox_xyxy_norm`, optional `segment_context`
+  - `axis_tool` -> `axis`, `target_role`, `probe_values`, optional `axis_context`
+  - `verify_tool` -> `context` only
+  - `color_tool` -> `mode` only
+  - `nemotron_bbox_ocr_tool` -> empty input contract
+- Added `color_runtime_injection` and extended `_apply_runtime_injection(...)` to include `color_tool`.
+- `color_tool` runtime injection now force-overrides `image_path` and injects `mask_path` from latest segment artifact.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `src/modules/evidence_agent.py`
+- `tests/test_execution_step_prompt.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Internal behavior changes:
+  - model-visible `tool_contract.input_contract` is now semantic-only per tool in model mode.
+  - `color_tool` now supports runtime path injection parity with axis/segment/verify.
+
+Known limitations
+- This update removes path hallucination pressure, but model can still emit extra unsupported keys; runtime validation remains the final guard.
+- Attempt-level artifact non-overwrite/versioning is not included in this change and should be handled next.
+
+Next recommended task
+- Persist per-attempt artifacts with unique names/directories (e.g., `attempt_1/attempt_2/...`) to avoid overwrite during refine loops.
+- Persist both `decision_tool_args` (raw model) and effective injected args per attempt in a dedicated debug artifact for fast diagnosis.
+
+Update - 2026-04-24 (Segment/verify loop artifact preservation; no overwrite)
+-------------------------------------------------------------------------
+Current status
+- Added attempt-level artifact preservation for execution loop debugging.
+- `segment_from_bbox` runtime injection now writes to unique per-step/per-attempt directories:
+  - `tool_history/<step_id>/attempt_<N>/...`
+  - label is also versioned (`<target>_a<N>`), preventing file-name collisions.
+- Added per-attempt debug artifact persistence under:
+  - `tool_history/attempt_debug/<step_id>_attempt_<N>.json`
+- Each debug artifact records:
+  - raw model args (`raw_model_tool_args`),
+  - effective runtime-injected args (`effective_tool_args`),
+  - tool outputs, verified outputs, raw model response, and error text.
+- Fixed refinement-loop indexing bug where a refine segment rerun could reuse `attempt_1` and overwrite the first segment artifacts.
+  - refinement reruns now compute segment attempt index from prior attempts of the same segment step.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Internal behavior changes:
+  - `_apply_runtime_injection(...)` now accepts `attempt_index` and forces unique segment output dirs/labels per attempt.
+  - `_run_and_verify_attempt(...)` now emits per-attempt debug artifacts.
+
+Known limitations
+- Real model runs may still converge in one verify attempt (no refinement path triggered), depending on model output quality.
+- Some Windows file handles may keep previous case outputs locked; using a fresh case directory avoids cleanup contention.
+
+Next recommended task
+- Add an optional strict segment-quality verifier (e.g., reject near-full-image masks for local marker targets) to trigger refinement more reliably when segmentation is too broad.
+
+Update - 2026-04-24 (Verify model input: overlay + bbox crop)
+-------------------------------------------------------------
+Current status
+- Updated `VerifyTool` model-judge input assembly to include bbox-crop image in addition to overlay when available.
+- Verify model now receives:
+  - Image 1: full-chart segmentation overlay
+  - Image 2: bbox crop from current segment attempt (resolved from context/summary/mask naming)
+- Kept graceful fallback behavior: if bbox crop is missing, verify still runs with overlay-only input.
+- Runtime path injection behavior is unchanged.
+
+Files created or changed
+- `src/tools/verify_tool.py`
+- `build.txt`
+
+Current interfaces
+- No public interface/schema changes.
+- Internal behavior change only in verify model input composition.
+
+Known limitations
+- This change improves visual context for verification, but does not by itself enforce stricter acceptance criteria against large/full-image masks.
+
+Next recommended task
+- If needed, add an optional strict local-target verify policy (area/bbox-size guardrail) to reduce false acceptance of oversized segment boxes.
+
+Update - 2026-04-24 (Verify model input switched to bbox-focus image)
+-------------------------------------------------------------------
+Current status
+- Updated verify model-judge visual input to stop using SAM overlay as primary image.
+- Verify now sends:
+  - Image 1: original full chart with current bbox highlighted (drawn overlay in-memory)
+  - Image 2: bbox crop (when available)
+- Runtime payload still carries `overlay_path` for artifacts, but model input no longer depends on SAM overlay visualization.
+
+Files created or changed
+- `src/tools/verify_tool.py`
+- `build.txt`
+
+Current interfaces
+- No public interface/schema changes.
+- Internal verify behavior change only in model-image composition.
+
+Known limitations
+- Although visual input is improved for box-focused judgement, convergence still depends on model refinement quality and step retry cap.
+
+Next recommended task
+- If needed, add explicit verify acceptance guardrails for local targets (bbox/area bounds) to improve convergence stability.
+
+Update - 2026-04-24 (Verify image switched to full-image bbox-focus artifact)
+-------------------------------------------------------------------------
+Current status
+- Updated verify visual input to use a saved full-image bbox-focus artifact instead of SAM overlay as Image 1.
+- Verify now saves and reuses `*_verify_bbox_focus.png` per attempt, drawn from current bbox on original image.
+- Verify result payload now includes `bbox_focus_path` for direct inspection/debugging.
+- Image 2 behavior unchanged: bbox crop is still attached when available.
+
+Files created or changed
+- `src/tools/verify_tool.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Verify output payload now includes one additional field: `bbox_focus_path`.
+
+Known limitations
+- Model convergence still depends on refine quality and retry cap.
+
+Next recommended task
+- Add an explicit verify acceptance guardrail for local targets to reduce repeated near-miss refinements.
+
+Update - 2026-04-24 (Verify refine prompt now uses compressed spatial-reference bboxes)
+-------------------------------------------------------------------------------
+Current status
+- Verify-step runtime injection now includes compressed spatial reference context from bbox+OCR preparation output.
+- `verify_runtime_injection.context` now carries:
+  - `spatial_reference.candidate_bboxes` (text + box_norm)
+  - `spatial_reference.layout_hints` (plot/legend/rightmost hints)
+- Verify model-judge prompt now explicitly instructs bbox refinement using relative spatial relations between current bbox and reference bboxes.
+- Verify model user payload now includes a compact serialized spatial-reference block in text input.
+- End-to-end execution-only rerun on `errorpoint_14_marker_blue_rightmost_seg_verify_qwen35plus_bboxfocus_v1` confirms verify context contains 15 reference bboxes and layout hints.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `src/tools/verify_tool.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Internal behavior change:
+  - verify runtime context now includes `spatial_reference` for model-side refine guidance.
+
+Known limitations
+- Spatial-reference is OCR/bbox based; it does not include non-text chart primitives unless detected upstream.
+- Candidate ordering is still source-order and may benefit from target-aware ranking in future.
+
+Next recommended task
+- Add optional target-aware top-k ranking for verify spatial-reference candidates to reduce token load on dense charts.
+- Add one integration assertion that verify model request text contains the spatial-reference block for regression protection.
+
+Update - 2026-04-24 (Remove hard cap of 3 for execution-step max attempts)
+-----------------------------------------------------------------------
+Current status
+- Fixed execution-loop retry cap bug where configured `max_attempts_per_step` was silently limited to 3.
+- `execution_only_runner` now preserves manifest-configured max attempts (`>=1`) instead of forcing `min(3, ...)`.
+- `EvidenceToolExecutionLoop` now honors `request.planning_constraints.max_attempts_per_step` directly (`>=1`) instead of forcing `min(3, ...)`.
+- Updated retry-cap unit test to reflect configurable behavior (requested max attempts are honored).
+- Verified on real case `errorpoint_14_marker_blue_rightmost_seg_verify_qwen35b_a3b_max5_v1`:
+  - `loop_policy.max_attempts_per_step=5`
+  - `verify_attempts=5`
+  - `segment_attempts=5`
+
+Files created or changed
+- `src/execution/execution_only_runner.py`
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Behavior change: retry loops now honor configured max attempts instead of hard-capping at 3.
+
+Known limitations
+- Higher retry caps can increase runtime significantly for unstable model/providers.
+
+Next recommended task
+- Add optional early-stop policy for "no bbox progress" across retries to reduce wasted attempts under high retry caps.
+
+Update - 2026-04-24 (Verify prompt: require relative-position recomputation for refined bbox)
+-----------------------------------------------------------------------------------------------
+Current status
+- Updated verify model user-prompt refinement instruction.
+- When `is_match=false`, prompt now explicitly requires using `candidate_bboxes` + `layout_hints` for relative-position reasoning to compute a new bbox that encloses the intended target.
+- Prompt now explicitly discourages tiny local tweaks around existing candidate boxes.
+
+Files created or changed
+- `src/tools/verify_tool.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes.
+- Prompt behavior only.
+
+Known limitations
+- Prompt-only strengthening may still be sensitive to provider/model stochasticity and transport instability.
+
+Next recommended task
+- Validate this prompt variant on one fixed case with stable network and compare refine convergence against previous run.
+
+Update - 2026-04-24 (Verify model input: overlay-only; remove bbox-crop upload)
+----------------------------------------------------------------------------
+Current status
+- Updated `VerifyTool` model-judge image input composition to upload only the segmentation overlay image.
+- Verify model input no longer appends `*_bbox_crop.png` even when crop artifacts are present.
+- Verify user prompt image note now reflects one image input (`overlay` from current attempt).
+- Kept verify runtime contract unchanged (paths still runtime-owned); behavior change is limited to model image payload composition.
+- Added regression test to ensure model request contains exactly one `ImageContentPart` under model-judge mode.
+
+Files created or changed
+- `src/tools/verify_tool.py`
+- `tests/test_local_tools.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface changes.
+- Internal behavior change:
+  - `VerifyTool._run_model_judge(...)` now sends only `overlay_path` image to the model.
+
+Known limitations
+- If `overlay_path` is missing at runtime, verify falls back to `image_path` for model input to avoid hard failure.
+- This update does not change model refine policy logic; only image payload selection.
+
+Next recommended task
+- Run one execution-only case to confirm `attempt_debug/step_verify...json` no longer shows bbox-crop image in model input context traces.
+
+Update - 2026-04-24 (Verify prompt: explicit green-box bbox interpretation)
+---------------------------------------------------------------------
+Current status
+- Updated verify model user prompt to explicitly state that the green rectangle is the current bbox from previous step.
+- Added explicit first-check instruction: verify whether the previous bbox already covers the target before proposing refinement.
+- Kept overlay-only image input behavior unchanged.
+
+Files created or changed
+- `src/tools/verify_tool.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes.
+- Prompt behavior only.
+
+Known limitations
+- Prompt-only update; model convergence still depends on provider/model quality and runtime stability.
+
+Next recommended task
+- Re-run one fixed execution-only case and compare verify `reason/refined_box` against pre-change behavior.
+
+Update - 2026-04-24 (Color tool: HEX + ratio distribution)
+----------------------------------------------------------
+Current status
+- Extended `ColorTool` output to include color distribution by HEX with pixel share statistics.
+- `ColorTool.run(...)` now returns:
+  - `unique_color_count`
+  - `color_distribution_hex[]` entries with `{hex, rgb, pixel_count, ratio, percentage}`
+- Existing fields remain unchanged for compatibility (`dominant_color_rgb`, `mean_color_rgb`, `sample_pixel_count`).
+- Added `top_k` argument (default `10`) to limit returned distribution size.
+
+Files created or changed
+- `src/tools/color_tool.py`
+- `tests/test_local_tools.py`
+- `build.txt`
+
+Current interfaces
+- `ColorTool.run(image_path, mask_path, mode='dominant_and_mean', top_k=10) -> dict`
+- No schema breaking changes; added optional argument and additional output fields.
+
+Known limitations
+- Distribution is exact-RGB based and may include anti-aliased edge colors as separate entries.
+
+Next recommended task
+- If needed, add optional color clustering/quantization to merge near-similar colors for cleaner chart-level palettes.
+
+Update - 2026-04-24 (Color output schema slimmed: keep HEX + ratio only)
+--------------------------------------------------------------------
+Current status
+- Updated `ColorTool` output schema to match downstream expectation for distribution-only usage.
+- Removed top-level fields:
+  - `dominant_color_rgb`
+  - `mean_color_rgb`
+- Simplified `color_distribution_hex[]` entries to:
+  - `hex`
+  - `ratio`
+- Removed per-color fields:
+  - `rgb`
+  - `pixel_count`
+  - `percentage`
+- Set default mode to `distribution_ratio`.
+
+Files created or changed
+- `src/tools/color_tool.py`
+- `tests/test_local_tools.py`
+- `build.txt`
+
+Current interfaces
+- `ColorTool.run(image_path, mask_path, mode='distribution_ratio', top_k=10) -> dict`
+- Returned keys now include: `image_path`, `mask_path`, `mode`, `sample_pixel_count`, `unique_color_count`, `color_distribution_hex`.
+
+Known limitations
+- Ratios are still based on exact RGB equality; anti-aliased edges can split near-similar colors.
+
+Next recommended task
+- If needed, add optional quantization mode to merge near colors before ratio computation.
+
+Update - 2026-04-24 (Color step: local distribution then model selects final HEX)
+------------------------------------------------------------------------
+Current status
+- Implemented two-stage color flow in execution loop:
+  1) run local `color_tool` on segment mask to produce `color_distribution_hex` candidates
+  2) call execution model with `{target_description, candidate_colors}` and require one `selected_hex`
+- Model selection is constrained to candidate HEX values only.
+- Added robust fallback: if model is disabled/fails/returns out-of-list HEX, pick top-ratio candidate locally.
+- Color payload now includes:
+  - `selected_hex`
+  - `selection_source` (`model` or `fallback_top_ratio`)
+  - `selection_why`
+- Updated default color mode from `dominant` to `distribution_ratio` in fallback and runtime injection.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `src/prompts/execution_step_prompt.py`
+- `src/tools/tool_registry.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema class changes.
+- Runtime color payload now carries final selected color metadata (`selected_hex`, `selection_source`, `selection_why`).
+- `color_tool` registry output contract now aligns with HEX-ratio distribution and selected color use.
+
+Known limitations
+- Candidate colors are exact RGB-derived HEX values; anti-aliased edges may create near-duplicate dark-blue variants.
+
+Next recommended task
+- Add optional color quantization before candidate listing so model receives a cleaner palette on anti-aliased charts.
+
+Update - 2026-04-24 (Optional color quantization before model color selection)
+-----------------------------------------------------------------------
+Current status
+- Added optional color quantization in `ColorTool` to merge near-similar RGB values before HEX ratio distribution.
+- New `ColorTool.run(...)` options:
+  - `quantize` (bool)
+  - `quantize_bin_size` (int)
+- Quantization can also be activated by mode naming (`distribution_ratio_quantized`).
+- Color payload now includes quantization diagnostics:
+  - `quantization_enabled`
+  - `quantize_bin_size`
+- Execution-loop color step now passes quantization args through runtime and defaults to quantized mode for stability:
+  - mode: `distribution_ratio_quantized`
+  - quantize: `true`
+  - quantize_bin_size: `16`
+- Model-visible color input contract now allows semantic quantization args (`quantize`, `quantize_bin_size`).
+
+Files created or changed
+- `src/tools/color_tool.py`
+- `src/modules/evidence_agent.py`
+- `src/prompts/execution_step_prompt.py`
+- `src/tools/tool_registry.py`
+- `tests/test_local_tools.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- `ColorTool.run(image_path, mask_path, mode='distribution_ratio', top_k=10, quantize=False, quantize_bin_size=16) -> dict`
+- Registry contracts now include optional color quantization inputs and output metadata fields.
+
+Known limitations
+- Quantization is bucket-based (not full clustering); bins can still leave adjacent tones split at boundaries.
+
+Next recommended task
+- Add optional k-means/median-cut palette clustering mode if you need more semantically grouped palette candidates.
+
+Update - 2026-04-24 (Recipe compiler + constrained planner schema + execution-only recipe run)
+------------------------------------------------------------------------------------------
+Current status
+- Added constrained recipe compiler at `src/execution/recipe_compiler.py`.
+- Supported recipes are now fixed and ordered:
+  - `axis_range_recipe` -> `nemotron_bbox_ocr_tool` -> `axis_tool`
+  - `color_mismatch_recipe` -> `nemotron_bbox_ocr_tool` -> `segment_from_bbox` -> `verify_tool` -> `color_tool`
+- Planner prompt/output contract is now recipe-level (`recipe_name/target_ref/goal/constraints`) instead of free-form step output.
+- `EvidencePlanner` now compiles recipe-level model output into executable `EvidencePlanStep[]`.
+- Deterministic fallback planner now also emits recipe-backed plans.
+- `execution_only_runner` now supports manifest `recipe_name` and compiles to steps before running the existing execution loop.
+- Plan artifacts now persist recipe metadata (`recipe_name`, `recipe_target_ref`, `recipe_goal`, `recipe_constraints`) in both evidence and planner/execution-only outputs.
+
+Files created or changed
+- `src/execution/recipe_compiler.py` (new)
+- `src/schemas/core.py`
+- `src/prompts/evidence_planner_prompt.py`
+- `src/modules/evidence_agent.py`
+- `src/execution/execution_only_runner.py`
+- `src/planner_main.py`
+- `tests/test_execution_only_runner.py`
+- `tests/test_evidence_planner_prompt.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- New:
+  - `compile_recipe_steps(recipe_name, tool_registry, available_tools=None, target_ref='', max_steps=None) -> list[EvidencePlanStep]`
+  - `infer_recipe_name(goal_text) -> str`
+  - `parse_recipe_constraints(payload) -> dict`
+- Updated `EvidencePlan` schema now includes:
+  - `recipe_name`
+  - `recipe_target_ref`
+  - `recipe_goal`
+  - `recipe_constraints`
+- `execution_only_runner.build_mock_plan_from_manifest(...)` now accepts either:
+  - recipe mode: `recipe_name` (+ optional `target_ref/goal/constraints`)
+  - legacy mode: `plan_steps`
+
+Known limitations
+- Recipe compiler currently skips tools not listed in `available_tools` instead of hard-failing, to preserve compatibility with subset-tool tests.
+- Planner model response parser now requires `recipe_name`; legacy model `steps[]` response is not accepted in model mode.
+
+Next recommended task
+- Add explicit planner-side validation policy for unavailable required recipe tools (strict vs compatibility mode) and gate by config flag.
+- Wire planner artifact `recipe_name` directly into execution-only CLI path for end-to-end recipe replay from saved planner artifacts.
+
+Update - 2026-04-24 (Axis range-estimation prompt + target-aware color fallback; no goal-context prompt injection)
+---------------------------------------------------------------------------------------------------------
+Current status
+- Strengthened axis step guidance toward range estimation rather than visible-tick-only interpretation.
+- Axis fallback args now default to `target_role=range_estimation` and include probe values that bracket both lower and upper edges.
+- Added dynamic axis probe candidate construction from OCR y-tick context (`below first tick`, `above last tick` probes).
+- Color selection fallback is now target-aware (non-neutral/hint-aware) instead of pure top-ratio naming.
+- Explicitly removed `goal_context` prompt injection from segment/verify/color tool-specific prompt rules to keep template generalizable.
+- Removed `goal_context` from model-visible tool contract/runtime verify context after rollback.
+
+Files created or changed
+- src/prompts/execution_step_prompt.py
+- src/modules/evidence_agent.py
+- tests/test_evidence_agent.py
+- build.txt
+
+Current interfaces
+- No public schema/interface changes.
+- Internal behavior changes:
+  - Axis fallback `target_role` now uses `range_estimation`.
+  - Axis probe candidate defaults are generated from detected y ticks when available.
+  - Color selection fallback source label now reflects target-aware fallback.
+
+Known limitations
+- On the `errorpoint_14` color recipe case, selected color can still be non-target when segmentation bbox does not actually cover the intended marker.
+- This update improves color selection policy but does not guarantee segmentation convergence for ambiguous marker targets.
+
+Next recommended task
+- Add structured planner/execution constraints (e.g., desired object/color/position) at plan schema level, then consume them in segment+verify without case-specific prompt text.
+- Add a verify-side rejection guard when segmented candidate palette does not contain any color consistent with required target constraints.
+
+Update - 2026-04-24 (Execution chain HTML trace report for field-level inspection)
+---------------------------------------------------------------------------
+Current status
+- Added a generated HTML trace report for `errorpoint_14` to inspect full execution field propagation.
+- Report includes two recent cases:
+  - `errorpoint_14_axis_recipe_gpt54_auto_v2_promptfix`
+  - `errorpoint_14_color_recipe_gpt54_auto_v2_promptfix`
+- For each step attempt, the report shows:
+  - `decision_tool_args` (recorded model decision)
+  - `raw_model_tool_args` (attempt_debug)
+  - `effective_tool_args` (runtime-injected actual execution args)
+  - verified payload (post-tool, post-verifier evidence)
+- Report also marks whether `goal_context` appears in transmitted fields for each step.
+
+Files created or changed
+- output/tool_test/errorpoint_14_execution_flow_review.html (generated artifact)
+- build.txt
+
+Current interfaces
+- No code interface/schema changes.
+
+Known limitations
+- Report is generated from existing run artifacts and does not mutate execution behavior.
+
+Next recommended task
+- Decide whether to reintroduce structured goal context as schema-level execution constraint (not case-specific prompt text) and verify in this same HTML view.
+
+Update - 2026-04-24 (Embedded intermediate PNG previews in execution flow HTML)
+-------------------------------------------------------------------------
+Current status
+- Regenerated `errorpoint_14_execution_flow_review.html` with per-step image previews.
+- Each step card now includes embedded thumbnails (clickable to original file URI) for intermediate PNG artifacts.
+- Image sources are collected from both `artifact_paths` and payload `*_path` fields, plus segment attempt sibling PNGs.
+
+Files created or changed
+- output/tool_test/errorpoint_14_execution_flow_review.html
+- build.txt
+
+Current interfaces
+- No code interface/schema changes.
+
+Known limitations
+- Preview rendering depends on local browser/file-uri permission behavior.
+
+Next recommended task
+- If needed, add a filter switch in report generation to show only key images (overlay/mask/crop/focus) for denser cases.
+
+Update - 2026-04-25 (Verify prompt now includes plan goal/check target semantics)
+-------------------------------------------------------------------------
+Current status
+- Added explicit goal-semantic propagation for verify decisions.
+- Execution runtime now injects `context.goal` (from evidence goal) and `context.check` (step purpose/default verify criterion).
+- `VerifyTool` model user text now includes:
+  - `Primary goal: ...`
+  - `Verification criteria: ...`
+- This ensures verify-model judgement is conditioned on the intended target, not only generic target_description + spatial hints.
+- Added regression assertion in local-tools tests to ensure goal/check lines are present in verify user prompt text.
+
+Files created or changed
+- src/modules/evidence_agent.py
+- src/tools/verify_tool.py
+- tests/test_local_tools.py
+- build.txt
+
+Current interfaces
+- No public schema/interface changes.
+- Internal runtime context fields used by verify prompt now explicitly include `goal` and `check`.
+
+Known limitations
+- This change improves semantic alignment but does not guarantee model correctness on every hard case; refine policy remains model-dependent.
+
+Next recommended task
+- Re-run target color recipe cases and compare verify acceptance/refinement behavior before and after this prompt change.
+
+Update - 2026-04-25 (Native multi-recipe support for planner + manifest execution)
+------------------------------------------------------------------------------------
+Current status
+- Added native multi-recipe planning support with ordered `recipe_names` while preserving backward compatibility with single `recipe_name`.
+- `EvidencePlanner` now accepts model outputs containing either `recipe_name` or `recipe_names`, and compiles multiple recipes sequentially into one executable step chain.
+- `execution_only_runner` now supports `recipe_names` in `case_manifest.json` and compiles/executes recipes in listed order.
+- Planner and evidence artifacts now persist both `recipe_names` and legacy `recipe_name` fields.
+- Multi-recipe behavior is covered by new interface tests for planner parsing and manifest plan compilation.
+
+Files created or changed
+- src/schemas/core.py
+- src/prompts/evidence_planner_prompt.py
+- src/modules/evidence_agent.py
+- src/execution/execution_only_runner.py
+- src/planner_main.py
+- tests/test_execution_only_runner.py
+- tests/test_evidence_planner_prompt.py
+- tests/test_evidence_agent.py
+- build.txt
+
+Current interfaces
+- Updated schema:
+  - `EvidencePlan` now includes `recipe_names: list[str]` (new), while keeping `recipe_name` for compatibility.
+- Updated planner model output parsing:
+  - Accepts either `recipe_name` (single) or `recipe_names` (multiple, ordered).
+- Updated execution-only manifest parsing:
+  - Accepts either `recipe_name` or `recipe_names`.
+- Artifact payloads now include:
+  - `plan.recipe_names` (new)
+  - `plan.recipe_name` (legacy-compatible primary recipe)
+
+Known limitations
+- Multi-recipe runs currently share one `target_ref`/`goal`/`constraints` block per plan; per-recipe overrides are not yet implemented.
+- `recipe_name` is still populated as the first item in `recipe_names` for backward compatibility and may not represent the full plan alone.
+- Evidence remains step-level and aggregate-level (no explicit per-recipe grouping key in attempts/records yet).
+
+Next recommended task
+- Add optional per-recipe metadata support in planner/manifest (`target_ref`, `goal`, `constraints` per recipe item) to reduce ambiguity in mixed-recipe plans.
+
+Update - 2026-04-25 (Remove model-controlled recipe constraints from plan schema/prompt)
+-----------------------------------------------------------------------------------------
+Current status
+- Removed model-side `constraints` from EvidencePlanner output contract; planner prompt no longer requests a `constraints` object.
+- `EvidencePlanner` no longer parses or relies on model-returned recipe constraints.
+- Evidence plan metadata no longer includes `recipe_constraints`; planning limits now come from local `PlanningConstraints` only.
+- Planner/evidence/execution artifacts no longer emit `plan.recipe_constraints`.
+- Multi-recipe behavior remains supported through ordered `recipe_names` and backward-compatible `recipe_name`.
+- Execution-only local manifest compatibility is preserved: manifest `constraints.max_steps` can still be used locally to trim compiled recipe steps.
+
+Files created or changed
+- `src/schemas/core.py`
+- `src/prompts/evidence_planner_prompt.py`
+- `src/modules/evidence_agent.py`
+- `src/execution/execution_only_runner.py`
+- `src/planner_main.py`
+- `tests/test_evidence_planner_prompt.py`
+- `build.txt`
+
+Current interfaces
+- Updated schema:
+  - `EvidencePlan` removed field: `recipe_constraints`.
+- Updated planner prompt schema:
+  - removed model output field: `constraints`.
+- Updated planner execution behavior:
+  - step limits now derive from `EvidencePlannerInput.constraints.max_steps` (local runtime control), not model output.
+- Updated artifacts:
+  - removed serialized `plan.recipe_constraints`.
+
+Known limitations
+- Per-recipe local execution overrides are still not modeled explicitly as structured recipe items (`recipes[]` with per-item params).
+- Evidence records are still step-level plus aggregate-level and do not yet include explicit recipe grouping keys.
+
+Next recommended task
+- Add explicit per-recipe struct (`recipes[]` with `name/target_ref/goal`) while keeping execution boundaries controlled only by local `PlanningConstraints`.
+
+Update - 2026-04-25 (Structured recipes[] + recipe-grouped evidence + result-oriented recipe summaries)
+------------------------------------------------------------------------------------------------------
+Current status
+- Planner prompt/output now supports structured `recipes[]` items (`name`, `target_ref`, `goal`) for per-recipe planning metadata.
+- Planner parsing now accepts `recipes[]` as primary input and keeps compatibility with legacy `recipe_name` / `recipe_names` fields.
+- Multi-recipe compilation now preserves per-recipe `target_ref/goal` and assigns unique step ids across concatenated recipes.
+- `EvidencePlanStep` now carries `recipe_name`, and execution attempts/records now persist this key for recipe-level traceability.
+- Evidence artifacts now include result-oriented `recipe_results[]` summaries per recipe:
+  - `recipe_name`
+  - `goal`
+  - `target_ref`
+  - extracted accepted payloads
+  - recipe-scoped evidence summaries
+- Execution-only artifacts now also include `recipes[]`, per-attempt/per-record `recipe_name`, and `recipe_results[]`.
+- Planner prompt removed model-facing `constraints` output schema (execution bounds remain locally controlled via `PlanningConstraints`).
+
+Files created or changed
+- `src/schemas/core.py`
+- `src/prompts/evidence_planner_prompt.py`
+- `src/execution/recipe_compiler.py`
+- `src/modules/evidence_agent.py`
+- `src/execution/execution_only_runner.py`
+- `src/planner_main.py`
+- `tests/test_evidence_planner_prompt.py`
+- `tests/test_evidence_agent.py`
+- `tests/test_execution_only_runner.py`
+- `build.txt`
+
+Current interfaces
+- New schema:
+  - `RecipePlanItem(name, target_ref, goal)`
+- Updated schema:
+  - `EvidencePlan.recipes: list[RecipePlanItem]`
+  - `EvidencePlanStep.recipe_name: str`
+  - `ToolExecutionAttempt.recipe_name: str`
+  - `EvidenceRecord.recipe_name: str`
+  - `EvidenceAgentResult.recipe_results: list[dict[str, Any]]`
+- Updated planner behavior:
+  - Primary parse path: `recipes[]`
+  - Compatibility parse path: `recipe_names` / `recipe_name`
+- Updated artifact payloads:
+  - `plan.recipes[]`
+  - `step_attempts[].recipe_name`
+  - `evidence_records[].recipe_name`
+  - `recipe_results[]`
+
+Known limitations
+- `recipe_results[].extracted` currently keeps full accepted payload objects; no compact domain-specific projection layer yet.
+- Compatibility fields (`recipe_name`, `recipe_names`, top-level `target_ref/goal`) are still emitted for downstream stability.
+
+Next recommended task
+- Add an optional compact recipe-result projection layer (for example, axis: min/max/ticks; color: selected_hex/top candidates) while preserving raw payloads in parallel.
+
+Update - 2026-04-25 (Recipe goal propagation into prepare/verify/color target selection)
+-----------------------------------------------------------------------------------------
+Current status
+- Fixed recipe semantic propagation in execution loop so multi-recipe runs no longer rely on shared global `request.evidence_goal` during per-step runtime injection.
+- Preparation step `nemotron_bbox_ocr_tool` now receives recipe-level evidence goal (`RecipePlanItem.goal`) when available.
+- Verify runtime context now uses recipe-level fields:
+  - `context.goal` from recipe goal
+  - `context.target_ref` from recipe target (fallback to step target)
+- Color final HEX selection prompt now includes explicit `target_intent` payload:
+  - `recipe_name`, `recipe_goal`, `recipe_target_ref`, `step_target_ref`, `step_purpose`
+- Color selection instruction now explicitly asks model to choose the candidate semantically closest to intended target object/position, instead of ratio-first behavior.
+- Added regression coverage to assert:
+  - color selection request contains recipe goal semantics
+  - verify runtime context goal uses recipe goal rather than global evidence goal
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal execution-loop behavior changed:
+  - `runtime_context.evidence_goal` is now recipe-scoped when recipe metadata exists.
+  - `verify_runtime_injection.context.goal/target_ref` now resolve from active recipe metadata first.
+  - Color selection model payload now includes `target_intent` object for per-recipe target disambiguation.
+
+Known limitations
+- End-to-end online rerun with `gpt-5.4` could not be completed in this environment due provider connectivity error (`WinError 10061`), so runtime behavioral validation was done via unit/integration tests only.
+- This update improves target-semantic conditioning, but final color quality still depends on segmentation quality of the selected mask region.
+
+Next recommended task
+- Re-run `execution_only_runner` in the connected environment and compare `color_mismatch_recipe` before/after using the same case artifact; focus on `selected_hex`, `selection_why`, and verify context goal fields.
+
+Update - 2026-04-25 (Full goal propagation to segment/verify/color model steps)
+--------------------------------------------------------------------------------
+Current status
+- Added explicit per-step `goal_context` into execution tool contract so model-guided steps no longer rely on abbreviated target refs only.
+- `segment_from_bbox` model-visible semantic contract now includes `goal_context` (recipe goal + recipe target + step target/purpose).
+- Execution step prompt rules now explicitly require segment/verify/color decisions to align with `tool_contract.goal_context.goal`.
+- Verify runtime injection now uses full recipe goal as `target_description` (not only generic step purpose), and keeps `context.goal` aligned.
+- Color final selection prompt already consumes recipe-level target intent; now the upstream segment/verify stages are also aligned with the same full goal text.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `src/prompts/execution_step_prompt.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal contract addition:
+  - `tool_contract.goal_context = {recipe_name, goal, recipe_target_ref, step_target_ref, step_purpose}`
+- Model-visible semantic key updates:
+  - `segment_from_bbox`: accepts `goal_context`
+  - `verify_tool`: accepts `goal_context`
+  - `color_tool`: accepts `goal_context`
+
+Known limitations
+- Correct color still depends on segmentation quality and candidate palette quality; goal propagation improves intent alignment but cannot recover missing/incorrect candidate colors.
+
+Next recommended task
+- Add a lightweight debug artifact field that persists `goal_context` per attempt for all tools (not only through raw model response), making cross-run audits faster.
+
+Update - 2026-04-25 (Initial Triage prompt narrowed to Axis/Color and image-first routing)
+-------------------------------------------------------------------------------------------
+Current status
+- Refined Initial Triage prompt language to remove module-internal role wording and focus on chart-diagnosis behavior.
+- Updated triage routes wording so `judge_only` is described as downstream judging without extra evidence (no Visual Judge naming).
+- Restricted triage evidence types in prompt to only:
+  - `Axis Evidence`
+  - `Color Evidence`
+- Added explicit prompt rules:
+  - Axis evidence target_ref must include axis direction (`x` or `y`).
+  - Color evidence target_ref must briefly localize where to extract color on GT.
+  - Prefer color mismatch and axis-range mismatch as primary tool-assisted triggers.
+- Removed prompt-side references to execution summary from the triage user message.
+- Removed prompt-side `tool_fields` schema requirement from triage output format.
+
+Files created or changed
+- `src/prompts/initial_triage_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes.
+- `InitialTriagePromptBuilder.build_messages(...)` contract remains unchanged; prompt content was updated only.
+
+Known limitations
+- `execution_summary` is still constructed and passed through `TriageRequest` internally, but prompt text now de-emphasizes/omits it.
+- `InitialTriage` parser remains permissive and does not enforce strict enum validation for `evidence_type`.
+
+Next recommended task
+- If desired, remove internal `execution_summary` assembly/use from `src/modules/initial_triage.py` and `TriageRequest` to fully align runtime input with image-only triage policy.
+
+Update - 2026-04-25 (Thin Planner prompt: recipes[] only, execute compatibility check)
+--------------------------------------------------------------------------------
+Current status
+- Simplified Evidence Planner model prompt to a thin contract that asks only for structured `recipes[]` items.
+- Prompt output schema now requires per-recipe fields only: `name`, `target_ref`, `goal`.
+- Removed prompt-side request for `planner_note`, `resolved_image_mode`, `recipe_name`, and `recipe_names`.
+- Kept runtime parser compatibility unchanged: planner parsing still accepts minimal `{ "recipes": [...] }` and fills defaults for optional legacy metadata.
+- Verified downstream execute compatibility by running planner/evidence tests; no runtime field conflict observed when model output contains only `recipes[]`.
+
+Files created or changed
+- `src/prompts/evidence_planner_prompt.py`
+- `tests/test_evidence_planner_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes in `src/schemas/*`.
+- Prompt contract (model-facing) for planner is now:
+  - `{ "recipes": [{"name", "target_ref", "goal"}] }`
+- Runtime parse/plan interfaces remain backward-compatible and still expose compatibility fields in internal `EvidencePlan`/artifacts.
+
+Known limitations
+- Runtime artifacts still include compatibility metadata (`planner_note`, `resolved_image_mode`, `recipe_name`, `recipe_names`), even though planner model prompt no longer asks model to output them.
+- `planner_main` unit stubs can still emit step-based plans in tests; this is compatibility behavior, not thin-prompt behavior.
+
+Next recommended task
+- If strict end-to-end minimality is desired, add a follow-up cleanup pass to remove legacy compatibility fields from planner/evidence artifact serialization after confirming all consumers no longer depend on them.
+
+Update - 2026-04-25 (Legacy planner compatibility fields downscoped; recipes[] as primary view)
+-----------------------------------------------------------------------------------------------
+Current status
+- Downscoped `EvidencePlan` schema to recipe-centric core fields only:
+  - `evidence_goal`
+  - `recipes[]`
+  - `steps[]`
+- Removed legacy planner metadata fields from runtime plan object and serialized artifacts:
+  - `planner_note`
+  - `resolved_image_mode`
+  - `recipe_name`
+  - `recipe_names`
+  - `recipe_target_ref`
+  - `recipe_goal`
+- `EvidencePlanner` now logs recipe/step counts and compiles directly from `recipes[]` output.
+- Planner prompt remains Thin Planner (`recipes[]` only).
+- Planner/evidence/execution-only artifacts now expose recipe plan through `plan.recipes[]` as the main view.
+
+Files created or changed
+- `src/schemas/core.py`
+- `src/modules/evidence_agent.py`
+- `src/execution/execution_only_runner.py`
+- `src/planner_main.py`
+- `tests/test_evidence_agent.py`
+- `tests/test_execution_only_runner.py`
+- `tests/test_planner_main.py`
+- `build.txt`
+
+Current interfaces
+- Updated schema:
+  - `EvidencePlan` no longer includes legacy compatibility metadata fields listed above.
+- Planner output contract stays recipe-structured (`recipes[]` per item with `name/target_ref/goal`).
+- Execute path continues to consume compiled `steps[]` with per-step `recipe_name` tagging.
+
+Known limitations
+- Parser compatibility fallback for legacy planner model payload keys (`recipe_name` / `recipe_names`) is still retained internally for input tolerance.
+- Manifest compatibility parsing in execution-only runner still accepts legacy recipe keys for backward compatibility.
+
+Next recommended task
+- If you want full hard cutover, remove legacy input fallback parsing (`recipe_name`/`recipe_names`) in planner and execution-only manifest parsing after confirming all upstream producers emit `recipes[]` only.
+
+Update - 2026-04-25 (Axis recipe upgraded to two-model-stage flow via axis_confirm_tool)
+-------------------------------------------------------------------------------
+Current status
+- Implemented two-stage axis evidence flow:
+  1) `axis_tool` stage: ExecutionStepModel decides probe values/axis semantics.
+  2) `axis_confirm_tool` stage: local tool invokes model on guided axis image + numeric payload to confirm final axis start/end.
+- `axis_range_recipe` tool order is now:
+  - `nemotron_bbox_ocr_tool` -> `axis_tool` -> `axis_confirm_tool`
+- Added new `axis_confirm_tool` runtime with model-assisted confirmation and deterministic fallback when model is unavailable.
+- Execution loop treats `axis_confirm_tool` as a local preparation-style tool (bypasses step-model arg generation), auto-wiring latest accepted `axis_tool` payload into confirmation input.
+- Added verifier contract for `axis_confirm_tool` payload acceptance.
+
+Files created or changed
+- `src/tools/axis_confirm_tool.py` (new)
+- `src/tools/tool_registry.py`
+- `src/tools/__init__.py`
+- `src/execution/recipe_compiler.py`
+- `src/modules/evidence_agent.py`
+- `src/verification/tool_output_verifier.py`
+- `tests/test_execution_only_runner.py`
+- `build.txt`
+
+Current interfaces
+- New tool: `axis_confirm_tool`
+  - input: `image_path`, `target_description`, `axis_payload`, `context(optional)`
+  - output: `confirmed_axis_min`, `confirmed_axis_max`, `confirmed_axis_range`, `confirmed_axis_code`, `confidence`, `reason`, `decision_mode`
+- Recipe compile update:
+  - `axis_range_recipe` now emits 3 ordered steps by default.
+
+Known limitations
+- `axis_confirm_tool` currently runs as preparation-style execution (runtime builds args from latest axis payload) rather than a fully model-arg-decided step.
+- End-to-end online model behavior for axis confirm depends on execution model provider connectivity; fallback path remains active when unavailable.
+
+Next recommended task
+- If desired, expose `axis_confirm_tool` as a normal model-decided step (instead of preparation-style) and add dedicated prompt rules for confirm-stage control.
+- Add a focused integration case artifact to compare axis results before/after confirm-stage adoption on the same chart.
+
+Update - 2026-04-25 (Axis confirm prompt externalized for rapid prompt-debug iteration)
+-------------------------------------------------------------------------------
+Current status
+- Extracted axis-confirm model prompt into dedicated prompt builder for fast iterative editing.
+- New prompt module now controls:
+  - system prompt
+  - structured user payload schema
+  - rendered user text
+- `axis_confirm_tool` now consumes `AxisConfirmPromptBuilder` (single source of prompt truth).
+- Added axis-confirm model debug artifact persistence:
+  - saves system prompt, user payload, model raw response, model name, temperature.
+  - output path: `case_dir/tool_history/axis_confirm_model_debug_<png_stem>.json`
+- This enables direct prompt-context checks and quick reruns without changing execution-loop wiring.
+
+Files created or changed
+- `src/prompts/axis_confirm_prompt.py` (new)
+- `src/tools/axis_confirm_tool.py`
+- `build.txt`
+
+Current interfaces
+- New class:
+  - `AxisConfirmPromptBuilder`
+    - `build_system_prompt()`
+    - `build_user_payload(...)`
+    - `build_user_text(...)`
+
+Known limitations
+- Axis-confirm stage still uses execution-model config (`CHARTCRAFT_EXECUTION_*`) and does not yet expose dedicated axis-confirm model env keys.
+
+Next recommended task
+- After prompt text is finalized, optionally add dedicated env overrides for axis-confirm stage (e.g., `CHARTCRAFT_AXIS_CONFIRM_MODEL_NAME`, `CHARTCRAFT_AXIS_CONFIRM_TEMPERATURE`) to decouple from generic execution model tuning.
+
+Update - 2026-04-25 (Axis step user prompt slimmed to essential payload)
+---------------------------------------------------------------------
+Current status
+- Updated `ExecutionStepPromptBuilder` axis-step user prompt to a focused task-oriented payload.
+- Axis user prompt now emphasizes goal directly (choose probe values for axis start/end judgement) instead of generic "next single execution step" phrasing.
+- Axis user payload now includes only essential fields:
+  - goal (`tool_name`, `purpose`, `target_ref`)
+  - `axis_context`
+  - `probe_value_candidates`
+  - `last_error`
+- Axis user payload no longer includes full generic `history` block for this step.
+- Non-axis tools keep existing generic user payload format unchanged.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `tests/test_execution_step_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes.
+- Prompt behavior change only for `axis_tool` user message composition.
+
+Known limitations
+- Axis system prompt common rules remain in shared template and can be further simplified later if desired.
+
+Next recommended task
+- If needed, apply the same "minimal payload" strategy to `segment_from_bbox` and `verify_tool` user payloads for consistency.
+
+Update - 2026-04-25 (Axis step prompt simplified to image-first and GT image attached)
+-------------------------------------------------------------------------------
+Current status
+- Simplified `axis_tool` step-model prompt to image-first behavior: model now decides probe values from chart image + goal context + last_error.
+- Removed axis step prompt dependence on `axis_context` and `probe_value_candidates` in model-facing user payload.
+- Added explicit `goal_context` injection into axis user payload to preserve full recipe intent during probe selection.
+- Added explicit `axis_reference_image_path` into axis tool contract so first-stage axis model call can attach GT image directly.
+- Updated model-visible contract pruning for `axis_tool` to hide `axis_context` and `axis_probe_candidates` (kept only for local fallback/runtime internals).
+- Slimmed execution step common prompt wording by removing module-role/runtime-path enumeration text while keeping strict JSON output schema and minimal-args guidance.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `src/modules/evidence_agent.py`
+- `src/tools/tool_registry.py`
+- `tests/test_execution_step_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal execution contract addition:
+  - `tool_contract.axis_reference_image_path` for `axis_tool` step-model multimodal input.
+- Model-facing axis input contract now effectively semantic-only (`axis`, `target_role`, `probe_values`) after pruning.
+
+Known limitations
+- `axis_context` and `axis_probe_candidates` are still computed internally for deterministic fallback/debug utility, but no longer required by axis model prompt path.
+- Axis first stage still chooses only probe lines; final numeric min/max remains confirmed in second stage (`axis_confirm_tool`).
+
+Next recommended task
+- If you want full hard cleanup, remove internal axis-context construction from runtime path too (currently retained for fallback robustness) and keep only image-first model flow + minimal fallback defaults.
+
+Update - 2026-04-25 (Axis step payload deduplicated to plan goal only)
+---------------------------------------------------------------------
+Current status
+- Axis step user payload was simplified to remove duplicate goal sources.
+- Axis prompt now carries one canonical target objective only:
+  - `goal` (from recipe goal when available; fallback to step purpose)
+  - `target_ref` (from recipe target_ref when available; fallback to step target_ref)
+  - `last_error`
+- Removed axis user payload fields:
+  - nested `goal.purpose`
+  - nested `goal.target_ref`
+  - `goal_context` object
+- This aligns axis first-stage model conditioning with plan output as the single source of truth.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `tests/test_execution_step_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes.
+- Prompt behavior change only for axis step user payload structure.
+
+Known limitations
+- Axis goal/target still use fallback from step fields when recipe metadata is absent.
+
+Next recommended task
+- If desired, apply the same single-source goal normalization to other model-guided steps (`segment_from_bbox`, `verify_tool`, `color_tool`) for full consistency.
+
+Update - 2026-04-25 (Axis confirm prompt minimized by removing redundant fields)
+-------------------------------------------------------------------------
+Current status
+- Simplified second-stage `axis_confirm_tool` prompt contract to a minimal objective-focused shape.
+- System prompt no longer requires model to output `confidence` and `reason`; only requires:
+  - `confirmed_axis_min`
+  - `confirmed_axis_max`
+  - `notes`
+- User payload now includes only compact fields:
+  - `goal`
+  - `axis`
+  - `visible_ticks`
+  - `suggested_axis_range`
+  - `probe_points`
+- Removed user payload fields judged redundant/noisy for model control:
+  - `context`
+  - `fallback_range`
+  - payload-level `rules`
+- Tool output compatibility preserved: runtime still fills confidence/reason defaults when model does not return them.
+
+Files created or changed
+- `src/prompts/axis_confirm_prompt.py`
+- `src/tools/axis_confirm_tool.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Prompt-only contract change for axis confirm model call.
+
+Known limitations
+- Model no longer sees explicit fallback range in prompt; fallback remains runtime-local in tool logic.
+
+Next recommended task
+- If needed, align axis-confirm verifier checks to rely primarily on confirmed min/max validity rather than confidence semantics.
+
+Update - 2026-04-25 (Axis confirm prompt removed suggested_axis_range prior)
+-----------------------------------------------------------------------
+Current status
+- Removed `suggested_axis_range` from second-stage axis-confirm model payload.
+- Axis-confirm now relies on guided image + goal + probe guidance (and optional visible ticks) instead of first-stage range prior.
+
+Files created or changed
+- `src/prompts/axis_confirm_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes.
+- Prompt-only payload field removal for axis confirm.
+
+Known limitations
+- Runtime still computes fallback range internally; it is no longer exposed to model prompt.
+
+Next recommended task
+- If needed, also remove `visible_ticks` from axis-confirm payload to make it fully image+probe driven.
+
+Update - 2026-04-25 (Axis confirm user prompt clarified field semantics)
+-------------------------------------------------------------------
+Current status
+- Updated axis-confirm user prompt wording to explicitly ask for:
+  - axis start numeric value
+  - axis end numeric value
+- Added field-hint lines in prompt text to clarify payload semantics.
+- Added explicit explanation for `probe_points`:
+  - these are helper values where guide lines were drawn to assist boundary judgement.
+
+Files created or changed
+- `src/prompts/axis_confirm_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes.
+- Prompt text only.
+
+Known limitations
+- Prompt text remains English in runtime source; Chinese version is provided for review/discussion.
+
+Next recommended task
+- If desired, localize runtime prompt text to Chinese directly for all execution tools to keep language consistent end-to-end.
+
+Update - 2026-04-25 (Axis confirm output removed confidence/reason)
+---------------------------------------------------------------
+Current status
+- Removed `confidence` and `reason` from `axis_confirm_tool` output payload.
+- Axis-confirm now returns core fields for downstream use:
+  - `confirmed_axis_min`
+  - `confirmed_axis_max`
+  - `confirmed_axis_range`
+  - `confirmed_axis_code`
+  - `notes`
+  - `decision_mode`
+- Updated verifier contract for `axis_confirm_tool` to require only:
+  - `confirmed_axis_min`, `confirmed_axis_max`, `notes`, and valid `confirmed_axis_range`.
+- Updated tool registry output contract for `axis_confirm_tool` accordingly.
+
+Files created or changed
+- `src/tools/axis_confirm_tool.py`
+- `src/verification/tool_output_verifier.py`
+- `src/tools/tool_registry.py`
+- `build.txt`
+
+Current interfaces
+- No schema changes.
+- Tool payload contract change for `axis_confirm_tool`: removed `confidence` and `reason`.
+
+Known limitations
+- Historical artifacts generated before this change may still include old keys (`confidence`, `reason`).
+
+Next recommended task
+- If desired, add a small migration note in artifact readers to tolerate both old/new axis-confirm payload shapes explicitly.
+
+Update - 2026-04-25 (Segment step prompt switched to multimodal image + candidate-bbox inference)
+----------------------------------------------------------------------------------------------
+Current status
+- Upgraded `segment_from_bbox` step-model prompt to a dedicated multimodal path.
+- Segment step now sends GT chart image to model (text + image), similar to axis image-first flow.
+- Segment user payload was simplified to target-local fields:
+  - `goal`
+  - `target_ref`
+  - `candidate_bboxes`
+  - `layout_hints`
+  - `last_error`
+- Removed dependency on generic full-step payload (`step/history/tool_contract` full dump) for segment step.
+- Added `segment_reference_image_path` into execution tool contract so prompt builder can attach GT image consistently.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `src/modules/evidence_agent.py`
+- `tests/test_execution_step_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No schema changes.
+- Internal tool contract addition:
+  - `tool_contract.segment_reference_image_path` (prompt-only multimodal attachment key).
+
+Known limitations
+- Segment model still relies on candidate bbox list quality; multimodal image improves disambiguation but does not replace missing candidates.
+
+Next recommended task
+- If needed, add a dedicated segment prompt debug artifact (system/user/model-response capture) similar to axis-confirm debug to speed up mis-localization audits.
+
+Update - 2026-04-25 (Segment user prompt added explicit tool_args bbox return line)
+------------------------------------------------------------------------
+Current status
+- Added explicit user-prompt instruction for segment step output shape:
+  - `Return bbox_xyxy_norm: [x1, y1, x2, y2] in "tool_args".`
+- This improves local parser stability by making expected key placement explicit in user message.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes.
+- Prompt text only.
+
+Known limitations
+- Model may still include extra keys in `tool_args`; runtime currently only requires valid bbox key.
+
+Next recommended task
+- If strictness is needed, add runtime guard to reject segment model outputs containing unexpected `tool_args` keys.
+
+Update - 2026-04-25 (Verify step now bypasses step-model and forces image-judge runtime path)
+-----------------------------------------------------------------------------------------------
+Current status
+- Verify step no longer depends on ExecutionStepModel argument generation.
+- In execution loop, `verify_tool` now uses a local decision stub (`tool_args={}`) and always relies on runtime injection.
+- Runtime injection for verify continues to provide image/mask/overlay/context, with `context.use_model_judge=true`, so verify uses image-judge branch.
+- Kept verify refine-loop behavior intact:
+  - verify requests refinement -> local segment rerun -> verify again.
+- Did not convert `verify_tool` into preparation-tool list to avoid bypassing existing verify-specific refine control logic.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No schema changes.
+- Internal execution behavior change only for verify-step decision source.
+
+Known limitations
+- Verify tool still contains heuristic fallback path when model runtime is unavailable.
+
+Next recommended task
+- If you want strict policy, add a hard fail/skip policy when verify model runtime is unavailable instead of heuristic fallback.
+
+Update - 2026-04-25 (Verify prompt/output simplified: removed confidence/reason)
+------------------------------------------------------------------------
+Current status
+- Removed `confidence` and `reason` from verify model prompt output contract.
+- Removed `confidence` and `reason` from `verify_tool` runtime output payload.
+- Updated verify output verifier contract to require:
+  - `ready_for_next_step`, `needs_refinement`, `notes`, `refined_box_xyxy_norm`.
+- Updated tool registry verify output contract accordingly.
+- Preserve verify refine-loop control by mapping loop-level reason fallback to `notes`.
+
+Files created or changed
+- `src/tools/verify_tool.py`
+- `src/verification/tool_output_verifier.py`
+- `src/tools/tool_registry.py`
+- `src/modules/evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No schema changes.
+- Verify tool payload contract simplified (removed `confidence`/`reason`).
+
+Known limitations
+- Verify tool still has heuristic fallback path when model runtime is unavailable.
+
+Next recommended task
+- If strict image-only policy is required, add hard fail when verify model runtime is unavailable.
+
+Update - 2026-04-25 (Color step switched to local dual extraction + single model color selection)
+-----------------------------------------------------------------------------------------------
+Current status
+- `color_tool` no longer depends on step-model argument generation in the execution loop.
+- `EvidenceToolExecutionLoop` now routes `color_tool` as `local_color` decision mode:
+  - runtime-owned args are injected locally
+  - no step-level color args are requested from `ExecutionStepModel`.
+- `ColorTool` now supports dual extraction in one call (`run_dual`):
+  - raw distribution (`distribution_ratio`)
+  - quantized distribution (`distribution_ratio_quantized`)
+  - merged candidate list (`color_candidates`) with per-method support + score.
+- Color final selection still uses one model call, but now consumes:
+  - recipe goal/target intent
+  - merged color candidates JSON
+  - optional segmentation image (`selection_image_path`, typically segment overlay).
+- Existing compatibility output remains:
+  - `color_distribution_hex` (compat view)
+  - `selected_hex`, `selection_source`, `selection_why`.
+
+Files created or changed
+- `src/tools/color_tool.py`
+- `src/modules/evidence_agent.py`
+- `src/tools/tool_registry.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- `ColorTool` new method:
+  - `run_dual(image_path, mask_path, top_k=40, quantize_bin_size=16) -> dict`
+- `color_tool` registry contract updated:
+  - input now emphasizes `image_path`, `mask_path`, optional `selection_image_path`, `quantize_bin_size`, `top_k`
+  - output now includes `color_candidates`, `extraction_methods`, plus compatibility `color_distribution_hex`.
+- Execution loop behavior update:
+  - `color_tool` decision source is local (`decision_mode=local_color`) rather than step-model.
+
+Known limitations
+- If segment mask/overlay artifacts are missing, color step still fails early (expected strict behavior).
+- Color-selection model call still shares execution model config (`CHARTCRAFT_EXECUTION_*`); no dedicated color-selector env overrides yet.
+- Step-model prompt definitions for `color_tool` remain in code for compatibility but are no longer on the main execution path.
+
+Next recommended task
+- If you want full hard cleanup, remove dead `color_tool` step-model prompt branches in `ExecutionStepPromptBuilder`.
+- Add one e2e artifact regression case verifying that `selection_image_path` is always segment overlay (not fallback gt) when segment succeeds.
+
+Update - 2026-04-25 (Color cleanup: remove dead step-model prompt branch + default selection image set to GT)
+-------------------------------------------------------------------------------------------------------
+Current status
+- Removed the obsolete `color_tool` rule block from `ExecutionStepPromptBuilder` because color step no longer uses step-model argument generation on the main path.
+- `color_tool` selection image runtime default has been switched to GT image directly (`selection_image_path = gt_image_path`).
+- Color extraction + selection runtime behavior remains:
+  - local dual extraction (`distribution_ratio` + `distribution_ratio_quantized`)
+  - one model call for final `selected_hex`.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `src/modules/evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No public schema changes.
+- Internal behavior change:
+  - default `color_runtime_injection.selection_image_path` now always points to GT image.
+  - no tool-specific color rule text remains in step-model prompt builder.
+
+Known limitations
+- Generic prompt fallback in `ExecutionStepPromptBuilder` still allows `color_tool` payload construction if called from legacy/debug paths, but it is not used in current main execution path.
+
+Next recommended task
+- If desired, remove `color_tool` from model-visible semantic contract mapping as a hard assertion that color never uses step-model path.
+
+Update - 2026-04-25 (Color selector prompt/input minimized per review)
+-------------------------------------------------------------------
+Current status
+- Simplified color-selector model prompt by removing:
+  - named color hint rule (`color_hints`)
+  - non-neutral preference rule
+  - neutral-background anti-max-score rule
+- Simplified color-selector model input payload:
+  - removed `color_hints`
+  - removed `color_extraction_summary` (`sample_pixel_count`, `quantization_enabled`, etc.)
+  - reduced each candidate to minimal fields: `hex`, `score`
+- Clarified runtime contract separation:
+  - `selected_hex/selection_source/selection_why` are model/tool outputs, not model inputs.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No schema changes.
+- Internal color-selector model payload changed to minimal semantic input only:
+  - `target_intent`
+  - `target_description`
+  - `candidate_colors[{hex, score}]`
+
+Known limitations
+- Fallback color selection remains score-only (`max score`) when model selection is unavailable/invalid.
+
+Next recommended task
+- If needed, persist a compact `color_selector_model_input` debug artifact per attempt for easier prompt/context auditing.
+
+Update - 2026-04-25 (Color selector output-format hardening + score semantics clarification)
+------------------------------------------------------------------------------------------
+Current status
+- Strengthened color-selector system prompt with exact-output constraints:
+  - must return exactly one JSON object
+  - schema fixed to `{"selected_hex":"#RRGGBB","why":"..."}`
+  - disallow markdown/code fences/extra keys.
+- Added explicit user prompt clarification:
+  - `candidate_colors[].score` is pixel ratio in masked region (0-1), not model confidence.
+- Added tolerant JSON parse fallback for wrapped responses:
+  - first parse strict JSON
+  - fallback extracts first `{...}` block when provider wraps text.
+
+Files created or changed
+- `src/modules/evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- No schema/interface changes.
+- Runtime robustness increased for color selector response parsing.
+
+Known limitations
+- If provider returns malformed non-JSON without any object block, color selection still falls back to local max-score candidate.
+
+Next recommended task
+- If desired, enforce strict key whitelist in parser (`selected_hex`, `why`) and record warning when extra keys appear.

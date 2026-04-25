@@ -41,13 +41,19 @@ class EvidencePlannerPromptTest(unittest.TestCase):
 
         messages = builder.build_messages(planner_input)
         self.assertEqual(len(messages), 2)
-        self.assertIn("resolved_image_mode", str(messages[0].content))
+        self.assertIn("recipes", str(messages[0].content))
+        self.assertIn('"name": "axis_range_recipe" | "color_mismatch_recipe"', str(messages[0].content))
         self.assertIn("tool_registry_specs", str(messages[1].content))
         self.assertIn("planning_limits", str(messages[1].content))
         self.assertIn('"evidence_goals"', str(messages[1].content))
         self.assertNotIn('"evidence_goal"', str(messages[1].content))
         self.assertNotIn("max_attempts_per_step", str(messages[1].content))
         self.assertNotIn("image_context", str(messages[1].content))
+        self.assertNotIn('"steps"', str(messages[0].content))
+        self.assertNotIn("recipe_name", str(messages[0].content))
+        self.assertNotIn("recipe_names", str(messages[0].content))
+        self.assertNotIn("planner_note", str(messages[0].content))
+        self.assertNotIn("resolved_image_mode", str(messages[0].content))
 
 
 if __name__ == "__main__":

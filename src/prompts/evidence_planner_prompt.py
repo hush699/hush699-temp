@@ -14,26 +14,19 @@ class EvidencePlannerPromptBuilder:
     def build_messages(self, planner_input: EvidencePlannerInput) -> list[ModelMessage]:
         """Build system and user messages for evidence plan generation."""
         system_prompt = (
-            "You are the EvidencePlanner module in a chart-repair pipeline.\n\n"
-            "Task:\n"
-            "Generate a minimal, executable evidence-collection plan from triage evidence goals.\n\n"
-            "Planning requirements:\n"
-            "- Use only tools from `available_tools`.\n"
-            "- Tool semantics and I/O contracts are defined in `tool_registry_specs`.\n"
-            "- Keep plan short and necessary only.\n"
-            "- The number of steps must be <= `max_steps`.\n"
-            "- Order steps so downstream execution is feasible.\n\n"
+            "Select executable evidence recipes from the provided evidence_goals.\n\n"
+            "Requirements:\n"
+            "- Return one or more recipes in input order.\n"
+            "- Every recipe name must be one of: axis_range_recipe, color_mismatch_recipe.\n"
+            "- Each recipe must include independent target_ref and goal.\n"
+            "- Return JSON only.\n\n"
             "Output schema:\n"
             "{\n"
-            '  "planner_note": "<short string>",\n'
-            '  "resolved_image_mode": "single" | "multi_subplot" | "unknown",\n'
-            '  "steps": [\n'
+            '  "recipes": [\n'
             "    {\n"
-            '      "step_id": "<string>",\n'
-            '      "tool_name": "<tool name>",\n'
-            '      "purpose": "<why this step is needed>",\n'
+            '      "name": "axis_range_recipe" | "color_mismatch_recipe",\n'
             '      "target_ref": "<target reference>",\n'
-            '      "requires_grounding": <true|false>\n'
+            '      "goal": "<short executable goal>"\n'
             "    }\n"
             "  ]\n"
             "}\n"

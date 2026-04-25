@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from statistics import median
+import math
 from typing import Any
 
 from PIL import Image, ImageDraw
@@ -40,11 +41,58 @@ class AxisTool:
             diffs = [abs(visible_ticks[i + 1] - visible_ticks[i]) for i in range(len(visible_ticks) - 1)]
             tick_step = float(median(diffs))
         estimated_axis_min = None
+        estimated_axis_max = None
+        suggested_axis_range: list[float] = []
+        suggested_axis_code = ""
+        estimation_note = ""
+
         if visible_ticks:
-            if tick_step > 0:
-                estimated_axis_min = visible_ticks[0] - tick_step
+            if tick_step > 0 and axis == "y" and tick_items:
+                image_height = self._read_image_height(image_path)
+                plot_bottom_y = self._estimate_plot_bottom_y(detections, image_height)
+                plot_top_y = self._estimate_plot_top_y(detections, tick_items)
+                lowest_tick = tick_items[0]
+                highest_tick = tick_items[-1]
+                step_pixels = self._estimate_step_pixels(tick_items, axis)
+                if step_pixels > 0:
+                    gap_below = max(0.0, plot_bottom_y - float(lowest_tick["center_y"]))
+                    gap_above = max(0.0, float(highest_tick["center_y"]) - plot_top_y)
+                    estimated_axis_min = visible_ticks[0] - (gap_below / step_pixels) * tick_step
+                    estimated_axis_max = visible_ticks[-1] + (gap_above / step_pixels) * tick_step
+                    estimation_note = "estimated_from_tick_pixel_gap"
+                else:
+                    estimated_axis_min = visible_ticks[0] - tick_step
+                    estimated_axis_max = visible_ticks[-1] + tick_step
+                    estimation_note = "estimated_from_visible_ticks_no_pixel_step"
             else:
-                estimated_axis_min = visible_ticks[0]
+                if tick_step > 0:
+                    estimated_axis_min = visible_ticks[0] - tick_step
+                    estimated_axis_max = visible_ticks[-1] + tick_step
+                    estimation_note = "estimated_from_visible_ticks"
+                else:
+                    estimated_axis_min = visible_ticks[0]
+                    estimated_axis_max = visible_ticks[-1]
+                    estimation_note = "single_tick_visible"
+
+            if tick_step > 0 and estimated_axis_min is not None and estimated_axis_max is not None:
+                granularity = tick_step / 2.0
+                suggested_start = self._round_up_to_granularity(estimated_axis_min, granularity)
+                suggested_end = self._round_up_to_granularity(estimated_axis_max, granularity)
+                if suggested_end <= suggested_start:
+                    suggested_end = suggested_start + max(granularity, tick_step)
+                suggested_axis_range = [float(suggested_start), float(suggested_end)]
+                suggested_axis_code = (
+                    f"ax.set_{axis}lim({suggested_axis_range[0]:g}, {suggested_axis_range[1]:g})"
+                    if axis in {"x", "y"}
+                    else ""
+                )
+            elif estimated_axis_min is not None and estimated_axis_max is not None:
+                suggested_axis_range = [float(estimated_axis_min), float(estimated_axis_max)]
+                suggested_axis_code = (
+                    f"ax.set_{axis}lim({suggested_axis_range[0]:g}, {suggested_axis_range[1]:g})"
+                    if axis in {"x", "y"}
+                    else ""
+                )
 
         normalized_probe_values = [float(value) for value in (probe_values or []) if isinstance(value, (int, float))]
         probe_points: list[dict[str, Any]] = []
@@ -85,6 +133,10 @@ class AxisTool:
             "tick_step": tick_step,
             "tick_items": tick_items,
             "estimated_axis_min": estimated_axis_min,
+            "estimated_axis_max": estimated_axis_max,
+            "suggested_axis_range": suggested_axis_range,
+            "suggested_axis_code": suggested_axis_code,
+            "estimation_note": estimation_note,
             "probe_values": normalized_probe_values,
             "probe_points": probe_points,
             "axis_focus_path": axis_focus_path,
@@ -93,6 +145,7 @@ class AxisTool:
                 "local_axis_analysis": True,
                 "preserve_visible_tick_labels": True,
                 "suggest_setting_explicit_ticks": bool(visible_ticks),
+                "prioritize_axis_code_range_estimation": True,
             },
         }
         log_kv(
@@ -335,3 +388,75 @@ class AxisTool:
                 text_y = max(0.0, height - 18.0)
             draw.text((text_x, text_y), str(point["value"]), fill=(32, 32, 32))
         return guided
+
+    def _read_image_height(self, image_path: str) -> int:
+        """Read image height with safe fallback."""
+        try:
+            return int(Image.open(image_path).convert("RGB").size[1])
+        except Exception:  # noqa: BLE001
+            return 1
+
+    def _estimate_plot_bottom_y(self, detections: list[dict[str, Any]], image_height: int) -> float:
+        """Estimate chart-plot bottom from x-label positions when available."""
+        xlabels = []
+        for item in detections:
+            if str(item.get("label", "")).strip() != "xlabel":
+                continue
+            box = item.get("box_xyxy_pixel") or item.get("pixel_box") or {}
+            if not isinstance(box, dict):
+                continue
+            try:
+                xlabels.append(float(box.get("top", image_height - 1)))
+            except (TypeError, ValueError):
+                continue
+        if xlabels:
+            return max(0.0, min(xlabels) - 8.0)
+        return float(max(0, image_height - 1))
+
+    def _estimate_plot_top_y(
+        self,
+        detections: list[dict[str, Any]],
+        tick_items: list[dict[str, Any]],
+    ) -> float:
+        """Estimate chart-plot top using chart title or visible tick trend."""
+        title_bottoms = []
+        for item in detections:
+            if str(item.get("label", "")).strip() != "chart_title":
+                continue
+            box = item.get("box_xyxy_pixel") or item.get("pixel_box") or {}
+            if not isinstance(box, dict):
+                continue
+            try:
+                title_bottoms.append(float(box.get("bottom", 0.0)))
+            except (TypeError, ValueError):
+                continue
+        if title_bottoms:
+            return min(title_bottoms) + 20.0
+        sorted_ticks = sorted(tick_items, key=lambda item: float(item.get("value", 0.0)))
+        if len(sorted_ticks) >= 2:
+            top_tick = sorted_ticks[-1]
+            prev_tick = sorted_ticks[-2]
+            step_pixels = abs(float(top_tick["center_y"]) - float(prev_tick["center_y"]))
+            return max(0.0, float(top_tick["center_y"]) - step_pixels * 0.75)
+        if sorted_ticks:
+            return max(0.0, float(sorted_ticks[-1]["center_y"]) - 80.0)
+        return 0.0
+
+    def _estimate_step_pixels(self, tick_items: list[dict[str, Any]], axis: str) -> float:
+        """Estimate median pixel step between adjacent numeric ticks."""
+        if len(tick_items) < 2:
+            return 0.0
+        sorted_ticks = sorted(tick_items, key=lambda item: float(item.get("value", 0.0)))
+        key = "center_y" if axis == "y" else "center_x"
+        diffs = []
+        for i in range(len(sorted_ticks) - 1):
+            diffs.append(abs(float(sorted_ticks[i + 1][key]) - float(sorted_ticks[i][key])))
+        if not diffs:
+            return 0.0
+        return float(median(diffs))
+
+    def _round_up_to_granularity(self, value: float, granularity: float) -> float:
+        """Round value up to a given granularity."""
+        if granularity <= 0:
+            return float(value)
+        return float(math.ceil(value / granularity) * granularity)
