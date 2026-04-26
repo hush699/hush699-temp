@@ -1,4 +1,4 @@
-Build Log
+﻿Build Log
 =========
 
 Current status
@@ -2607,3 +2607,145 @@ Known limitations
 
 Next recommended task
 - If desired, enforce strict key whitelist in parser (`selected_hex`, `why`) and record warning when extra keys appear.
+
+Update - 2026-04-25 (VisualJudge/CodeRepair adapter integration)
+----------------------------------------------------------------
+Current status
+- Added structured request schemas for real judge/repair integration:
+  - `VisualJudgeRequest(generator_output, execution_result, triage_result, evidence_result)`
+  - `CodeRepairRequest(generator_output, execution_result, visual_judge_result)`
+- Extended `VisualJudgeResult` with repair-ready fields:
+  - `diagnosis`
+  - `repair_targets`
+  - `raw_response`
+- Extended `CodeRepairResult` with debugging fields:
+  - `raw_response`
+  - `prompt`
+- `VisualJudge` can now call external `agents.MMJudgeAgent` when enabled or injected.
+- `VisualJudge` passes reference image, generated image, and objective evidence JSON into the multimodal judge.
+- `CodeRepair` can now call external `agents.RevisionAgent` when enabled or injected.
+- `CodeRepair` uses judge diagnosis JSON, execution status, traceback, and generated code to produce repaired source code only.
+- `CodeRepair` intentionally does not execute repaired code or create repaired images; execution remains owned by pipeline runner logic.
+- `PipelineController` now passes structured request objects into `VisualJudge` and `CodeRepair`.
+- Default behavior remains fallback-safe when model-backed judge/repair flags are not enabled.
+
+Files created or changed
+- `src/schemas/core.py`
+- `src/modules/visual_judge.py`
+- `src/modules/code_repair.py`
+- `src/pipeline/controller.py`
+- `tests/test_visual_judge_code_repair.py`
+- `tests/test_pipeline_smoke.py`
+- `build.txt`
+
+Current interfaces
+- `VisualJudge.run(request: VisualJudgeRequest) -> VisualJudgeResult`
+- `CodeRepair.run(request: CodeRepairRequest) -> CodeRepairResult`
+- Optional external agent root:
+  - `CHARTCRAFT_AGENTS_PARENT_DIR` defaults to `D:\WORK\agent`
+- Optional model switches:
+  - `CHARTCRAFT_ENABLE_MM_JUDGE=1`
+  - `CHARTCRAFT_ENABLE_CODE_REPAIR_MODEL=1`
+- Optional model names:
+  - `CHARTCRAFT_JUDGE_MODEL_NAME` or `CHARTCRAFT_MODEL_NAME`
+  - `CHARTCRAFT_REPAIR_MODEL_NAME` or `CHARTCRAFT_MODEL_NAME`
+
+Known limitations
+- Repaired code is not yet persisted to a dedicated `repair_<round>.py` artifact.
+- Repaired code is not yet re-executed by `CodeRunner` inside the full pipeline.
+- `PostRepairJudge` still reviews the repair object only; it does not yet judge a repaired comparison image.
+- Long-term packaging should move or vendor the needed external agent code instead of relying on `D:\WORK\agent\agents`.
+
+Tests
+- Passed targeted adapter and smoke tests:
+  - `D:\Anaconda\envs\agent\python.exe -m unittest tests.test_visual_judge_code_repair tests.test_pipeline_smoke -v`
+- Passed syntax compilation for changed modules.
+- Full test discovery was attempted, but unrelated existing tests fail in this sandbox due to temp-directory permission errors and pre-existing tool contract failures.
+
+Next recommended task
+- Add a repair artifact runner stage:
+  - save `CodeRepairResult.new_code`
+  - re-run it through `CodeRunner`
+  - pass the repaired comparison image into `PostRepairJudge`
+- Add an integration test with injected fake judge/repair agents covering repaired-code persistence and re-execution.
+
+Update - 2026-04-26 (Added dedicated full-pipeline CLI entry point)
+---------------------------------------------------------------
+Current status
+- Added a dedicated CLI entry for the full fixed chain through `PipelineController`.
+- Users can now run full pipeline orchestration directly without inline Python bootstrap code.
+- CLI wires `GenerationRequest` fields (`dataset/image/exp/chart-spec/user-goal`) into `PipelineController.run(...)`.
+- CLI prints key artifacts and decisions: saved code path, rendered/comparison image paths, triage artifact path, triage route, visual judge verdict, and post-repair pass flag.
+- Exit code now reflects mandatory post-repair outcome (`0` when passed, `1` when failed).
+
+Files created or changed
+- `src/full_pipeline_main.py`
+- `tests/test_full_pipeline_main.py`
+- `build.txt`
+
+Current interfaces
+- New CLI module entry:
+  - `python -m src.full_pipeline_main --dataset <dataset> --image <png> --exp <experiment> [--chart-spec <text>] [--user-goal <text>]`
+- New helper:
+  - `build_pipeline_controller() -> PipelineController` in `src/full_pipeline_main.py`
+
+Known limitations
+- Full-pipeline CLI still depends on runtime model/tool environment requirements from existing modules (same as pipeline controller path).
+- CLI currently reports only top-level run artifacts; it does not summarize per-step evidence attempts.
+
+Tests
+- Passed targeted CLI tests:
+  - `python -m unittest discover -s tests -p "test_full_pipeline_main.py" -v`
+
+Next recommended task
+- Add an optional `--json-summary` flag to persist a compact full-run summary JSON for automation usage.
+- Add an integration test that executes the new CLI with fully mocked module stack while asserting printed artifact fields.
+
+
+Update - 2026-04-26 (Vendored judge/repair agents into repository)
+---------------------------------------------------------------
+Current status
+- Migrated judge/repair external dependencies into the local project to remove cross-project runtime coupling.
+- Added in-repo `agents/` package with required modules for current pipeline usage:
+  - `Agent.py`, `MMJudgeAgent.py`, `RevisionAgent.py`, `mm_judge_utils.py`, `utils.py`
+  - prompt files `prompts/mm_judge_prompt.py`, `prompts/mm_repair_prompt.py`, `prompts/revision_prompt.py`
+- `VisualJudge` and `CodeRepair` now load vendored classes directly (`from agents.MMJudgeAgent import MMJudgeAgent`, `from agents.RevisionAgent import RevisionAgent`).
+- Removed dynamic `sys.path` injection and removed hardcoded fallback path usage from these modules.
+- Kept constructor compatibility (`agents_parent_dir` argument still accepted) to avoid breaking callers, but loading no longer depends on external path configuration.
+
+Files created or changed
+- `agents/__init__.py`
+- `agents/Agent.py`
+- `agents/MMJudgeAgent.py`
+- `agents/RevisionAgent.py`
+- `agents/mm_judge_utils.py`
+- `agents/utils.py`
+- `agents/prompts/__init__.py`
+- `agents/prompts/mm_judge_prompt.py`
+- `agents/prompts/mm_repair_prompt.py`
+- `agents/prompts/revision_prompt.py`
+- `src/modules/visual_judge.py`
+- `src/modules/code_repair.py`
+- `tests/test_vendored_agents_loading.py`
+- `build.txt`
+
+Current interfaces
+- Public call signatures unchanged:
+  - `VisualJudge.__init__(..., agents_parent_dir: str | Path | None = None, ...)`
+  - `CodeRepair.__init__(..., agents_parent_dir: str | Path | None = None, ...)`
+- Runtime behavior change:
+  - model-enabled judge/repair now require only local vendored `agents` package (no external project path).
+
+Known limitations
+- Vendored `agents` runtime still depends on Python package prerequisites used by those modules (for example `openai`, `dotenv`, `PIL`, `numpy`) in the execution environment.
+- Only the subset required for current judge/repair path was vendored; other external-agent workflows remain out of scope.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+  - `python -m unittest discover -s tests -p "test_vendored_agents_loading.py" -v`
+  - `python -m unittest discover -s tests -p "test_full_pipeline_main.py" -v`
+
+Next recommended task
+- Add one integration smoke test that enables `CHARTCRAFT_ENABLE_MM_JUDGE=1` and `CHARTCRAFT_ENABLE_CODE_REPAIR_MODEL=1` with mocked OpenAI client calls to validate full local-vendored path end-to-end.
+- If desired, gradually migrate remaining external-agent modules into `agents/` for complete feature parity beyond judge/repair.
