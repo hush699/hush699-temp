@@ -1,0 +1,27 @@
+{
+  "step_id": "recipe_2_step_2_axis_tool",
+  "tool_name": "axis_tool",
+  "attempt_index": 1,
+  "decision_mode": "model",
+  "decision_why": "The blue pie segment labeled '29.8%' is the target. Probe values around 29.8% will help verify the axis range and boundary behavior for this segment.",
+  "raw_model_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"target_role\": \"range_estimation\",\n    \"probe_values\": [29.5, 29.8, 30.0]\n  },\n  \"why\": \"The blue pie segment labeled '29.8%' is the target. Probe values around 29.8% will help verify the axis range and boundary behavior for this segment.\"\n}",
+  "raw_model_tool_args": {
+    "target_role": "range_estimation",
+    "probe_values": [
+      29.5,
+      29.8,
+      30.0
+    ]
+  },
+  "effective_tool_args": {
+    "target_role": "range_estimation",
+    "probe_values": [
+      29.5,
+      29.8,
+      30.0
+    ]
+  },
+  "tool_outputs": [],
+  "verified_outputs": [],
+  "error": "axis_tool missing required model arg: axis"
+}

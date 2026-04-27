@@ -1,0 +1,1298 @@
+{
+  "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+  "triage_route": "tool_assisted",
+  "triage_reason": "The colors of the pie segments and the numeric value for the blue segment (29.8%) appear to differ between the GT and the generated chart.",
+  "issue_summary": "The colors of the pie segments and the numeric value for the blue segment (29.8%) appear to differ between the GT and the generated chart.",
+  "triage_artifact_path": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\triage_pie_1.json",
+  "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+  "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\direct_pie_1.png",
+  "round_index": 1,
+  "max_rounds": 1,
+  "image_context": {
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\direct_pie_1.png",
+    "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\comparison_pie_1.png"
+  },
+  "planning_constraints": {
+    "max_steps": 10,
+    "max_attempts_per_step": 3,
+    "allow_segmentation": true
+  },
+  "plan": {
+    "recipes": [
+      {
+        "name": "color_mismatch_recipe",
+        "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+        "goal": "Verify color mismatch for the blue pie segment labeled '29.8%' in the lower-right."
+      },
+      {
+        "name": "axis_range_recipe",
+        "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+        "goal": "Verify axis range for the blue pie segment labeled '29.8%' in the lower-right."
+      }
+    ],
+    "steps": [
+      {
+        "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+        "target_ref": "global",
+        "requires_grounding": false,
+        "recipe_name": "color_mismatch_recipe"
+      },
+      {
+        "step_id": "recipe_1_step_2_segment_from_bbox",
+        "tool_name": "segment_from_bbox",
+        "purpose": "Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+        "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+        "requires_grounding": true,
+        "recipe_name": "color_mismatch_recipe"
+      },
+      {
+        "step_id": "recipe_1_step_3_verify_tool",
+        "tool_name": "verify_tool",
+        "purpose": "Verify segmented target usability and optionally refine bbox.",
+        "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+        "requires_grounding": false,
+        "recipe_name": "color_mismatch_recipe"
+      },
+      {
+        "step_id": "recipe_1_step_4_color_tool",
+        "tool_name": "color_tool",
+        "purpose": "Run dual-method masked color extraction and select final target color from merged candidates.",
+        "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+        "requires_grounding": false,
+        "recipe_name": "color_mismatch_recipe"
+      },
+      {
+        "step_id": "recipe_2_step_1_nemotron_bbox_ocr_tool",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+        "target_ref": "global",
+        "requires_grounding": false,
+        "recipe_name": "axis_range_recipe"
+      },
+      {
+        "step_id": "recipe_2_step_2_axis_tool",
+        "tool_name": "axis_tool",
+        "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+        "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+        "requires_grounding": false,
+        "recipe_name": "axis_range_recipe"
+      },
+      {
+        "step_id": "recipe_2_step_3_axis_confirm_tool",
+        "tool_name": "axis_confirm_tool",
+        "purpose": "Confirm final axis start/end from axis guided image and numeric probe context.",
+        "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+        "requires_grounding": false,
+        "recipe_name": "axis_range_recipe"
+      }
+    ]
+  },
+  "step_attempts": [
+    {
+      "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_bbox_ocr_payload",
+      "payload": "{\"tool_history_path\": \"output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\tool_bbox_ocr_pie_1.json\", \"labeled_image_path\": \"output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\tool_bbox_labeled_pie_1.png\", \"ocr_tool_history_path\": \"output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\tool_bbox_ocr_pie_1.json\", \"ocr_crops_dir\": \"output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\ocr_crops_pie_1\", \"num_detections\": 6, \"num_ocr_items\": 6}",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_labeled_pie_1.png",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\ocr_crops_pie_1",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "local_preparation",
+      "decision_why": "preparation_tool_is_executed_locally_without_model",
+      "decision_tool_name": "nemotron_bbox_ocr_tool",
+      "decision_tool_args": {
+        "evidence_goal": "Verify color mismatch for the blue pie segment labeled '29.8%' in the lower-right.",
+        "case_dir": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1",
+        "png_stem": "pie_1",
+        "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+        "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\direct_pie_1.png"
+      },
+      "decision_raw_response": "",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "step_id": "recipe_1_step_2_segment_from_bbox",
+      "tool_name": "segment_from_bbox",
+      "purpose": "Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_segment_payload",
+      "payload": "{\"summary_json_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_from_bbox.json\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png\", \"overlay_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_overlay.png\", \"mask_area_pixels\": 621, \"grounding_bbox_xyxy_norm\": [0.5993780493736267, 0.7072603702545166, 0.6902830004692078, 0.731907844543457]}",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_from_bbox.json",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_overlay.png",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_2_segment_from_bbox_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The candidate bbox with text '29.8%' matches the target reference and is located in the lower-right of the pie chart.",
+      "decision_tool_name": "segment_from_bbox",
+      "decision_tool_args": {
+        "bbox_xyxy_norm": [
+          0.5993780493736267,
+          0.7072603702545166,
+          0.6902830004692078,
+          0.731907844543457
+        ]
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"segment_from_bbox\",\n  \"tool_args\": {\n    \"bbox_xyxy_norm\": [\n      0.5993780493736267,\n      0.7072603702545166,\n      0.6902830004692078,\n      0.731907844543457\n    ]\n  },\n  \"why\": \"The candidate bbox with text '29.8%' matches the target reference and is located in the lower-right of the pie chart.\"\n}",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "step_id": "recipe_1_step_3_verify_tool",
+      "tool_name": "verify_tool",
+      "purpose": "Verify segmented target usability and optionally refine bbox.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_verify_payload",
+      "payload": "{\"ready_for_next_step\": true, \"needs_refinement\": false, \"refined_box_xyxy_norm\": [0.599378, 0.70726, 0.690283, 0.731908], \"notes\": \"The current bbox sufficiently covers the blue pie segment labeled '29.8%'.\", \"is_match\": true, \"target_description\": \"Verify color mismatch for the blue pie segment labeled '29.8%' in the lower-right.\", \"isolated_crop_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_isolated_crop_white.png\", \"image_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\data\\\\direct_600\\\\pie_1.png\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png\", \"overlay_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_overlay.png\", \"bbox_focus_path\": \"\", \"context\": {\"purpose\": \"Verify segmented target usability and optionally refine bbox.\", \"target_ref\": \"blue pie segment labeled '29.8%' in the lower-right\", \"goal\": \"Verify color mismatch for the blue pie segment labeled '29.8%' in the lower-right.\", \"check\": \"Verify segmented target usability and optionally refine bbox.\", \"summary_json_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_from_bbox.json\", \"use_model_judge\": true, \"spatial_reference\": {\"candidate_bboxes\": [{\"box_norm\": [0.19293716549873352, 0.5528275370597839, 0.28420841693878174, 0.5774692893028259], \"text\": \"30.5%\"}, {\"box_norm\": [0.38743290305137634, 0.2222573459148407, 0.4768189489841461, 0.24774278700351715], \"text\": \"10.6%\"}, {\"box_norm\": [0.5665940642356873, 0.2386845201253891, 0.6565349102020264, 0.2646755278110504], \"text\": \"11.3%\"}, {\"box_norm\": [0.2822660207748413, 0.28182873129844666, 0.356423020362854, 0.30733343958854675], \"text\": \"4.6%\"}, {\"box_norm\": [0.7063986659049988, 0.3868979513645172, 0.7947725653648376, 0.41273632645606995], \"text\": \"13.2%\"}, {\"box_norm\": [0.5993780493736267, 0.7072603702545166, 0.6902830004692078, 0.731907844543457], \"text\": \"29.8%\"}], \"layout_hints\": {\"plot_area_hint\": [0.08, 0.08, 0.98, 0.92], \"rightmost_x_label\": {}, \"legend_bboxes\": []}}}, \"decision_mode\": \"model\"}",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_isolated_crop_white.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_overlay.png",
+        "",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_3_verify_tool_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "local_verify",
+      "decision_why": "verify_step_uses_local_runtime_args_and_image_judgement",
+      "decision_tool_name": "verify_tool",
+      "decision_tool_args": {},
+      "decision_raw_response": "",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "step_id": "recipe_1_step_4_color_tool",
+      "tool_name": "color_tool",
+      "purpose": "Run dual-method masked color extraction and select final target color from merged candidates.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_color_payload",
+      "payload": "{\"image_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\data\\\\direct_600\\\\pie_1.png\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png\", \"mode\": \"dual_distribution\", \"sample_pixel_count\": 621, \"quantization_enabled\": true, \"quantize_bin_size\": 16, \"unique_color_count\": 33, \"color_candidates\": [{\"hex\": \"#68B8F8\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.45410628019323673, \"score\": 0.45410628019323673, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#63B5FC\", \"ratio_raw\": 0.42351046698872785, \"ratio_quantized\": 0.0, \"score\": 0.42351046698872785, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#000000\", \"ratio_raw\": 0.15780998389694043, \"ratio_quantized\": 0.0, \"score\": 0.15780998389694043, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#080808\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.15780998389694043, \"score\": 0.15780998389694043, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#569EDC\", \"ratio_raw\": 0.04830917874396135, \"ratio_quantized\": 0.0, \"score\": 0.04830917874396135, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#5898D8\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.04830917874396135, \"score\": 0.04830917874396135, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#11202D\", \"ratio_raw\": 0.03864734299516908, \"ratio_quantized\": 0.0, \"score\": 0.03864734299516908, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#091117\", \"ratio_raw\": 0.03864734299516908, \"ratio_quantized\": 0.0, \"score\": 0.03864734299516908, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#081818\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.03864734299516908, \"score\": 0.03864734299516908, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#182828\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.03864734299516908, \"score\": 0.03864734299516908, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#4075A3\", \"ratio_raw\": 0.030595813204508857, \"ratio_quantized\": 0.0, \"score\": 0.030595813204508857, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#61B2F8\", \"ratio_raw\": 0.030595813204508857, \"ratio_quantized\": 0.0, \"score\": 0.030595813204508857, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#4878A8\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.030595813204508857, \"score\": 0.030595813204508857, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#4C8BC1\", \"ratio_raw\": 0.028985507246376812, \"ratio_quantized\": 0.0, \"score\": 0.028985507246376812, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#4888C8\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.028985507246376812, \"score\": 0.028985507246376812, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#5EADF1\", \"ratio_raw\": 0.027375201288244767, \"ratio_quantized\": 0.0, \"score\": 0.027375201288244767, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#58A8F8\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.027375201288244767, \"score\": 0.027375201288244767, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#5195CF\", \"ratio_raw\": 0.02576489533011272, \"ratio_quantized\": 0.0, \"score\": 0.02576489533011272, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#5898C8\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.02576489533011272, \"score\": 0.02576489533011272, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#325B7F\", \"ratio_raw\": 0.024154589371980676, \"ratio_quantized\": 0.0, \"score\": 0.024154589371980676, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#2A4E6C\", \"ratio_raw\": 0.024154589371980676, \"ratio_quantized\": 0.0, \"score\": 0.024154589371980676, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#284868\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.024154589371980676, \"score\": 0.024154589371980676, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#385878\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.024154589371980676, \"score\": 0.024154589371980676, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#5AA6E7\", \"ratio_raw\": 0.02254428341384863, \"ratio_quantized\": 0.0, \"score\": 0.02254428341384863, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#223F57\", \"ratio_raw\": 0.02254428341384863, \"ratio_quantized\": 0.0, \"score\": 0.02254428341384863, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#283858\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.02254428341384863, \"score\": 0.02254428341384863, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#58A8E8\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.02254428341384863, \"score\": 0.02254428341384863, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#4680B2\", \"ratio_raw\": 0.020933977455716585, \"ratio_quantized\": 0.0, \"score\": 0.020933977455716585, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#1A3043\", \"ratio_raw\": 0.020933977455716585, \"ratio_quantized\": 0.0, \"score\": 0.020933977455716585, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#183848\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.020933977455716585, \"score\": 0.020933977455716585, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#4888B8\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.020933977455716585, \"score\": 0.020933977455716585, \"support_methods\": [\"distribution_ratio_quantized\"]}, {\"hex\": \"#396891\", \"ratio_raw\": 0.014492753623188406, \"ratio_quantized\": 0.0, \"score\": 0.014492753623188406, \"support_methods\": [\"distribution_ratio\"]}, {\"hex\": \"#386898\", \"ratio_raw\": 0.0, \"ratio_quantized\": 0.014492753623188406, \"score\": 0.014492753623188406, \"support_methods\": [\"distribution_ratio_quantized\"]}], \"color_distribution_hex\": [{\"hex\": \"#68B8F8\", \"ratio\": 0.45410628019323673}, {\"hex\": \"#63B5FC\", \"ratio\": 0.42351046698872785}, {\"hex\": \"#000000\", \"ratio\": 0.15780998389694043}, {\"hex\": \"#080808\", \"ratio\": 0.15780998389694043}, {\"hex\": \"#569EDC\", \"ratio\": 0.04830917874396135}, {\"hex\": \"#5898D8\", \"ratio\": 0.04830917874396135}, {\"hex\": \"#11202D\", \"ratio\": 0.03864734299516908}, {\"hex\": \"#091117\", \"ratio\": 0.03864734299516908}, {\"hex\": \"#081818\", \"ratio\": 0.03864734299516908}, {\"hex\": \"#182828\", \"ratio\": 0.03864734299516908}, {\"hex\": \"#4075A3\", \"ratio\": 0.030595813204508857}, {\"hex\": \"#61B2F8\", \"ratio\": 0.030595813204508857}, {\"hex\": \"#4878A8\", \"ratio\": 0.030595813204508857}, {\"hex\": \"#4C8BC1\", \"ratio\": 0.028985507246376812}, {\"hex\": \"#4888C8\", \"ratio\": 0.028985507246376812}, {\"hex\": \"#5EADF1\", \"ratio\": 0.027375201288244767}, {\"hex\": \"#58A8F8\", \"ratio\": 0.027375201288244767}, {\"hex\": \"#5195CF\", \"ratio\": 0.02576489533011272}, {\"hex\": \"#5898C8\", \"ratio\": 0.02576489533011272}, {\"hex\": \"#325B7F\", \"ratio\": 0.024154589371980676}, {\"hex\": \"#2A4E6C\", \"ratio\": 0.024154589371980676}, {\"hex\": \"#284868\", \"ratio\": 0.024154589371980676}, {\"hex\": \"#385878\", \"ratio\": 0.024154589371980676}, {\"hex\": \"#5AA6E7\", \"ratio\": 0.02254428341384863}, {\"hex\": \"#223F57\", \"ratio\": 0.02254428341384863}, {\"hex\": \"#283858\", \"ratio\": 0.02254428341384863}, {\"hex\": \"#58A8E8\", \"ratio\": 0.02254428341384863}, {\"hex\": \"#4680B2\", \"ratio\": 0.020933977455716585}, {\"hex\": \"#1A3043\", \"ratio\": 0.020933977455716585}, {\"hex\": \"#183848\", \"ratio\": 0.020933977455716585}, {\"hex\": \"#4888B8\", \"ratio\": 0.020933977455716585}, {\"hex\": \"#396891\", \"ratio\": 0.014492753623188406}, {\"hex\": \"#386898\", \"ratio\": 0.014492753623188406}], \"extraction_methods\": {\"distribution_ratio\": {\"image_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\data\\\\direct_600\\\\pie_1.png\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png\", \"mode\": \"distribution_ratio\", \"sample_pixel_count\": 621, \"quantization_enabled\": false, \"quantize_bin_size\": 16, \"unique_color_count\": 17, \"color_distribution_hex\": [{\"hex\": \"#63B5FC\", \"ratio\": 0.42351046698872785}, {\"hex\": \"#000000\", \"ratio\": 0.15780998389694043}, {\"hex\": \"#569EDC\", \"ratio\": 0.04830917874396135}, {\"hex\": \"#11202D\", \"ratio\": 0.03864734299516908}, {\"hex\": \"#091117\", \"ratio\": 0.03864734299516908}, {\"hex\": \"#4075A3\", \"ratio\": 0.030595813204508857}, {\"hex\": \"#61B2F8\", \"ratio\": 0.030595813204508857}, {\"hex\": \"#4C8BC1\", \"ratio\": 0.028985507246376812}, {\"hex\": \"#5EADF1\", \"ratio\": 0.027375201288244767}, {\"hex\": \"#5195CF\", \"ratio\": 0.02576489533011272}, {\"hex\": \"#325B7F\", \"ratio\": 0.024154589371980676}, {\"hex\": \"#2A4E6C\", \"ratio\": 0.024154589371980676}, {\"hex\": \"#5AA6E7\", \"ratio\": 0.02254428341384863}, {\"hex\": \"#223F57\", \"ratio\": 0.02254428341384863}, {\"hex\": \"#4680B2\", \"ratio\": 0.020933977455716585}, {\"hex\": \"#1A3043\", \"ratio\": 0.020933977455716585}, {\"hex\": \"#396891\", \"ratio\": 0.014492753623188406}]}, \"distribution_ratio_quantized\": {\"image_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\data\\\\direct_600\\\\pie_1.png\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png\", \"mode\": \"distribution_ratio_quantized\", \"sample_pixel_count\": 621, \"quantization_enabled\": true, \"quantize_bin_size\": 16, \"unique_color_count\": 16, \"color_distribution_hex\": [{\"hex\": \"#68B8F8\", \"ratio\": 0.45410628019323673}, {\"hex\": \"#080808\", \"ratio\": 0.15780998389694043}, {\"hex\": \"#5898D8\", \"ratio\": 0.04830917874396135}, {\"hex\": \"#081818\", \"ratio\": 0.03864734299516908}, {\"hex\": \"#182828\", \"ratio\": 0.03864734299516908}, {\"hex\": \"#4878A8\", \"ratio\": 0.030595813204508857}, {\"hex\": \"#4888C8\", \"ratio\": 0.028985507246376812}, {\"hex\": \"#58A8F8\", \"ratio\": 0.027375201288244767}, {\"hex\": \"#5898C8\", \"ratio\": 0.02576489533011272}, {\"hex\": \"#284868\", \"ratio\": 0.024154589371980676}, {\"hex\": \"#385878\", \"ratio\": 0.024154589371980676}, {\"hex\": \"#283858\", \"ratio\": 0.02254428341384863}, {\"hex\": \"#58A8E8\", \"ratio\": 0.02254428341384863}, {\"hex\": \"#183848\", \"ratio\": 0.020933977455716585}, {\"hex\": \"#4888B8\", \"ratio\": 0.020933977455716585}, {\"hex\": \"#386898\", \"ratio\": 0.014492753623188406}]}}, \"selected_hex\": \"#68B8F8\", \"selection_source\": \"model\", \"selection_why\": \"The target is the blue pie segment labeled '29.8%' in the lower-right. Among the candidates, #68B8F8 has the highest score and matches the blue color of the segment.\"}",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_4_color_tool_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "local_color",
+      "decision_why": "color_step_uses_local_dual_extraction_and_model_selection",
+      "decision_tool_name": "color_tool",
+      "decision_tool_args": {},
+      "decision_raw_response": "",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "step_id": "recipe_2_step_1_nemotron_bbox_ocr_tool",
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_bbox_ocr_payload",
+      "payload": "{\"tool_history_path\": \"output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\tool_bbox_ocr_pie_1.json\", \"labeled_image_path\": \"output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\tool_bbox_labeled_pie_1.png\", \"ocr_tool_history_path\": \"output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\tool_bbox_ocr_pie_1.json\", \"ocr_crops_dir\": \"output\\\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\\\pie_1\\\\tool_history\\\\ocr_crops_pie_1\", \"num_detections\": 6, \"num_ocr_items\": 6}",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_labeled_pie_1.png",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\ocr_crops_pie_1",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_2_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "local_preparation",
+      "decision_why": "preparation_tool_is_executed_locally_without_model",
+      "decision_tool_name": "nemotron_bbox_ocr_tool",
+      "decision_tool_args": {
+        "evidence_goal": "Verify axis range for the blue pie segment labeled '29.8%' in the lower-right.",
+        "case_dir": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1",
+        "png_stem": "pie_1",
+        "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+        "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\direct_pie_1.png"
+      },
+      "decision_raw_response": "",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "step_id": "recipe_2_step_2_axis_tool",
+      "tool_name": "axis_tool",
+      "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "attempt_index": 1,
+      "accepted": false,
+      "verifier_note": "tool_execution_error",
+      "payload": "",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_2_step_2_axis_tool_attempt_1.json"
+      ],
+      "error": "axis_tool missing required model arg: axis",
+      "decision_mode": "model",
+      "decision_why": "The blue pie segment labeled '29.8%' is the target. Probe values around 29.8% will help verify the axis range and boundary behavior for this segment.",
+      "decision_tool_name": "axis_tool",
+      "decision_tool_args": {
+        "target_role": "range_estimation",
+        "probe_values": [
+          29.5,
+          29.8,
+          30.0
+        ]
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"target_role\": \"range_estimation\",\n    \"probe_values\": [29.5, 29.8, 30.0]\n  },\n  \"why\": \"The blue pie segment labeled '29.8%' is the target. Probe values around 29.8% will help verify the axis range and boundary behavior for this segment.\"\n}",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "step_id": "recipe_2_step_2_axis_tool",
+      "tool_name": "axis_tool",
+      "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "attempt_index": 2,
+      "accepted": false,
+      "verifier_note": "tool_execution_error",
+      "payload": "",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_2_step_2_axis_tool_attempt_2.json"
+      ],
+      "error": "axis must be 'x' or 'y'",
+      "decision_mode": "model",
+      "decision_why": "The chart represents percentage values, and the blue pie segment labeled '29.8%' suggests the axis range likely spans from 0% to at least 50%. Probe values 0 and 50 will help verify the range.",
+      "decision_tool_name": "axis_tool",
+      "decision_tool_args": {
+        "axis": "percentage",
+        "target_role": "range_estimation",
+        "probe_values": [
+          0,
+          50
+        ]
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"axis\": \"percentage\",\n    \"target_role\": \"range_estimation\",\n    \"probe_values\": [0, 50]\n  },\n  \"why\": \"The chart represents percentage values, and the blue pie segment labeled '29.8%' suggests the axis range likely spans from 0% to at least 50%. Probe values 0 and 50 will help verify the range.\"\n}",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "step_id": "recipe_2_step_2_axis_tool",
+      "tool_name": "axis_tool",
+      "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "attempt_index": 3,
+      "accepted": false,
+      "verifier_note": "tool_execution_error",
+      "payload": "",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_2_step_2_axis_tool_attempt_3.json"
+      ],
+      "error": "axis_tool requires non-empty probe_values from model",
+      "decision_mode": "model",
+      "decision_why": "The task and image involve a pie chart, which does not have an x or y axis. Probe values are not applicable here.",
+      "decision_tool_name": "axis_tool",
+      "decision_tool_args": {
+        "axis": "x",
+        "target_role": "range_estimation",
+        "probe_values": []
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"axis\": \"x\",\n    \"target_role\": \"range_estimation\",\n    \"probe_values\": []\n  },\n  \"why\": \"The task and image involve a pie chart, which does not have an x or y axis. Probe values are not applicable here.\",\n  \"need_retry\": false\n}",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "step_id": "recipe_2_step_3_axis_confirm_tool",
+      "tool_name": "axis_confirm_tool",
+      "purpose": "Confirm final axis start/end from axis guided image and numeric probe context.",
+      "attempt_index": 1,
+      "accepted": false,
+      "verifier_note": "tool_execution_error",
+      "payload": "",
+      "artifact_paths": [],
+      "error": "axis_confirm_tool requires a prior accepted axis_tool payload",
+      "decision_mode": "local_preparation",
+      "decision_why": "missing_axis_payload_for_confirmation",
+      "decision_tool_name": "axis_confirm_tool",
+      "decision_tool_args": {},
+      "decision_raw_response": "",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "step_id": "recipe_2_step_3_axis_confirm_tool",
+      "tool_name": "axis_confirm_tool",
+      "purpose": "Confirm final axis start/end from axis guided image and numeric probe context.",
+      "attempt_index": 2,
+      "accepted": false,
+      "verifier_note": "tool_execution_error",
+      "payload": "",
+      "artifact_paths": [],
+      "error": "axis_confirm_tool requires a prior accepted axis_tool payload",
+      "decision_mode": "local_preparation",
+      "decision_why": "missing_axis_payload_for_confirmation",
+      "decision_tool_name": "axis_confirm_tool",
+      "decision_tool_args": {},
+      "decision_raw_response": "",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "step_id": "recipe_2_step_3_axis_confirm_tool",
+      "tool_name": "axis_confirm_tool",
+      "purpose": "Confirm final axis start/end from axis guided image and numeric probe context.",
+      "attempt_index": 3,
+      "accepted": false,
+      "verifier_note": "tool_execution_error",
+      "payload": "",
+      "artifact_paths": [],
+      "error": "axis_confirm_tool requires a prior accepted axis_tool payload",
+      "decision_mode": "local_preparation",
+      "decision_why": "missing_axis_payload_for_confirmation",
+      "decision_tool_name": "axis_confirm_tool",
+      "decision_tool_args": {},
+      "decision_raw_response": "",
+      "recipe_name": "axis_range_recipe"
+    }
+  ],
+  "evidence_records": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_labeled_pie_1.png",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\ocr_crops_pie_1",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "summary": "[segment_from_bbox] Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "source": "recipe_1_step_2_segment_from_bbox:verified_segment_payload",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_from_bbox.json",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_overlay.png",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_2_segment_from_bbox_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "summary": "[verify_tool] Verify segmented target usability and optionally refine bbox.",
+      "source": "recipe_1_step_3_verify_tool:verified_verify_payload",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_isolated_crop_white.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_overlay.png",
+        "",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_3_verify_tool_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "summary": "[color_tool] Run dual-method masked color extraction and select final target color from merged candidates.",
+      "source": "recipe_1_step_4_color_tool:verified_color_payload",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_4_color_tool_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_2_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_labeled_pie_1.png",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\ocr_crops_pie_1",
+        "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_2_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "axis_range_recipe"
+    }
+  ],
+  "recipe_results": [
+    {
+      "recipe_name": "color_mismatch_recipe",
+      "goal": "Verify color mismatch for the blue pie segment labeled '29.8%' in the lower-right.",
+      "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+      "extracted": [
+        {
+          "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+          "tool_name": "nemotron_bbox_ocr_tool",
+          "verifier_note": "verified_bbox_ocr_payload",
+          "payload": {
+            "tool_history_path": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+            "labeled_image_path": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_labeled_pie_1.png",
+            "ocr_tool_history_path": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+            "ocr_crops_dir": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\ocr_crops_pie_1",
+            "num_detections": 6,
+            "num_ocr_items": 6
+          },
+          "recipe_name": "color_mismatch_recipe"
+        },
+        {
+          "step_id": "recipe_1_step_2_segment_from_bbox",
+          "tool_name": "segment_from_bbox",
+          "verifier_note": "verified_segment_payload",
+          "payload": {
+            "summary_json_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_from_bbox.json",
+            "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+            "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_overlay.png",
+            "mask_area_pixels": 621,
+            "grounding_bbox_xyxy_norm": [
+              0.5993780493736267,
+              0.7072603702545166,
+              0.6902830004692078,
+              0.731907844543457
+            ]
+          },
+          "recipe_name": "color_mismatch_recipe"
+        },
+        {
+          "step_id": "recipe_1_step_3_verify_tool",
+          "tool_name": "verify_tool",
+          "verifier_note": "verified_verify_payload",
+          "payload": {
+            "ready_for_next_step": true,
+            "needs_refinement": false,
+            "refined_box_xyxy_norm": [
+              0.599378,
+              0.70726,
+              0.690283,
+              0.731908
+            ],
+            "notes": "The current bbox sufficiently covers the blue pie segment labeled '29.8%'.",
+            "is_match": true,
+            "target_description": "Verify color mismatch for the blue pie segment labeled '29.8%' in the lower-right.",
+            "isolated_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_isolated_crop_white.png",
+            "image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+            "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+            "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_overlay.png",
+            "bbox_focus_path": "",
+            "context": {
+              "purpose": "Verify segmented target usability and optionally refine bbox.",
+              "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+              "goal": "Verify color mismatch for the blue pie segment labeled '29.8%' in the lower-right.",
+              "check": "Verify segmented target usability and optionally refine bbox.",
+              "summary_json_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_from_bbox.json",
+              "use_model_judge": true,
+              "spatial_reference": {
+                "candidate_bboxes": [
+                  {
+                    "box_norm": [
+                      0.19293716549873352,
+                      0.5528275370597839,
+                      0.28420841693878174,
+                      0.5774692893028259
+                    ],
+                    "text": "30.5%"
+                  },
+                  {
+                    "box_norm": [
+                      0.38743290305137634,
+                      0.2222573459148407,
+                      0.4768189489841461,
+                      0.24774278700351715
+                    ],
+                    "text": "10.6%"
+                  },
+                  {
+                    "box_norm": [
+                      0.5665940642356873,
+                      0.2386845201253891,
+                      0.6565349102020264,
+                      0.2646755278110504
+                    ],
+                    "text": "11.3%"
+                  },
+                  {
+                    "box_norm": [
+                      0.2822660207748413,
+                      0.28182873129844666,
+                      0.356423020362854,
+                      0.30733343958854675
+                    ],
+                    "text": "4.6%"
+                  },
+                  {
+                    "box_norm": [
+                      0.7063986659049988,
+                      0.3868979513645172,
+                      0.7947725653648376,
+                      0.41273632645606995
+                    ],
+                    "text": "13.2%"
+                  },
+                  {
+                    "box_norm": [
+                      0.5993780493736267,
+                      0.7072603702545166,
+                      0.6902830004692078,
+                      0.731907844543457
+                    ],
+                    "text": "29.8%"
+                  }
+                ],
+                "layout_hints": {
+                  "plot_area_hint": [
+                    0.08,
+                    0.08,
+                    0.98,
+                    0.92
+                  ],
+                  "rightmost_x_label": {},
+                  "legend_bboxes": []
+                }
+              }
+            },
+            "decision_mode": "model"
+          },
+          "recipe_name": "color_mismatch_recipe"
+        },
+        {
+          "step_id": "recipe_1_step_4_color_tool",
+          "tool_name": "color_tool",
+          "verifier_note": "verified_color_payload",
+          "payload": {
+            "image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+            "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+            "mode": "dual_distribution",
+            "sample_pixel_count": 621,
+            "quantization_enabled": true,
+            "quantize_bin_size": 16,
+            "unique_color_count": 33,
+            "color_candidates": [
+              {
+                "hex": "#68B8F8",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.45410628019323673,
+                "score": 0.45410628019323673,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#63B5FC",
+                "ratio_raw": 0.42351046698872785,
+                "ratio_quantized": 0.0,
+                "score": 0.42351046698872785,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#000000",
+                "ratio_raw": 0.15780998389694043,
+                "ratio_quantized": 0.0,
+                "score": 0.15780998389694043,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#080808",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.15780998389694043,
+                "score": 0.15780998389694043,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#569EDC",
+                "ratio_raw": 0.04830917874396135,
+                "ratio_quantized": 0.0,
+                "score": 0.04830917874396135,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#5898D8",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.04830917874396135,
+                "score": 0.04830917874396135,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#11202D",
+                "ratio_raw": 0.03864734299516908,
+                "ratio_quantized": 0.0,
+                "score": 0.03864734299516908,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#091117",
+                "ratio_raw": 0.03864734299516908,
+                "ratio_quantized": 0.0,
+                "score": 0.03864734299516908,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#081818",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.03864734299516908,
+                "score": 0.03864734299516908,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#182828",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.03864734299516908,
+                "score": 0.03864734299516908,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#4075A3",
+                "ratio_raw": 0.030595813204508857,
+                "ratio_quantized": 0.0,
+                "score": 0.030595813204508857,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#61B2F8",
+                "ratio_raw": 0.030595813204508857,
+                "ratio_quantized": 0.0,
+                "score": 0.030595813204508857,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#4878A8",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.030595813204508857,
+                "score": 0.030595813204508857,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#4C8BC1",
+                "ratio_raw": 0.028985507246376812,
+                "ratio_quantized": 0.0,
+                "score": 0.028985507246376812,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#4888C8",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.028985507246376812,
+                "score": 0.028985507246376812,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#5EADF1",
+                "ratio_raw": 0.027375201288244767,
+                "ratio_quantized": 0.0,
+                "score": 0.027375201288244767,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#58A8F8",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.027375201288244767,
+                "score": 0.027375201288244767,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#5195CF",
+                "ratio_raw": 0.02576489533011272,
+                "ratio_quantized": 0.0,
+                "score": 0.02576489533011272,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#5898C8",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.02576489533011272,
+                "score": 0.02576489533011272,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#325B7F",
+                "ratio_raw": 0.024154589371980676,
+                "ratio_quantized": 0.0,
+                "score": 0.024154589371980676,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#2A4E6C",
+                "ratio_raw": 0.024154589371980676,
+                "ratio_quantized": 0.0,
+                "score": 0.024154589371980676,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#284868",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.024154589371980676,
+                "score": 0.024154589371980676,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#385878",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.024154589371980676,
+                "score": 0.024154589371980676,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#5AA6E7",
+                "ratio_raw": 0.02254428341384863,
+                "ratio_quantized": 0.0,
+                "score": 0.02254428341384863,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#223F57",
+                "ratio_raw": 0.02254428341384863,
+                "ratio_quantized": 0.0,
+                "score": 0.02254428341384863,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#283858",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.02254428341384863,
+                "score": 0.02254428341384863,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#58A8E8",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.02254428341384863,
+                "score": 0.02254428341384863,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#4680B2",
+                "ratio_raw": 0.020933977455716585,
+                "ratio_quantized": 0.0,
+                "score": 0.020933977455716585,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#1A3043",
+                "ratio_raw": 0.020933977455716585,
+                "ratio_quantized": 0.0,
+                "score": 0.020933977455716585,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#183848",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.020933977455716585,
+                "score": 0.020933977455716585,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#4888B8",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.020933977455716585,
+                "score": 0.020933977455716585,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              },
+              {
+                "hex": "#396891",
+                "ratio_raw": 0.014492753623188406,
+                "ratio_quantized": 0.0,
+                "score": 0.014492753623188406,
+                "support_methods": [
+                  "distribution_ratio"
+                ]
+              },
+              {
+                "hex": "#386898",
+                "ratio_raw": 0.0,
+                "ratio_quantized": 0.014492753623188406,
+                "score": 0.014492753623188406,
+                "support_methods": [
+                  "distribution_ratio_quantized"
+                ]
+              }
+            ],
+            "color_distribution_hex": [
+              {
+                "hex": "#68B8F8",
+                "ratio": 0.45410628019323673
+              },
+              {
+                "hex": "#63B5FC",
+                "ratio": 0.42351046698872785
+              },
+              {
+                "hex": "#000000",
+                "ratio": 0.15780998389694043
+              },
+              {
+                "hex": "#080808",
+                "ratio": 0.15780998389694043
+              },
+              {
+                "hex": "#569EDC",
+                "ratio": 0.04830917874396135
+              },
+              {
+                "hex": "#5898D8",
+                "ratio": 0.04830917874396135
+              },
+              {
+                "hex": "#11202D",
+                "ratio": 0.03864734299516908
+              },
+              {
+                "hex": "#091117",
+                "ratio": 0.03864734299516908
+              },
+              {
+                "hex": "#081818",
+                "ratio": 0.03864734299516908
+              },
+              {
+                "hex": "#182828",
+                "ratio": 0.03864734299516908
+              },
+              {
+                "hex": "#4075A3",
+                "ratio": 0.030595813204508857
+              },
+              {
+                "hex": "#61B2F8",
+                "ratio": 0.030595813204508857
+              },
+              {
+                "hex": "#4878A8",
+                "ratio": 0.030595813204508857
+              },
+              {
+                "hex": "#4C8BC1",
+                "ratio": 0.028985507246376812
+              },
+              {
+                "hex": "#4888C8",
+                "ratio": 0.028985507246376812
+              },
+              {
+                "hex": "#5EADF1",
+                "ratio": 0.027375201288244767
+              },
+              {
+                "hex": "#58A8F8",
+                "ratio": 0.027375201288244767
+              },
+              {
+                "hex": "#5195CF",
+                "ratio": 0.02576489533011272
+              },
+              {
+                "hex": "#5898C8",
+                "ratio": 0.02576489533011272
+              },
+              {
+                "hex": "#325B7F",
+                "ratio": 0.024154589371980676
+              },
+              {
+                "hex": "#2A4E6C",
+                "ratio": 0.024154589371980676
+              },
+              {
+                "hex": "#284868",
+                "ratio": 0.024154589371980676
+              },
+              {
+                "hex": "#385878",
+                "ratio": 0.024154589371980676
+              },
+              {
+                "hex": "#5AA6E7",
+                "ratio": 0.02254428341384863
+              },
+              {
+                "hex": "#223F57",
+                "ratio": 0.02254428341384863
+              },
+              {
+                "hex": "#283858",
+                "ratio": 0.02254428341384863
+              },
+              {
+                "hex": "#58A8E8",
+                "ratio": 0.02254428341384863
+              },
+              {
+                "hex": "#4680B2",
+                "ratio": 0.020933977455716585
+              },
+              {
+                "hex": "#1A3043",
+                "ratio": 0.020933977455716585
+              },
+              {
+                "hex": "#183848",
+                "ratio": 0.020933977455716585
+              },
+              {
+                "hex": "#4888B8",
+                "ratio": 0.020933977455716585
+              },
+              {
+                "hex": "#396891",
+                "ratio": 0.014492753623188406
+              },
+              {
+                "hex": "#386898",
+                "ratio": 0.014492753623188406
+              }
+            ],
+            "extraction_methods": {
+              "distribution_ratio": {
+                "image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+                "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+                "mode": "distribution_ratio",
+                "sample_pixel_count": 621,
+                "quantization_enabled": false,
+                "quantize_bin_size": 16,
+                "unique_color_count": 17,
+                "color_distribution_hex": [
+                  {
+                    "hex": "#63B5FC",
+                    "ratio": 0.42351046698872785
+                  },
+                  {
+                    "hex": "#000000",
+                    "ratio": 0.15780998389694043
+                  },
+                  {
+                    "hex": "#569EDC",
+                    "ratio": 0.04830917874396135
+                  },
+                  {
+                    "hex": "#11202D",
+                    "ratio": 0.03864734299516908
+                  },
+                  {
+                    "hex": "#091117",
+                    "ratio": 0.03864734299516908
+                  },
+                  {
+                    "hex": "#4075A3",
+                    "ratio": 0.030595813204508857
+                  },
+                  {
+                    "hex": "#61B2F8",
+                    "ratio": 0.030595813204508857
+                  },
+                  {
+                    "hex": "#4C8BC1",
+                    "ratio": 0.028985507246376812
+                  },
+                  {
+                    "hex": "#5EADF1",
+                    "ratio": 0.027375201288244767
+                  },
+                  {
+                    "hex": "#5195CF",
+                    "ratio": 0.02576489533011272
+                  },
+                  {
+                    "hex": "#325B7F",
+                    "ratio": 0.024154589371980676
+                  },
+                  {
+                    "hex": "#2A4E6C",
+                    "ratio": 0.024154589371980676
+                  },
+                  {
+                    "hex": "#5AA6E7",
+                    "ratio": 0.02254428341384863
+                  },
+                  {
+                    "hex": "#223F57",
+                    "ratio": 0.02254428341384863
+                  },
+                  {
+                    "hex": "#4680B2",
+                    "ratio": 0.020933977455716585
+                  },
+                  {
+                    "hex": "#1A3043",
+                    "ratio": 0.020933977455716585
+                  },
+                  {
+                    "hex": "#396891",
+                    "ratio": 0.014492753623188406
+                  }
+                ]
+              },
+              "distribution_ratio_quantized": {
+                "image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+                "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_pie_segment_labeled__29_8___in_the_lower-right_a1_mask.png",
+                "mode": "distribution_ratio_quantized",
+                "sample_pixel_count": 621,
+                "quantization_enabled": true,
+                "quantize_bin_size": 16,
+                "unique_color_count": 16,
+                "color_distribution_hex": [
+                  {
+                    "hex": "#68B8F8",
+                    "ratio": 0.45410628019323673
+                  },
+                  {
+                    "hex": "#080808",
+                    "ratio": 0.15780998389694043
+                  },
+                  {
+                    "hex": "#5898D8",
+                    "ratio": 0.04830917874396135
+                  },
+                  {
+                    "hex": "#081818",
+                    "ratio": 0.03864734299516908
+                  },
+                  {
+                    "hex": "#182828",
+                    "ratio": 0.03864734299516908
+                  },
+                  {
+                    "hex": "#4878A8",
+                    "ratio": 0.030595813204508857
+                  },
+                  {
+                    "hex": "#4888C8",
+                    "ratio": 0.028985507246376812
+                  },
+                  {
+                    "hex": "#58A8F8",
+                    "ratio": 0.027375201288244767
+                  },
+                  {
+                    "hex": "#5898C8",
+                    "ratio": 0.02576489533011272
+                  },
+                  {
+                    "hex": "#284868",
+                    "ratio": 0.024154589371980676
+                  },
+                  {
+                    "hex": "#385878",
+                    "ratio": 0.024154589371980676
+                  },
+                  {
+                    "hex": "#283858",
+                    "ratio": 0.02254428341384863
+                  },
+                  {
+                    "hex": "#58A8E8",
+                    "ratio": 0.02254428341384863
+                  },
+                  {
+                    "hex": "#183848",
+                    "ratio": 0.020933977455716585
+                  },
+                  {
+                    "hex": "#4888B8",
+                    "ratio": 0.020933977455716585
+                  },
+                  {
+                    "hex": "#386898",
+                    "ratio": 0.014492753623188406
+                  }
+                ]
+              }
+            },
+            "selected_hex": "#68B8F8",
+            "selection_source": "model",
+            "selection_why": "The target is the blue pie segment labeled '29.8%' in the lower-right. Among the candidates, #68B8F8 has the highest score and matches the blue color of the segment."
+          },
+          "recipe_name": "color_mismatch_recipe"
+        }
+      ],
+      "record_summaries": [
+        {
+          "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+          "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+          "measurement_metadata": {
+            "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+            "attempt_index": 1
+          }
+        },
+        {
+          "summary": "[segment_from_bbox] Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+          "source": "recipe_1_step_2_segment_from_bbox:verified_segment_payload",
+          "measurement_metadata": {
+            "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+            "attempt_index": 1
+          }
+        },
+        {
+          "summary": "[verify_tool] Verify segmented target usability and optionally refine bbox.",
+          "source": "recipe_1_step_3_verify_tool:verified_verify_payload",
+          "measurement_metadata": {
+            "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+            "attempt_index": 1
+          }
+        },
+        {
+          "summary": "[color_tool] Run dual-method masked color extraction and select final target color from merged candidates.",
+          "source": "recipe_1_step_4_color_tool:verified_color_payload",
+          "measurement_metadata": {
+            "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+            "attempt_index": 1
+          }
+        }
+      ]
+    },
+    {
+      "recipe_name": "axis_range_recipe",
+      "goal": "Verify axis range for the blue pie segment labeled '29.8%' in the lower-right.",
+      "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+      "extracted": [
+        {
+          "step_id": "recipe_2_step_1_nemotron_bbox_ocr_tool",
+          "tool_name": "nemotron_bbox_ocr_tool",
+          "verifier_note": "verified_bbox_ocr_payload",
+          "payload": {
+            "tool_history_path": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+            "labeled_image_path": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_labeled_pie_1.png",
+            "ocr_tool_history_path": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+            "ocr_crops_dir": "output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\pie_1\\tool_history\\ocr_crops_pie_1",
+            "num_detections": 6,
+            "num_ocr_items": 6
+          },
+          "recipe_name": "axis_range_recipe"
+        }
+      ],
+      "record_summaries": [
+        {
+          "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+          "source": "recipe_2_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+          "measurement_metadata": {
+            "evidence_goal": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+            "attempt_index": 1
+          }
+        }
+      ]
+    }
+  ],
+  "execution_stats": {
+    "step_success_rate": 0.7142857142857143,
+    "retry_rate": 0.2857142857142857,
+    "total_steps": 7,
+    "total_attempts": 11,
+    "common_failure_reasons": [
+      {
+        "reason": "axis_confirm_tool requires a prior accepted axis_tool payload",
+        "count": 3
+      },
+      {
+        "reason": "axis_tool missing required model arg: axis",
+        "count": 1
+      },
+      {
+        "reason": "axis must be 'x' or 'y'",
+        "count": 1
+      }
+    ]
+  },
+  "memory": {
+    "attempt_count": 11,
+    "accepted_attempt_count": 5
+  },
+  "evidence_items": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload"
+    },
+    {
+      "summary": "[segment_from_bbox] Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "source": "recipe_1_step_2_segment_from_bbox:verified_segment_payload"
+    },
+    {
+      "summary": "[verify_tool] Verify segmented target usability and optionally refine bbox.",
+      "source": "recipe_1_step_3_verify_tool:verified_verify_payload"
+    },
+    {
+      "summary": "[color_tool] Run dual-method masked color extraction and select final target color from merged candidates.",
+      "source": "recipe_1_step_4_color_tool:verified_color_payload"
+    },
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_2_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload"
+    }
+  ]
+}

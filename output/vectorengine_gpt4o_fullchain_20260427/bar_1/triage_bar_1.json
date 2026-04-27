@@ -1,0 +1,14 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Bar alignment and spacing mismatch",
+  "image_mode": "unknown",
+  "reason": "The bars in the generated chart are misaligned and spaced differently compared to the GT chart, which affects the visual accuracy.",
+  "evidence_goals": [
+    {
+      "target_ref": "axis(x)",
+      "evidence_type": "Axis Evidence",
+      "reason": "To verify the x-axis range and tick positions, as the bar alignment and spacing appear inconsistent.",
+      "priority": 1
+    }
+  ]
+}

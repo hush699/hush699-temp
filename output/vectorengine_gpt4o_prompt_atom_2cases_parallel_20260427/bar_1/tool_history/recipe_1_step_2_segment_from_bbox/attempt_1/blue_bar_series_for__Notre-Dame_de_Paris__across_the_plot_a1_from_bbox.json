@@ -1,0 +1,30 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+  "model_type": "vit_b",
+  "checkpoint": "D:\\WORK\\agent\\loop\\hush699-temp\\src\\tools\\sam_checkpoints\\sam_vit_b_01ec64.pth",
+  "device": "cpu",
+  "input_box_xyxy_norm": [
+    0.6629247069358826,
+    0.20888392627239227,
+    0.6886585354804993,
+    0.23449774086475372
+  ],
+  "input_box_xyxy_pixel": [
+    549,
+    123,
+    570,
+    138
+  ],
+  "sam_mask_score": 0.8640901446342468,
+  "mask_area_pixels": 104,
+  "mask_bbox_pixel": {
+    "x0": 555,
+    "y0": 125,
+    "x1": 566,
+    "y1": 136
+  },
+  "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_bar_series_for__Notre-Dame_de_Paris__across_the_plot_a1_mask.png",
+  "bbox_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_bar_series_for__Notre-Dame_de_Paris__across_the_plot_a1_bbox_crop.png",
+  "masked_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_bar_series_for__Notre-Dame_de_Paris__across_the_plot_a1_masked_crop.png",
+  "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\blue_bar_series_for__Notre-Dame_de_Paris__across_the_plot_a1_overlay.png"
+}

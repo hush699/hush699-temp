@@ -1,0 +1,10 @@
+Image: D:\WORK\agent\loop\hush699-temp\data\direct_600\pie_1.png
+Detections: 6
+Output JSON: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\pie_1\tool_history\tool_bbox_ocr_pie_1.json
+Crops saved to: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\pie_1\tool_history\ocr_crops_pie_1
+Image: D:\WORK\agent\loop\hush699-temp\data\direct_600\pie_1.png
+Detections: 6
+Output JSON: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\pie_1\tool_history\tool_bbox_ocr_pie_1.json
+Crops saved to: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_prompt_atom_2cases_parallel_20260427\pie_1\tool_history\ocr_crops_pie_1
+MMJudgeAgent loaded.
+RevisionAgent loaded.

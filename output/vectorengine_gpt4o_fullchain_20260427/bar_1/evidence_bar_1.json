@@ -1,0 +1,140 @@
+{
+  "evidence_goal": "To verify the x-axis range and tick positions, as the bar alignment and spacing appear inconsistent.",
+  "triage_route": "tool_assisted",
+  "triage_reason": "The bars in the generated chart are misaligned and spaced differently compared to the GT chart, which affects the visual accuracy.",
+  "issue_summary": "The bars in the generated chart are misaligned and spaced differently compared to the GT chart, which affects the visual accuracy.",
+  "triage_artifact_path": "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\triage_bar_1.json",
+  "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+  "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\direct_bar_1.png",
+  "round_index": 1,
+  "max_rounds": 1,
+  "image_context": {
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\direct_bar_1.png",
+    "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\comparison_bar_1.png"
+  },
+  "planning_constraints": {
+    "max_steps": 3,
+    "max_attempts_per_step": 2,
+    "allow_segmentation": true
+  },
+  "plan": {
+    "recipes": [
+      {
+        "name": "axis_range_recipe",
+        "target_ref": "axis",
+        "goal": "Axis Evidence: To verify the x-axis range and tick positions, as the bar alignment and spacing appear inconsistent."
+      }
+    ],
+    "steps": [
+      {
+        "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+        "target_ref": "global",
+        "requires_grounding": false,
+        "recipe_name": "axis_range_recipe"
+      }
+    ]
+  },
+  "step_attempts": [
+    {
+      "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_bbox_ocr_payload",
+      "payload": "{\"tool_history_path\": \"output\\\\vectorengine_gpt4o_fullchain_20260427\\\\bar_1\\\\tool_history\\\\tool_bbox_ocr_bar_1.json\", \"labeled_image_path\": \"output\\\\vectorengine_gpt4o_fullchain_20260427\\\\bar_1\\\\tool_history\\\\tool_bbox_labeled_bar_1.png\", \"ocr_tool_history_path\": \"output\\\\vectorengine_gpt4o_fullchain_20260427\\\\bar_1\\\\tool_history\\\\tool_bbox_ocr_bar_1.json\", \"ocr_crops_dir\": \"output\\\\vectorengine_gpt4o_fullchain_20260427\\\\bar_1\\\\tool_history\\\\ocr_crops_bar_1\", \"num_detections\": 18, \"num_ocr_items\": 18}",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\tool_bbox_ocr_bar_1.json",
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\tool_bbox_labeled_bar_1.png",
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\tool_bbox_ocr_bar_1.json",
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\ocr_crops_bar_1",
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\attempt_debug\\recipe_1_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "local_preparation",
+      "decision_why": "preparation_tool_is_executed_locally_without_model",
+      "decision_tool_name": "nemotron_bbox_ocr_tool",
+      "decision_tool_args": {
+        "evidence_goal": "Axis Evidence: To verify the x-axis range and tick positions, as the bar alignment and spacing appear inconsistent.",
+        "case_dir": "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1",
+        "png_stem": "bar_1",
+        "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+        "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\direct_bar_1.png"
+      },
+      "decision_raw_response": "",
+      "recipe_name": "axis_range_recipe"
+    }
+  ],
+  "evidence_records": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\tool_bbox_ocr_bar_1.json",
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\tool_bbox_labeled_bar_1.png",
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\tool_bbox_ocr_bar_1.json",
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\ocr_crops_bar_1",
+        "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\attempt_debug\\recipe_1_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "To verify the x-axis range and tick positions, as the bar alignment and spacing appear inconsistent.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "axis_range_recipe"
+    }
+  ],
+  "recipe_results": [
+    {
+      "recipe_name": "axis_range_recipe",
+      "goal": "Axis Evidence: To verify the x-axis range and tick positions, as the bar alignment and spacing appear inconsistent.",
+      "target_ref": "axis",
+      "extracted": [
+        {
+          "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+          "tool_name": "nemotron_bbox_ocr_tool",
+          "verifier_note": "verified_bbox_ocr_payload",
+          "payload": {
+            "tool_history_path": "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\tool_bbox_ocr_bar_1.json",
+            "labeled_image_path": "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\tool_bbox_labeled_bar_1.png",
+            "ocr_tool_history_path": "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\tool_bbox_ocr_bar_1.json",
+            "ocr_crops_dir": "output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\ocr_crops_bar_1",
+            "num_detections": 18,
+            "num_ocr_items": 18
+          },
+          "recipe_name": "axis_range_recipe"
+        }
+      ],
+      "record_summaries": [
+        {
+          "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+          "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+          "measurement_metadata": {
+            "evidence_goal": "To verify the x-axis range and tick positions, as the bar alignment and spacing appear inconsistent.",
+            "attempt_index": 1
+          }
+        }
+      ]
+    }
+  ],
+  "execution_stats": {
+    "step_success_rate": 1.0,
+    "retry_rate": 0.0,
+    "total_steps": 1,
+    "total_attempts": 1,
+    "common_failure_reasons": []
+  },
+  "memory": {
+    "attempt_count": 1,
+    "accepted_attempt_count": 1
+  },
+  "evidence_items": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload"
+    }
+  ]
+}

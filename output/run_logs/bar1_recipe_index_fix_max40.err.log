@@ -1,0 +1,48 @@
+2026-04-27 14:55:28,382 INFO src.pipeline.controller pipeline_started | {'user_goal': ''}
+2026-04-27 14:55:42,495 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 14:55:42,500 INFO src.modules.code_generator code_generator_completed | {'user_goal': '', 'model_name': 'gpt-4o-2024-11-20', 'dataset_name': 'direct_600', 'source_png_name': 'bar_1.png', 'output_path': 'output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\direct_bar_1.py'}
+2026-04-27 14:55:43,435 INFO src.execution.code_runner code_runner_completed | {'success': False, 'rendered_image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\direct_bar_1.png', 'comparison_image_path': '', 'return_code': 1}
+2026-04-27 14:55:49,939 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 14:55:49,942 INFO src.modules.evidence_agent evidence_planner_model_fallback | {'reason': 'EvidencePlanner response missing recipes'}
+2026-04-27 14:55:49,943 INFO src.execution.recipe_compiler recipe_compiled | {'recipe_name': 'color_mismatch_recipe', 'step_count': 4, 'target_ref': 'region'}
+2026-04-27 14:55:49,943 INFO src.modules.evidence_agent evidence_planner_completed | {'route': 'tool_assisted', 'step_count': 4, 'recipe_count': 1, 'planning_mode': 'deterministic_fallback'}
+2026-04-27 14:55:52,640 INFO src.tools.nemotron_bbox_tool nemotron_bbox_tool_completed | {'image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png', 'detection_count': 18, 'device': 'cpu'}
+D:\Anaconda\envs\agent\lib\site-packages\torch\utils\data\dataloader.py:775: UserWarning: 'pin_memory' argument is set as true but no accelerator is found, then device pinned memory won't be used.
+  super().__init__(loader)
+2026-04-27 14:56:00,916 INFO src.tools.ocr_from_bboxes_tool ocr_from_bboxes_tool_completed | {'output_json_path': 'output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\tool_bbox_ocr_bar_1.json', 'crops_dir': 'output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\ocr_crops_bar_1', 'num_items': 18}
+2026-04-27 14:56:00,918 INFO src.tools.tool_runner tool_runner_completed | {'evidence_goal': 'No additional evidence goal provided.', 'ocr_tool_history_path': 'output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\tool_bbox_ocr_bar_1.json', 'labeled_image_path': 'output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\tool_bbox_labeled_bar_1.png', 'detection_count': 18, 'ocr_item_count': 18}
+2026-04-27 14:56:00,919 INFO src.verification.tool_output_verifier tool_outputs_verified | {'count': 1}
+2026-04-27 14:56:00,920 INFO src.modules.evidence_agent grounding_adapter_fallback | {'step_id': 'recipe_1_step_2_segment_from_bbox', 'reason': 'no_reusable_bbox_found'}
+2026-04-27 14:56:09,245 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 14:56:14,612 INFO src.tools.segment_from_bbox segment_from_bbox_completed | {'image': 'D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png', 'output_dir': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1', 'summary_json_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_from_bbox.json', 'mask_area_pixels': 355232}
+2026-04-27 14:56:14,622 INFO src.verification.tool_output_verifier tool_outputs_verified | {'count': 1}
+2026-04-27 14:56:18,996 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 14:56:18,998 INFO src.tools.verify_tool verify_tool_completed | {'image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png', 'ready_for_next_step': True, 'needs_refinement': False, 'decision_mode': 'model'}
+2026-04-27 14:56:19,000 INFO src.verification.tool_output_verifier tool_outputs_verified | {'count': 1}
+2026-04-27 14:56:19,352 INFO src.tools.color_tool color_tool_completed | {'image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png', 'mask_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_mask.png'}
+2026-04-27 14:56:19,686 INFO src.tools.color_tool color_tool_completed | {'image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png', 'mask_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_mask.png'}
+2026-04-27 14:56:19,688 INFO src.tools.color_tool color_tool_dual_completed | {'image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png', 'mask_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_mask.png', 'candidate_count': 55}
+2026-04-27 14:57:14,062 INFO src.execution.model_client model_api_retrying | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions', 'attempt_index': 1, 'max_retries': 3, 'sleep_seconds': 2.0, 'reason': 'Model API connection failed: [WinError 10054] 远程主机强迫关闭了一个现有的连接。'}
+2026-04-27 14:57:21,260 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 14:57:21,265 INFO src.verification.tool_output_verifier tool_outputs_verified | {'count': 1}
+2026-04-27 14:57:21,267 INFO src.modules.evidence_agent tool_execution_loop_completed | {'step_count': 4, 'attempt_count': 4}
+2026-04-27 14:57:21,268 INFO src.modules.evidence_agent evidence_formatter_completed | {'record_count': 4}
+2026-04-27 14:57:21,272 INFO src.modules.evidence_agent evidence_agent_completed | {'plan_steps': 4, 'attempt_count': 4, 'evidence_count': 4, 'evidence_artifact_path': 'output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\evidence_bar_1.json'}
+Traceback (most recent call last):
+  File "D:\Anaconda\envs\agent\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "D:\Anaconda\envs\agent\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "D:\WORK\agent\loop\hush699-temp\src\full_pipeline_main.py", line 105, in <module>
+    raise SystemExit(main())
+  File "D:\WORK\agent\loop\hush699-temp\src\full_pipeline_main.py", line 75, in main
+    result = controller.run(
+  File "D:\WORK\agent\loop\hush699-temp\src\pipeline\controller.py", line 117, in run
+    visual_judge_result = self.visual_judge.run(
+  File "D:\WORK\agent\loop\hush699-temp\src\modules\visual_judge.py", line 48, in run
+    _, _, raw_response, normalized = self.judge_agent.act(
+  File "D:\WORK\agent\loop\hush699-temp\agents\MMJudgeAgent.py", line 60, in act
+    raw_response = self.multi_image_v2t_generate(
+  File "D:\WORK\agent\loop\hush699-temp\agents\Agent.py", line 206, in multi_image_v2t_generate
+    with open(image_path, "rb") as image_file:
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\direct_bar_1.png'

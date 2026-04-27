@@ -107,7 +107,7 @@ class PipelineController:
                     comparison_image_path=execution_result.comparison_image_path,
                 ),
                 planning_constraints=PlanningConstraints(
-                    max_steps=10,
+                    max_steps=40,
                     max_attempts_per_step=3,
                     allow_segmentation=True,
                 ),

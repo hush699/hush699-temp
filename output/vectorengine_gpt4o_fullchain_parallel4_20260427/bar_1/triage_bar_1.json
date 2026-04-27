@@ -1,0 +1,14 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the bars in the generated chart do not match the colors in the GT chart, which affects the mapping of categories to colors.",
+  "evidence_goals": [
+    {
+      "target_ref": "Legend colors in GT",
+      "evidence_type": "Color Evidence",
+      "reason": "To extract the correct color mapping for each category from the GT chart legend.",
+      "priority": 1
+    }
+  ]
+}

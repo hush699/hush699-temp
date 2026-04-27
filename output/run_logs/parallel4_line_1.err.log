@@ -1,0 +1,37 @@
+2026-04-27 13:18:47,536 INFO src.pipeline.controller pipeline_started | {'user_goal': ''}
+2026-04-27 13:18:54,673 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 13:18:54,677 INFO src.modules.code_generator code_generator_completed | {'user_goal': '', 'model_name': 'gpt-4o-2024-11-20', 'dataset_name': 'direct_600', 'source_png_name': 'line_1.png', 'output_path': 'output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\direct_line_1.py'}
+2026-04-27 13:18:55,827 INFO src.execution.code_runner code_runner_completed | {'success': True, 'rendered_image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\direct_line_1.png', 'comparison_image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\comparison_line_1.png', 'return_code': 0}
+2026-04-27 13:19:05,774 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 13:19:05,775 INFO src.modules.initial_triage initial_triage_completed | {'code_length': 828, 'execution_success': True, 'route': 'tool_assisted'}
+2026-04-27 13:20:26,963 INFO src.execution.model_client model_api_retrying | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions', 'attempt_index': 1, 'max_retries': 3, 'sleep_seconds': 2.0, 'reason': 'Model API connection failed: [WinError 10054] 远程主机强迫关闭了一个现有的连接。'}
+2026-04-27 13:20:32,465 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 13:20:32,468 INFO src.execution.recipe_compiler recipe_compiled | {'recipe_name': 'axis_range_recipe', 'step_count': 3, 'target_ref': 'axis(x)'}
+2026-04-27 13:20:32,468 INFO src.modules.evidence_agent evidence_planner_completed | {'route': 'tool_assisted', 'step_count': 3, 'recipe_count': 1, 'planning_mode': 'model', 'model_name': 'gpt-4o-2024-11-20'}
+2026-04-27 13:20:37,670 INFO src.tools.nemotron_bbox_tool nemotron_bbox_tool_completed | {'image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png', 'detection_count': 16, 'device': 'cpu'}
+D:\Anaconda\envs\agent\lib\site-packages\torch\utils\data\dataloader.py:775: UserWarning: 'pin_memory' argument is set as true but no accelerator is found, then device pinned memory won't be used.
+  super().__init__(loader)
+2026-04-27 13:20:49,054 INFO src.tools.ocr_from_bboxes_tool ocr_from_bboxes_tool_completed | {'output_json_path': 'output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_ocr_line_1.json', 'crops_dir': 'output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\ocr_crops_line_1', 'num_items': 16}
+2026-04-27 13:20:49,055 INFO src.tools.tool_runner tool_runner_completed | {'evidence_goal': 'Verify and correct the x-axis range and tick values to match the GT chart.', 'ocr_tool_history_path': 'output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_ocr_line_1.json', 'labeled_image_path': 'output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_labeled_line_1.png', 'detection_count': 16, 'ocr_item_count': 16}
+2026-04-27 13:20:49,056 INFO src.verification.tool_output_verifier tool_outputs_verified | {'count': 1}
+2026-04-27 13:20:55,454 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 13:21:07,718 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 13:21:07,754 INFO src.tools.axis_tool axis_tool_completed | {'image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png', 'axis': 'x', 'visible_tick_count': 3}
+2026-04-27 13:21:07,755 INFO src.verification.tool_output_verifier tool_outputs_verified | {'count': 1}
+2026-04-27 13:22:09,626 INFO src.execution.model_client model_api_retrying | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions', 'attempt_index': 1, 'max_retries': 3, 'sleep_seconds': 2.0, 'reason': 'Model API connection failed: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1017)'}
+2026-04-27 13:22:16,577 INFO src.execution.model_client model_api_completed | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions'}
+2026-04-27 13:22:16,581 INFO src.tools.axis_confirm_tool axis_confirm_tool_completed | {'axis': 'x', 'decision_mode': 'model', 'confirmed_axis_min': 0.0, 'confirmed_axis_max': 25.0}
+2026-04-27 13:22:16,582 INFO src.verification.tool_output_verifier tool_outputs_verified | {'count': 1}
+2026-04-27 13:22:16,585 INFO src.modules.evidence_agent tool_execution_loop_completed | {'step_count': 3, 'attempt_count': 4}
+2026-04-27 13:22:16,586 INFO src.modules.evidence_agent evidence_formatter_completed | {'record_count': 3}
+2026-04-27 13:22:16,590 INFO src.modules.evidence_agent evidence_agent_completed | {'plan_steps': 3, 'attempt_count': 4, 'evidence_count': 3, 'evidence_artifact_path': 'output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\evidence_line_1.json'}
+2026-04-27 13:22:22,638 INFO openai._base_client Retrying request to /chat/completions in 0.378665 seconds
+2026-04-27 13:23:03,821 INFO httpx HTTP Request: POST https://api.vectorengine.ai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 13:23:03,866 INFO src.modules.visual_judge visual_judge_completed | {'verdict': 'reject', 'should_repair': True, 'repair_target_count': 2, 'judge_mode': 'model'}
+2026-04-27 13:23:09,298 INFO openai._base_client Retrying request to /chat/completions in 0.404013 seconds
+2026-04-27 13:23:15,098 INFO openai._base_client Retrying request to /chat/completions in 0.984097 seconds
+2026-04-27 13:23:22,209 INFO httpx HTTP Request: POST https://api.vectorengine.ai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-04-27 13:23:22,221 INFO src.modules.code_repair code_repair_completed | {'repair_mode': 'model', 'repair_target_count': 2, 'new_code_length': 1030}
+2026-04-27 13:23:23,414 INFO src.execution.code_runner code_runner_completed | {'success': True, 'rendered_image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\direct_repair_round1_line_1.png', 'comparison_image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\comparison_repair_round1_line_1.png', 'return_code': 0}
+2026-04-27 13:23:23,415 INFO src.modules.post_repair_judge post_repair_judge_completed | {'passed': True}
+2026-04-27 13:23:23,415 INFO src.pipeline.controller pipeline_completed | {'post_repair_passed': True, 'triage_output_path': 'output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\triage_line_1.json', 'repaired_code_path': 'output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\repair_round1_line_1.py', 'repaired_rendered_image_path': 'D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\direct_repair_round1_line_1.png'}

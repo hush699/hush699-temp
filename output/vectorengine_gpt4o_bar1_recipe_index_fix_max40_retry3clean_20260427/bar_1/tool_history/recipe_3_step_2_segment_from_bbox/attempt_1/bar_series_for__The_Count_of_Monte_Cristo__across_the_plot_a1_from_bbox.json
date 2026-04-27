@@ -1,0 +1,30 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+  "model_type": "vit_b",
+  "checkpoint": "D:\\WORK\\agent\\loop\\hush699-temp\\src\\tools\\sam_checkpoints\\sam_vit_b_01ec64.pth",
+  "device": "cpu",
+  "input_box_xyxy_norm": [
+    0.368,
+    0.08,
+    0.688,
+    0.937
+  ],
+  "input_box_xyxy_pixel": [
+    305,
+    47,
+    570,
+    551
+  ],
+  "sam_mask_score": 0.834387481212616,
+  "mask_area_pixels": 20989,
+  "mask_bbox_pixel": {
+    "x0": 379,
+    "y0": 53,
+    "x1": 562,
+    "y1": 547
+  },
+  "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_retry3clean_20260427\\bar_1\\tool_history\\recipe_3_step_2_segment_from_bbox\\attempt_1\\bar_series_for__The_Count_of_Monte_Cristo__across_the_plot_a1_mask.png",
+  "bbox_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_retry3clean_20260427\\bar_1\\tool_history\\recipe_3_step_2_segment_from_bbox\\attempt_1\\bar_series_for__The_Count_of_Monte_Cristo__across_the_plot_a1_bbox_crop.png",
+  "masked_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_retry3clean_20260427\\bar_1\\tool_history\\recipe_3_step_2_segment_from_bbox\\attempt_1\\bar_series_for__The_Count_of_Monte_Cristo__across_the_plot_a1_masked_crop.png",
+  "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_retry3clean_20260427\\bar_1\\tool_history\\recipe_3_step_2_segment_from_bbox\\attempt_1\\bar_series_for__The_Count_of_Monte_Cristo__across_the_plot_a1_overlay.png"
+}

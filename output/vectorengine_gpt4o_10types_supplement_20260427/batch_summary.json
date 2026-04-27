@@ -1,0 +1,58 @@
+{
+  "dataset": "direct_600",
+  "experiment_name": "vectorengine_gpt4o_10types_supplement_20260427",
+  "requested_count": 6,
+  "executed_count": 6,
+  "success_count": 6,
+  "failed_count": 0,
+  "items": [
+    {
+      "image": "line_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_supplement_20260427\\line_1\\direct_line_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\line_1\\direct_line_1.png",
+      "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\line_1\\comparison_line_1.png",
+      "error": ""
+    },
+    {
+      "image": "pie_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_supplement_20260427\\pie_1\\direct_pie_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\pie_1\\direct_pie_1.png",
+      "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\pie_1\\comparison_pie_1.png",
+      "error": ""
+    },
+    {
+      "image": "scatter_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_supplement_20260427\\scatter_1\\direct_scatter_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\scatter_1\\direct_scatter_1.png",
+      "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\scatter_1\\comparison_scatter_1.png",
+      "error": ""
+    },
+    {
+      "image": "hist_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_supplement_20260427\\hist_1\\direct_hist_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\hist_1\\direct_hist_1.png",
+      "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\hist_1\\comparison_hist_1.png",
+      "error": ""
+    },
+    {
+      "image": "radar_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_supplement_20260427\\radar_1\\direct_radar_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\radar_1\\direct_radar_1.png",
+      "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\radar_1\\comparison_radar_1.png",
+      "error": ""
+    },
+    {
+      "image": "violin_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_supplement_20260427\\violin_1\\direct_violin_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_supplement_20260427\\violin_1\\direct_violin_1.png",
+      "comparison_image_path": "",
+      "error": ""
+    }
+  ]
+}

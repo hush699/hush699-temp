@@ -1,0 +1,30 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+  "model_type": "vit_b",
+  "checkpoint": "D:\\WORK\\agent\\loop\\hush699-temp\\src\\tools\\sam_checkpoints\\sam_vit_b_01ec64.pth",
+  "device": "cpu",
+  "input_box_xyxy_norm": [
+    0.08269671559333801,
+    0.08,
+    0.98,
+    0.9371707344055176
+  ],
+  "input_box_xyxy_pixel": [
+    68,
+    47,
+    811,
+    551
+  ],
+  "sam_mask_score": 0.9328398108482361,
+  "mask_area_pixels": 355232,
+  "mask_bbox_pixel": {
+    "x0": 74,
+    "y0": 14,
+    "x1": 803,
+    "y1": 547
+  },
+  "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_mask.png",
+  "bbox_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_bbox_crop.png",
+  "masked_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_masked_crop.png",
+  "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\\bar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\region_a1_overlay.png"
+}

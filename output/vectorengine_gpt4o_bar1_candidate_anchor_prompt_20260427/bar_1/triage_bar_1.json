@@ -1,0 +1,38 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the bars and legend markers in the generated chart do not match the GT chart.",
+  "evidence_goals": [
+    {
+      "target_ref": "upper-right blue legend marker for 'Notre-Dame de Paris'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'Notre-Dame de Paris' appears different between GT and generated chart.",
+      "priority": 1
+    },
+    {
+      "target_ref": "upper-right orange legend marker for 'Demi-Gods and Semi-Devils'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'Demi-Gods and Semi-Devils' appears different between GT and generated chart.",
+      "priority": 2
+    },
+    {
+      "target_ref": "upper-right beige legend marker for 'The Count of Monte Cristo'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'The Count of Monte Cristo' appears different between GT and generated chart.",
+      "priority": 3
+    },
+    {
+      "target_ref": "upper-right teal legend marker for 'Game of Thrones'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'Game of Thrones' appears different between GT and generated chart.",
+      "priority": 4
+    },
+    {
+      "target_ref": "upper-right dark blue legend marker for 'Attack on Titan'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'Attack on Titan' appears different between GT and generated chart.",
+      "priority": 5
+    }
+  ]
+}

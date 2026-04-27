@@ -1,0 +1,7 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "execution_failure",
+  "image_mode": "unknown",
+  "reason": "Generated chart code failed to render.",
+  "evidence_goals": []
+}

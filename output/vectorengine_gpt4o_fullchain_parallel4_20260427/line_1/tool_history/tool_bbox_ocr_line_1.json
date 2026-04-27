@@ -1,0 +1,1510 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png",
+  "detections_json": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\_tmp_tool_bbox_line_1.json",
+  "num_detections": 16,
+  "languages": [
+    "en"
+  ],
+  "items": [
+    {
+      "id": 0,
+      "label": "x_title",
+      "score": 0.8625600337982178,
+      "box": [
+        0.5126104950904846,
+        0.9572035074234009,
+        0.550615131855011,
+        0.9784272313117981
+      ],
+      "pixel_box": {
+        "left": 473,
+        "top": 672,
+        "right": 528,
+        "bottom": 702
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "SNR",
+        "confidence": 0.9999334460233197,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "SNR",
+            "confidence": 0.9999334460233197,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                47.0,
+                5.0
+              ],
+              [
+                47.0,
+                25.0
+              ],
+              [
+                9.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "000_x_title.png"
+    },
+    {
+      "id": 1,
+      "label": "y_title",
+      "score": 0.94292151927948,
+      "box": [
+        0.010530545376241207,
+        0.332266628742218,
+        0.029632432386279106,
+        0.6505858302116394
+      ],
+      "pixel_box": {
+        "left": 0,
+        "top": 227,
+        "right": 38,
+        "bottom": 471
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "Classification Accuracy %)",
+        "confidence": 0.9986628919195732,
+        "rotation_applied": 270,
+        "spans": [
+          {
+            "text": "Classification Accuracy",
+            "confidence": 0.9979388811291678,
+            "polygon": [
+              [
+                6.0,
+                6.0
+              ],
+              [
+                204.0,
+                6.0
+              ],
+              [
+                204.0,
+                31.0
+              ],
+              [
+                6.0,
+                31.0
+              ]
+            ]
+          },
+          {
+            "text": "%)",
+            "confidence": 0.9993869027099787,
+            "polygon": [
+              [
+                211.0,
+                9.0
+              ],
+              [
+                237.0,
+                9.0
+              ],
+              [
+                237.0,
+                29.0
+              ],
+              [
+                211.0,
+                29.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "001_y_title.png"
+    },
+    {
+      "id": 2,
+      "label": "xlabel",
+      "score": 0.8826839327812195,
+      "box": [
+        0.07581647485494614,
+        0.9253073930740356,
+        0.08649945259094238,
+        0.9461715221405029
+      ],
+      "pixel_box": {
+        "left": 62,
+        "top": 650,
+        "right": 91,
+        "bottom": 679
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "",
+        "confidence": 0.0,
+        "rotation_applied": 0,
+        "spans": []
+      },
+      "crop_file": "002_xlabel.png"
+    },
+    {
+      "id": 3,
+      "label": "xlabel",
+      "score": 0.9202449321746826,
+      "box": [
+        0.29564574360847473,
+        0.92410808801651,
+        0.3174002766609192,
+        0.9458785057067871
+      ],
+      "pixel_box": {
+        "left": 269,
+        "top": 649,
+        "right": 309,
+        "bottom": 679
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "10",
+        "confidence": 0.9999812868505445,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "10",
+            "confidence": 0.9999812868505445,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                33.0,
+                5.0
+              ],
+              [
+                33.0,
+                25.0
+              ],
+              [
+                9.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "003_xlabel.png"
+    },
+    {
+      "id": 4,
+      "label": "xlabel",
+      "score": 0.9380457401275635,
+      "box": [
+        0.5196201205253601,
+        0.9247084259986877,
+        0.5420815944671631,
+        0.9453946948051453
+      ],
+      "pixel_box": {
+        "left": 480,
+        "top": 649,
+        "right": 520,
+        "bottom": 678
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "15",
+        "confidence": 0.9999980612455189,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "15",
+            "confidence": 0.9999980612455189,
+            "polygon": [
+              [
+                7.0,
+                5.0
+              ],
+              [
+                33.0,
+                5.0
+              ],
+              [
+                33.0,
+                25.0
+              ],
+              [
+                7.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "004_xlabel.png"
+    },
+    {
+      "id": 5,
+      "label": "xlabel",
+      "score": 0.9216887950897217,
+      "box": [
+        0.7440387010574341,
+        0.9247435927391052,
+        0.767653226852417,
+        0.9458991885185242
+      ],
+      "pixel_box": {
+        "left": 691,
+        "top": 649,
+        "right": 733,
+        "bottom": 679
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "20",
+        "confidence": 0.9999942680334141,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "20",
+            "confidence": 0.9999942680334141,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                35.0,
+                5.0
+              ],
+              [
+                35.0,
+                25.0
+              ],
+              [
+                9.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "005_xlabel.png"
+    },
+    {
+      "id": 6,
+      "label": "ylabel",
+      "score": 0.8751973509788513,
+      "box": [
+        0.057272590696811676,
+        0.8995477557182312,
+        0.06931135803461075,
+        0.9202657341957092
+      ],
+      "pixel_box": {
+        "left": 44,
+        "top": 631,
+        "right": 75,
+        "bottom": 661
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "",
+        "confidence": 0.0,
+        "rotation_applied": 0,
+        "spans": []
+      },
+      "crop_file": "006_ylabel.png"
+    },
+    {
+      "id": 7,
+      "label": "ylabel",
+      "score": 0.9093053340911865,
+      "box": [
+        0.046441931277513504,
+        0.7320167422294617,
+        0.06929711997509003,
+        0.7528157830238342
+      ],
+      "pixel_box": {
+        "left": 34,
+        "top": 512,
+        "right": 75,
+        "bottom": 542
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "20",
+        "confidence": 0.999988873250124,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "20",
+            "confidence": 0.999988873250124,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                33.0,
+                5.0
+              ],
+              [
+                33.0,
+                25.0
+              ],
+              [
+                9.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "007_ylabel.png"
+    },
+    {
+      "id": 8,
+      "label": "ylabel",
+      "score": 0.9167575836181641,
+      "box": [
+        0.046810273081064224,
+        0.5644627809524536,
+        0.06892836093902588,
+        0.5854352712631226
+      ],
+      "pixel_box": {
+        "left": 34,
+        "top": 394,
+        "right": 75,
+        "bottom": 423
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "40",
+        "confidence": 0.9999935936850367,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "40",
+            "confidence": 0.9999935936850367,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                35.0,
+                5.0
+              ],
+              [
+                35.0,
+                25.0
+              ],
+              [
+                9.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "008_ylabel.png"
+    },
+    {
+      "id": 9,
+      "label": "ylabel",
+      "score": 0.9260317087173462,
+      "box": [
+        0.046662528067827225,
+        0.3966928720474243,
+        0.06933141499757767,
+        0.417857825756073
+      ],
+      "pixel_box": {
+        "left": 34,
+        "top": 274,
+        "right": 75,
+        "bottom": 304
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "60",
+        "confidence": 0.9647506512190922,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "60",
+            "confidence": 0.9647506512190922,
+            "polygon": [
+              [
+                11.0,
+                9.0
+              ],
+              [
+                33.0,
+                9.0
+              ],
+              [
+                33.0,
+                25.0
+              ],
+              [
+                11.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "009_ylabel.png"
+    },
+    {
+      "id": 10,
+      "label": "ylabel",
+      "score": 0.9234145879745483,
+      "box": [
+        0.046651363372802734,
+        0.22765062749385834,
+        0.06916029006242752,
+        0.24865974485874176
+      ],
+      "pixel_box": {
+        "left": 34,
+        "top": 154,
+        "right": 75,
+        "bottom": 184
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "80",
+        "confidence": 0.9999416692599544,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "80",
+            "confidence": 0.9999416692599544,
+            "polygon": [
+              [
+                11.0,
+                9.0
+              ],
+              [
+                33.0,
+                9.0
+              ],
+              [
+                33.0,
+                25.0
+              ],
+              [
+                11.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "010_ylabel.png"
+    },
+    {
+      "id": 11,
+      "label": "ylabel",
+      "score": 0.9409998059272766,
+      "box": [
+        0.035452984273433685,
+        0.060019925236701965,
+        0.06927741318941116,
+        0.08148209005594254
+      ],
+      "pixel_box": {
+        "left": 24,
+        "top": 35,
+        "right": 75,
+        "bottom": 65
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "100",
+        "confidence": 0.5961329936981201,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "100",
+            "confidence": 0.5961329936981201,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                45.0,
+                5.0
+              ],
+              [
+                45.0,
+                25.0
+              ],
+              [
+                9.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "011_ylabel.png"
+    },
+    {
+      "id": 12,
+      "label": "legend_label",
+      "score": 0.9409493207931519,
+      "box": [
+        0.1799895018339157,
+        0.02318241260945797,
+        0.2840096950531006,
+        0.04795414209365845
+      ],
+      "pixel_box": {
+        "left": 159,
+        "top": 9,
+        "right": 278,
+        "bottom": 41
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "JPEG+LDPC",
+        "confidence": 0.9963164958863184,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "JPEG+LDPC",
+            "confidence": 0.9963164958863184,
+            "polygon": [
+              [
+                6.0,
+                2.0
+              ],
+              [
+                112.0,
+                2.0
+              ],
+              [
+                112.0,
+                28.0
+              ],
+              [
+                6.0,
+                28.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "012_legend_label.png"
+    },
+    {
+      "id": 13,
+      "label": "legend_label",
+      "score": 0.9516749382019043,
+      "box": [
+        0.3682247996330261,
+        0.022759685292840004,
+        0.5445683598518372,
+        0.048981353640556335
+      ],
+      "pixel_box": {
+        "left": 336,
+        "top": 9,
+        "right": 524,
+        "bottom": 42
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "DEEPJSCC wlo ofdm",
+        "confidence": 0.7658611423047172,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "DEEPJSCC wlo ofdm",
+            "confidence": 0.7658611423047172,
+            "polygon": [
+              [
+                10.0,
+                2.0
+              ],
+              [
+                182.0,
+                2.0
+              ],
+              [
+                182.0,
+                28.0
+              ],
+              [
+                10.0,
+                28.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "013_legend_label.png"
+    },
+    {
+      "id": 14,
+      "label": "legend_label",
+      "score": 0.9551104307174683,
+      "box": [
+        0.6299802660942078,
+        0.022722741588950157,
+        0.7946262359619141,
+        0.048738062381744385
+      ],
+      "pixel_box": {
+        "left": 582,
+        "top": 9,
+        "right": 760,
+        "bottom": 42
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "DEEPJSCC wl ofdm",
+        "confidence": 0.8873808250549726,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "DEEPJSCC wl ofdm",
+            "confidence": 0.8873808250549726,
+            "polygon": [
+              [
+                10.0,
+                4.0
+              ],
+              [
+                170.0,
+                4.0
+              ],
+              [
+                170.0,
+                28.0
+              ],
+              [
+                10.0,
+                28.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "014_legend_label.png"
+    },
+    {
+      "id": 15,
+      "label": "legend_label",
+      "score": 0.941627562046051,
+      "box": [
+        0.8788504004478455,
+        0.023178786039352417,
+        0.9298145771026611,
+        0.04485796391963959
+      ],
+      "pixel_box": {
+        "left": 818,
+        "top": 9,
+        "right": 886,
+        "bottom": 39
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "OURS",
+        "confidence": 0.9969974756240845,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "OURS",
+            "confidence": 0.9969974756240845,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                61.0,
+                5.0
+              ],
+              [
+                61.0,
+                25.0
+              ],
+              [
+                9.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "015_legend_label.png"
+    }
+  ],
+  "grouped_by_label": {
+    "x_title": [
+      {
+        "id": 0,
+        "label": "x_title",
+        "score": 0.8625600337982178,
+        "box": [
+          0.5126104950904846,
+          0.9572035074234009,
+          0.550615131855011,
+          0.9784272313117981
+        ],
+        "pixel_box": {
+          "left": 473,
+          "top": 672,
+          "right": 528,
+          "bottom": 702
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "SNR",
+          "confidence": 0.9999334460233197,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "SNR",
+              "confidence": 0.9999334460233197,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  47.0,
+                  5.0
+                ],
+                [
+                  47.0,
+                  25.0
+                ],
+                [
+                  9.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "000_x_title.png"
+      }
+    ],
+    "y_title": [
+      {
+        "id": 1,
+        "label": "y_title",
+        "score": 0.94292151927948,
+        "box": [
+          0.010530545376241207,
+          0.332266628742218,
+          0.029632432386279106,
+          0.6505858302116394
+        ],
+        "pixel_box": {
+          "left": 0,
+          "top": 227,
+          "right": 38,
+          "bottom": 471
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "Classification Accuracy %)",
+          "confidence": 0.9986628919195732,
+          "rotation_applied": 270,
+          "spans": [
+            {
+              "text": "Classification Accuracy",
+              "confidence": 0.9979388811291678,
+              "polygon": [
+                [
+                  6.0,
+                  6.0
+                ],
+                [
+                  204.0,
+                  6.0
+                ],
+                [
+                  204.0,
+                  31.0
+                ],
+                [
+                  6.0,
+                  31.0
+                ]
+              ]
+            },
+            {
+              "text": "%)",
+              "confidence": 0.9993869027099787,
+              "polygon": [
+                [
+                  211.0,
+                  9.0
+                ],
+                [
+                  237.0,
+                  9.0
+                ],
+                [
+                  237.0,
+                  29.0
+                ],
+                [
+                  211.0,
+                  29.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "001_y_title.png"
+      }
+    ],
+    "xlabel": [
+      {
+        "id": 2,
+        "label": "xlabel",
+        "score": 0.8826839327812195,
+        "box": [
+          0.07581647485494614,
+          0.9253073930740356,
+          0.08649945259094238,
+          0.9461715221405029
+        ],
+        "pixel_box": {
+          "left": 62,
+          "top": 650,
+          "right": 91,
+          "bottom": 679
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "",
+          "confidence": 0.0,
+          "rotation_applied": 0,
+          "spans": []
+        },
+        "crop_file": "002_xlabel.png"
+      },
+      {
+        "id": 3,
+        "label": "xlabel",
+        "score": 0.9202449321746826,
+        "box": [
+          0.29564574360847473,
+          0.92410808801651,
+          0.3174002766609192,
+          0.9458785057067871
+        ],
+        "pixel_box": {
+          "left": 269,
+          "top": 649,
+          "right": 309,
+          "bottom": 679
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "10",
+          "confidence": 0.9999812868505445,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "10",
+              "confidence": 0.9999812868505445,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  33.0,
+                  5.0
+                ],
+                [
+                  33.0,
+                  25.0
+                ],
+                [
+                  9.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "003_xlabel.png"
+      },
+      {
+        "id": 4,
+        "label": "xlabel",
+        "score": 0.9380457401275635,
+        "box": [
+          0.5196201205253601,
+          0.9247084259986877,
+          0.5420815944671631,
+          0.9453946948051453
+        ],
+        "pixel_box": {
+          "left": 480,
+          "top": 649,
+          "right": 520,
+          "bottom": 678
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "15",
+          "confidence": 0.9999980612455189,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "15",
+              "confidence": 0.9999980612455189,
+              "polygon": [
+                [
+                  7.0,
+                  5.0
+                ],
+                [
+                  33.0,
+                  5.0
+                ],
+                [
+                  33.0,
+                  25.0
+                ],
+                [
+                  7.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "004_xlabel.png"
+      },
+      {
+        "id": 5,
+        "label": "xlabel",
+        "score": 0.9216887950897217,
+        "box": [
+          0.7440387010574341,
+          0.9247435927391052,
+          0.767653226852417,
+          0.9458991885185242
+        ],
+        "pixel_box": {
+          "left": 691,
+          "top": 649,
+          "right": 733,
+          "bottom": 679
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "20",
+          "confidence": 0.9999942680334141,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "20",
+              "confidence": 0.9999942680334141,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  35.0,
+                  5.0
+                ],
+                [
+                  35.0,
+                  25.0
+                ],
+                [
+                  9.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "005_xlabel.png"
+      }
+    ],
+    "ylabel": [
+      {
+        "id": 6,
+        "label": "ylabel",
+        "score": 0.8751973509788513,
+        "box": [
+          0.057272590696811676,
+          0.8995477557182312,
+          0.06931135803461075,
+          0.9202657341957092
+        ],
+        "pixel_box": {
+          "left": 44,
+          "top": 631,
+          "right": 75,
+          "bottom": 661
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "",
+          "confidence": 0.0,
+          "rotation_applied": 0,
+          "spans": []
+        },
+        "crop_file": "006_ylabel.png"
+      },
+      {
+        "id": 7,
+        "label": "ylabel",
+        "score": 0.9093053340911865,
+        "box": [
+          0.046441931277513504,
+          0.7320167422294617,
+          0.06929711997509003,
+          0.7528157830238342
+        ],
+        "pixel_box": {
+          "left": 34,
+          "top": 512,
+          "right": 75,
+          "bottom": 542
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "20",
+          "confidence": 0.999988873250124,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "20",
+              "confidence": 0.999988873250124,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  33.0,
+                  5.0
+                ],
+                [
+                  33.0,
+                  25.0
+                ],
+                [
+                  9.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "007_ylabel.png"
+      },
+      {
+        "id": 8,
+        "label": "ylabel",
+        "score": 0.9167575836181641,
+        "box": [
+          0.046810273081064224,
+          0.5644627809524536,
+          0.06892836093902588,
+          0.5854352712631226
+        ],
+        "pixel_box": {
+          "left": 34,
+          "top": 394,
+          "right": 75,
+          "bottom": 423
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "40",
+          "confidence": 0.9999935936850367,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "40",
+              "confidence": 0.9999935936850367,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  35.0,
+                  5.0
+                ],
+                [
+                  35.0,
+                  25.0
+                ],
+                [
+                  9.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "008_ylabel.png"
+      },
+      {
+        "id": 9,
+        "label": "ylabel",
+        "score": 0.9260317087173462,
+        "box": [
+          0.046662528067827225,
+          0.3966928720474243,
+          0.06933141499757767,
+          0.417857825756073
+        ],
+        "pixel_box": {
+          "left": 34,
+          "top": 274,
+          "right": 75,
+          "bottom": 304
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "60",
+          "confidence": 0.9647506512190922,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "60",
+              "confidence": 0.9647506512190922,
+              "polygon": [
+                [
+                  11.0,
+                  9.0
+                ],
+                [
+                  33.0,
+                  9.0
+                ],
+                [
+                  33.0,
+                  25.0
+                ],
+                [
+                  11.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "009_ylabel.png"
+      },
+      {
+        "id": 10,
+        "label": "ylabel",
+        "score": 0.9234145879745483,
+        "box": [
+          0.046651363372802734,
+          0.22765062749385834,
+          0.06916029006242752,
+          0.24865974485874176
+        ],
+        "pixel_box": {
+          "left": 34,
+          "top": 154,
+          "right": 75,
+          "bottom": 184
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "80",
+          "confidence": 0.9999416692599544,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "80",
+              "confidence": 0.9999416692599544,
+              "polygon": [
+                [
+                  11.0,
+                  9.0
+                ],
+                [
+                  33.0,
+                  9.0
+                ],
+                [
+                  33.0,
+                  25.0
+                ],
+                [
+                  11.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "010_ylabel.png"
+      },
+      {
+        "id": 11,
+        "label": "ylabel",
+        "score": 0.9409998059272766,
+        "box": [
+          0.035452984273433685,
+          0.060019925236701965,
+          0.06927741318941116,
+          0.08148209005594254
+        ],
+        "pixel_box": {
+          "left": 24,
+          "top": 35,
+          "right": 75,
+          "bottom": 65
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "100",
+          "confidence": 0.5961329936981201,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "100",
+              "confidence": 0.5961329936981201,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  45.0,
+                  5.0
+                ],
+                [
+                  45.0,
+                  25.0
+                ],
+                [
+                  9.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "011_ylabel.png"
+      }
+    ],
+    "legend_label": [
+      {
+        "id": 12,
+        "label": "legend_label",
+        "score": 0.9409493207931519,
+        "box": [
+          0.1799895018339157,
+          0.02318241260945797,
+          0.2840096950531006,
+          0.04795414209365845
+        ],
+        "pixel_box": {
+          "left": 159,
+          "top": 9,
+          "right": 278,
+          "bottom": 41
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "JPEG+LDPC",
+          "confidence": 0.9963164958863184,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "JPEG+LDPC",
+              "confidence": 0.9963164958863184,
+              "polygon": [
+                [
+                  6.0,
+                  2.0
+                ],
+                [
+                  112.0,
+                  2.0
+                ],
+                [
+                  112.0,
+                  28.0
+                ],
+                [
+                  6.0,
+                  28.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "012_legend_label.png"
+      },
+      {
+        "id": 13,
+        "label": "legend_label",
+        "score": 0.9516749382019043,
+        "box": [
+          0.3682247996330261,
+          0.022759685292840004,
+          0.5445683598518372,
+          0.048981353640556335
+        ],
+        "pixel_box": {
+          "left": 336,
+          "top": 9,
+          "right": 524,
+          "bottom": 42
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "DEEPJSCC wlo ofdm",
+          "confidence": 0.7658611423047172,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "DEEPJSCC wlo ofdm",
+              "confidence": 0.7658611423047172,
+              "polygon": [
+                [
+                  10.0,
+                  2.0
+                ],
+                [
+                  182.0,
+                  2.0
+                ],
+                [
+                  182.0,
+                  28.0
+                ],
+                [
+                  10.0,
+                  28.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "013_legend_label.png"
+      },
+      {
+        "id": 14,
+        "label": "legend_label",
+        "score": 0.9551104307174683,
+        "box": [
+          0.6299802660942078,
+          0.022722741588950157,
+          0.7946262359619141,
+          0.048738062381744385
+        ],
+        "pixel_box": {
+          "left": 582,
+          "top": 9,
+          "right": 760,
+          "bottom": 42
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "DEEPJSCC wl ofdm",
+          "confidence": 0.8873808250549726,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "DEEPJSCC wl ofdm",
+              "confidence": 0.8873808250549726,
+              "polygon": [
+                [
+                  10.0,
+                  4.0
+                ],
+                [
+                  170.0,
+                  4.0
+                ],
+                [
+                  170.0,
+                  28.0
+                ],
+                [
+                  10.0,
+                  28.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "014_legend_label.png"
+      },
+      {
+        "id": 15,
+        "label": "legend_label",
+        "score": 0.941627562046051,
+        "box": [
+          0.8788504004478455,
+          0.023178786039352417,
+          0.9298145771026611,
+          0.04485796391963959
+        ],
+        "pixel_box": {
+          "left": 818,
+          "top": 9,
+          "right": 886,
+          "bottom": 39
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "OURS",
+          "confidence": 0.9969974756240845,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "OURS",
+              "confidence": 0.9969974756240845,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  61.0,
+                  5.0
+                ],
+                [
+                  61.0,
+                  25.0
+                ],
+                [
+                  9.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "015_legend_label.png"
+      }
+    ]
+  }
+}

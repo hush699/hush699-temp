@@ -1,0 +1,44 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color and axis mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the bars and legend items differ between the GT and generated chart, and the x-axis labels and ranges are inconsistent.",
+  "evidence_goals": [
+    {
+      "target_ref": "bar series for 'Notre-Dame de Paris' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the 'Notre-Dame de Paris' bar series appears different between GT and generated chart.",
+      "priority": 1
+    },
+    {
+      "target_ref": "bar series for 'Demi-Gods and Semi-Devils' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the 'Demi-Gods and Semi-Devils' bar series appears different between GT and generated chart.",
+      "priority": 2
+    },
+    {
+      "target_ref": "bar series for 'The Count of Monte Cristo' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the 'The Count of Monte Cristo' bar series appears different between GT and generated chart.",
+      "priority": 3
+    },
+    {
+      "target_ref": "bar series for 'Game of Thrones' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the 'Game of Thrones' bar series appears different between GT and generated chart.",
+      "priority": 4
+    },
+    {
+      "target_ref": "bar series for 'Attack on Titan' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the 'Attack on Titan' bar series appears different between GT and generated chart.",
+      "priority": 5
+    },
+    {
+      "target_ref": "x-axis labels and range",
+      "evidence_type": "Axis Evidence",
+      "reason": "The x-axis labels and range differ between GT and generated chart, requiring verification.",
+      "priority": 6
+    }
+  ]
+}

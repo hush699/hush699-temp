@@ -40,6 +40,8 @@ class CodeGenerator:
                 base_url=config.base_url,
                 timeout_seconds=config.timeout_seconds,
                 default_headers=config.default_headers,
+                max_retries=config.max_retries,
+                retry_backoff_seconds=config.retry_backoff_seconds,
             )
             self.model_name = config.model_name
             self.temperature = config.temperature

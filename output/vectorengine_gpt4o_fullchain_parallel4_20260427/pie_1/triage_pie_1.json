@@ -1,0 +1,14 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the pie chart segments in the generated chart do not match the GT chart, even though the percentages and segment positions are correct.",
+  "evidence_goals": [
+    {
+      "target_ref": "Each pie segment in GT",
+      "evidence_type": "Color Evidence",
+      "reason": "To extract the correct colors from the GT chart for comparison and potential repair.",
+      "priority": 1
+    }
+  ]
+}

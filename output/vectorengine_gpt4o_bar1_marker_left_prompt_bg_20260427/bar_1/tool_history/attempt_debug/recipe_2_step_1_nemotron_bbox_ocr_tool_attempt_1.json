@@ -1,0 +1,36 @@
+{
+  "step_id": "recipe_2_step_1_nemotron_bbox_ocr_tool",
+  "tool_name": "nemotron_bbox_ocr_tool",
+  "attempt_index": 1,
+  "decision_mode": "local_preparation",
+  "decision_why": "preparation_tool_is_executed_locally_without_model",
+  "raw_model_response": "",
+  "raw_model_tool_args": {
+    "evidence_goal": "Verify color consistency of the light blue legend marker for 'Demi-Gods and Semi-Devils' between GT and Generated charts.",
+    "case_dir": "output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1",
+    "png_stem": "bar_1",
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\direct_bar_1.png"
+  },
+  "effective_tool_args": {
+    "evidence_goal": "Verify color consistency of the light blue legend marker for 'Demi-Gods and Semi-Devils' between GT and Generated charts.",
+    "case_dir": "output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1",
+    "png_stem": "bar_1",
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\direct_bar_1.png"
+  },
+  "tool_outputs": [
+    {
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "payload": "{\"tool_history_path\": \"output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\tool_bbox_ocr_bar_1.json\", \"labeled_image_path\": \"output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\tool_bbox_labeled_bar_1.png\", \"ocr_tool_history_path\": \"output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\tool_bbox_ocr_bar_1.json\", \"ocr_crops_dir\": \"output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\ocr_crops_bar_1\", \"num_detections\": 18, \"num_ocr_items\": 18}"
+    }
+  ],
+  "verified_outputs": [
+    {
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "payload": "{\"tool_history_path\": \"output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\tool_bbox_ocr_bar_1.json\", \"labeled_image_path\": \"output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\tool_bbox_labeled_bar_1.png\", \"ocr_tool_history_path\": \"output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\tool_bbox_ocr_bar_1.json\", \"ocr_crops_dir\": \"output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\ocr_crops_bar_1\", \"num_detections\": 18, \"num_ocr_items\": 18}",
+      "verifier_note": "verified_bbox_ocr_payload"
+    }
+  ],
+  "error": ""
+}

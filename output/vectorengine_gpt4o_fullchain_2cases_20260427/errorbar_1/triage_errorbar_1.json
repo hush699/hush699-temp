@@ -1,0 +1,7 @@
+{
+  "route": "judge_only",
+  "suspected_failure_type": "minor alignment or formatting mismatch",
+  "image_mode": "unknown",
+  "reason": "The generated chart appears visually similar to the GT chart, with no major discrepancies in data values, colors, or axis ranges. Minor formatting differences may exist but do not require tool-assisted evidence.",
+  "evidence_goals": []
+}

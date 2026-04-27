@@ -619,6 +619,7 @@ class EvidenceToolExecutionLoop:
         self.logger = get_logger(__name__)
         self.preparation_tools = {"nemotron_bbox_ocr_tool", "axis_confirm_tool"}
         self._active_recipe_items_by_name: dict[str, RecipePlanItem] = {}
+        self._active_recipe_items_by_index: list[RecipePlanItem] = []
 
     def run(
         self,
@@ -629,6 +630,7 @@ class EvidenceToolExecutionLoop:
     ) -> list[ToolExecutionAttempt]:
         """Execute steps in order and record attempts."""
         attempts: list[ToolExecutionAttempt] = []
+        self._active_recipe_items_by_index = list(plan.recipes)
         self._active_recipe_items_by_name = {
             item.name: item
             for item in plan.recipes
@@ -1349,13 +1351,15 @@ class EvidenceToolExecutionLoop:
             norm_box = [self._clamp_norm(value) for value in box_norm]
             text = self._extract_ocr_text(raw)
             canonical_label = self._normalize_text_component_label(str(raw.get("label", "")))
-            candidate_bboxes.append(
-                {
-                    "box_norm": norm_box,
-                    "text": text[:80],
-                }
-            )
-            compact = {"box_norm": norm_box, "text": text[:80]}
+            compact = {
+                "id": raw.get("id", ""),
+                "label": str(raw.get("label", "")).strip(),
+                "box_norm": norm_box,
+                "text": text[:80],
+                "orientation": str(raw.get("orientation", "")).strip(),
+                "score": float(raw.get("score", 0.0) or 0.0),
+            }
+            candidate_bboxes.append(compact)
             if canonical_label in {"legend_label", "legend_title"}:
                 legend_bboxes.append(compact)
             elif canonical_label == "x_axis_label":
@@ -2139,10 +2143,27 @@ class EvidenceToolExecutionLoop:
 
     def _resolve_step_recipe_item(self, step: EvidencePlanStep) -> RecipePlanItem | None:
         """Resolve recipe metadata for one step using active plan recipe map."""
+        recipe_index = self._parse_step_recipe_index(step.step_id)
+        if (
+            recipe_index is not None
+            and 1 <= recipe_index <= len(self._active_recipe_items_by_index)
+        ):
+            return self._active_recipe_items_by_index[recipe_index - 1]
         recipe_name = str(step.recipe_name or "").strip()
         if not recipe_name:
             return None
         return self._active_recipe_items_by_name.get(recipe_name)
+
+    @staticmethod
+    def _parse_step_recipe_index(step_id: str) -> int | None:
+        """Extract the 1-based recipe index from step ids like `recipe_2_step_1_tool`."""
+        parts = str(step_id or "").split("_")
+        if len(parts) < 2 or parts[0] != "recipe":
+            return None
+        try:
+            return int(parts[1])
+        except ValueError:
+            return None
 
     def _resolve_step_recipe_goal(self, step: EvidencePlanStep, default_goal: str) -> str:
         """Resolve per-step recipe goal with fallback to provided default goal."""

@@ -1,0 +1,592 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+  "detections_json": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\_tmp_tool_bbox_pie_1.json",
+  "num_detections": 6,
+  "languages": [
+    "en"
+  ],
+  "items": [
+    {
+      "id": 0,
+      "label": "mark_label",
+      "score": 0.8372054696083069,
+      "box": [
+        0.19293716549873352,
+        0.5528275370597839,
+        0.28420841693878174,
+        0.5774692893028259
+      ],
+      "pixel_box": {
+        "left": 107,
+        "top": 319,
+        "right": 174,
+        "bottom": 346
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "30.5%",
+        "confidence": 0.72848256014715,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "30.5%",
+            "confidence": 0.72848256014715,
+            "polygon": [
+              [
+                7.0,
+                5.0
+              ],
+              [
+                63.0,
+                5.0
+              ],
+              [
+                63.0,
+                23.0
+              ],
+              [
+                7.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "000_mark_label.png"
+    },
+    {
+      "id": 1,
+      "label": "value_label",
+      "score": 0.9493886232376099,
+      "box": [
+        0.38743290305137634,
+        0.2222573459148407,
+        0.4768189489841461,
+        0.24774278700351715
+      ],
+      "pixel_box": {
+        "left": 221,
+        "top": 125,
+        "right": 287,
+        "bottom": 152
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "10.6%",
+        "confidence": 0.9949605135363209,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "10.6%",
+            "confidence": 0.9949605135363209,
+            "polygon": [
+              [
+                5.0,
+                3.0
+              ],
+              [
+                63.0,
+                3.0
+              ],
+              [
+                63.0,
+                23.0
+              ],
+              [
+                5.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "001_value_label.png"
+    },
+    {
+      "id": 2,
+      "label": "value_label",
+      "score": 0.9585830569267273,
+      "box": [
+        0.5665940642356873,
+        0.2386845201253891,
+        0.6565349102020264,
+        0.2646755278110504
+      ],
+      "pixel_box": {
+        "left": 327,
+        "top": 134,
+        "right": 392,
+        "bottom": 162
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "11.3%",
+        "confidence": 0.9876958814348552,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "11.3%",
+            "confidence": 0.9876958814348552,
+            "polygon": [
+              [
+                5.0,
+                5.0
+              ],
+              [
+                61.0,
+                5.0
+              ],
+              [
+                61.0,
+                25.0
+              ],
+              [
+                5.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "002_value_label.png"
+    },
+    {
+      "id": 3,
+      "label": "value_label",
+      "score": 0.9563397765159607,
+      "box": [
+        0.2822660207748413,
+        0.28182873129844666,
+        0.356423020362854,
+        0.30733343958854675
+      ],
+      "pixel_box": {
+        "left": 160,
+        "top": 160,
+        "right": 216,
+        "bottom": 187
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "4.6%",
+        "confidence": 0.9992424845695496,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "4.6%",
+            "confidence": 0.9992424845695496,
+            "polygon": [
+              [
+                7.0,
+                5.0
+              ],
+              [
+                51.0,
+                5.0
+              ],
+              [
+                51.0,
+                23.0
+              ],
+              [
+                7.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "003_value_label.png"
+    },
+    {
+      "id": 4,
+      "label": "value_label",
+      "score": 0.9623625874519348,
+      "box": [
+        0.7063986659049988,
+        0.3868979513645172,
+        0.7947725653648376,
+        0.41273632645606995
+      ],
+      "pixel_box": {
+        "left": 409,
+        "top": 221,
+        "right": 474,
+        "bottom": 249
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "13.2%",
+        "confidence": 0.843428200054126,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "13.2%",
+            "confidence": 0.843428200054126,
+            "polygon": [
+              [
+                5.0,
+                5.0
+              ],
+              [
+                61.0,
+                5.0
+              ],
+              [
+                61.0,
+                25.0
+              ],
+              [
+                5.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "004_value_label.png"
+    },
+    {
+      "id": 5,
+      "label": "value_label",
+      "score": 0.8123506307601929,
+      "box": [
+        0.5993780493736267,
+        0.7072603702545166,
+        0.6902830004692078,
+        0.731907844543457
+      ],
+      "pixel_box": {
+        "left": 346,
+        "top": 410,
+        "right": 412,
+        "bottom": 436
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "29.8%",
+        "confidence": 0.9735543572588243,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "29.8%",
+            "confidence": 0.9735543572588243,
+            "polygon": [
+              [
+                7.0,
+                3.0
+              ],
+              [
+                63.0,
+                3.0
+              ],
+              [
+                63.0,
+                23.0
+              ],
+              [
+                7.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "005_value_label.png"
+    }
+  ],
+  "grouped_by_label": {
+    "mark_label": [
+      {
+        "id": 0,
+        "label": "mark_label",
+        "score": 0.8372054696083069,
+        "box": [
+          0.19293716549873352,
+          0.5528275370597839,
+          0.28420841693878174,
+          0.5774692893028259
+        ],
+        "pixel_box": {
+          "left": 107,
+          "top": 319,
+          "right": 174,
+          "bottom": 346
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "30.5%",
+          "confidence": 0.72848256014715,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "30.5%",
+              "confidence": 0.72848256014715,
+              "polygon": [
+                [
+                  7.0,
+                  5.0
+                ],
+                [
+                  63.0,
+                  5.0
+                ],
+                [
+                  63.0,
+                  23.0
+                ],
+                [
+                  7.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "000_mark_label.png"
+      }
+    ],
+    "value_label": [
+      {
+        "id": 1,
+        "label": "value_label",
+        "score": 0.9493886232376099,
+        "box": [
+          0.38743290305137634,
+          0.2222573459148407,
+          0.4768189489841461,
+          0.24774278700351715
+        ],
+        "pixel_box": {
+          "left": 221,
+          "top": 125,
+          "right": 287,
+          "bottom": 152
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "10.6%",
+          "confidence": 0.9949605135363209,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "10.6%",
+              "confidence": 0.9949605135363209,
+              "polygon": [
+                [
+                  5.0,
+                  3.0
+                ],
+                [
+                  63.0,
+                  3.0
+                ],
+                [
+                  63.0,
+                  23.0
+                ],
+                [
+                  5.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "001_value_label.png"
+      },
+      {
+        "id": 2,
+        "label": "value_label",
+        "score": 0.9585830569267273,
+        "box": [
+          0.5665940642356873,
+          0.2386845201253891,
+          0.6565349102020264,
+          0.2646755278110504
+        ],
+        "pixel_box": {
+          "left": 327,
+          "top": 134,
+          "right": 392,
+          "bottom": 162
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "11.3%",
+          "confidence": 0.9876958814348552,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "11.3%",
+              "confidence": 0.9876958814348552,
+              "polygon": [
+                [
+                  5.0,
+                  5.0
+                ],
+                [
+                  61.0,
+                  5.0
+                ],
+                [
+                  61.0,
+                  25.0
+                ],
+                [
+                  5.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "002_value_label.png"
+      },
+      {
+        "id": 3,
+        "label": "value_label",
+        "score": 0.9563397765159607,
+        "box": [
+          0.2822660207748413,
+          0.28182873129844666,
+          0.356423020362854,
+          0.30733343958854675
+        ],
+        "pixel_box": {
+          "left": 160,
+          "top": 160,
+          "right": 216,
+          "bottom": 187
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "4.6%",
+          "confidence": 0.9992424845695496,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "4.6%",
+              "confidence": 0.9992424845695496,
+              "polygon": [
+                [
+                  7.0,
+                  5.0
+                ],
+                [
+                  51.0,
+                  5.0
+                ],
+                [
+                  51.0,
+                  23.0
+                ],
+                [
+                  7.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "003_value_label.png"
+      },
+      {
+        "id": 4,
+        "label": "value_label",
+        "score": 0.9623625874519348,
+        "box": [
+          0.7063986659049988,
+          0.3868979513645172,
+          0.7947725653648376,
+          0.41273632645606995
+        ],
+        "pixel_box": {
+          "left": 409,
+          "top": 221,
+          "right": 474,
+          "bottom": 249
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "13.2%",
+          "confidence": 0.843428200054126,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "13.2%",
+              "confidence": 0.843428200054126,
+              "polygon": [
+                [
+                  5.0,
+                  5.0
+                ],
+                [
+                  61.0,
+                  5.0
+                ],
+                [
+                  61.0,
+                  25.0
+                ],
+                [
+                  5.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "004_value_label.png"
+      },
+      {
+        "id": 5,
+        "label": "value_label",
+        "score": 0.8123506307601929,
+        "box": [
+          0.5993780493736267,
+          0.7072603702545166,
+          0.6902830004692078,
+          0.731907844543457
+        ],
+        "pixel_box": {
+          "left": 346,
+          "top": 410,
+          "right": 412,
+          "bottom": 436
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "29.8%",
+          "confidence": 0.9735543572588243,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "29.8%",
+              "confidence": 0.9735543572588243,
+              "polygon": [
+                [
+                  7.0,
+                  3.0
+                ],
+                [
+                  63.0,
+                  3.0
+                ],
+                [
+                  63.0,
+                  23.0
+                ],
+                [
+                  7.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "005_value_label.png"
+      }
+    ]
+  }
+}

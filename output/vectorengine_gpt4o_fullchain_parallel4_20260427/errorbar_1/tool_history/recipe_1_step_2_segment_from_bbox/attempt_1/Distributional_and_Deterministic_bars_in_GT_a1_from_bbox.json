@@ -1,0 +1,30 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\errorbar_1.png",
+  "model_type": "vit_b",
+  "checkpoint": "D:\\WORK\\agent\\loop\\hush699-temp\\src\\tools\\sam_checkpoints\\sam_vit_b_01ec64.pth",
+  "device": "cpu",
+  "input_box_xyxy_norm": [
+    0.22428378462791443,
+    0.826553463935852,
+    0.38125911355018616,
+    0.9134625792503357
+  ],
+  "input_box_xyxy_pixel": [
+    159,
+    387,
+    270,
+    428
+  ],
+  "sam_mask_score": 0.9314514398574829,
+  "mask_area_pixels": 4184,
+  "mask_bbox_pixel": {
+    "x0": 156,
+    "y0": 388,
+    "x1": 270,
+    "y1": 428
+  },
+  "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\errorbar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Distributional_and_Deterministic_bars_in_GT_a1_mask.png",
+  "bbox_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\errorbar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Distributional_and_Deterministic_bars_in_GT_a1_bbox_crop.png",
+  "masked_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\errorbar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Distributional_and_Deterministic_bars_in_GT_a1_masked_crop.png",
+  "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\errorbar_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Distributional_and_Deterministic_bars_in_GT_a1_overlay.png"
+}

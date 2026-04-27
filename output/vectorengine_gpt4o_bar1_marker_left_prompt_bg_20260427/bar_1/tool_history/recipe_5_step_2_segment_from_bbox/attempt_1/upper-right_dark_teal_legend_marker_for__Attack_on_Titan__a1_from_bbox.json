@@ -1,0 +1,30 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+  "model_type": "vit_b",
+  "checkpoint": "D:\\WORK\\agent\\loop\\hush699-temp\\src\\tools\\sam_checkpoints\\sam_vit_b_01ec64.pth",
+  "device": "cpu",
+  "input_box_xyxy_norm": [
+    0.6485947179794312,
+    0.20888392627239227,
+    0.6685947179794312,
+    0.23449774086475372
+  ],
+  "input_box_xyxy_pixel": [
+    537,
+    123,
+    554,
+    138
+  ],
+  "sam_mask_score": 0.7309301495552063,
+  "mask_area_pixels": 233,
+  "mask_bbox_pixel": {
+    "x0": 536,
+    "y0": 124,
+    "x1": 555,
+    "y1": 138
+  },
+  "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_5_step_2_segment_from_bbox\\attempt_1\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_mask.png",
+  "bbox_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_5_step_2_segment_from_bbox\\attempt_1\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_bbox_crop.png",
+  "masked_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_5_step_2_segment_from_bbox\\attempt_1\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_masked_crop.png",
+  "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_5_step_2_segment_from_bbox\\attempt_1\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_overlay.png"
+}

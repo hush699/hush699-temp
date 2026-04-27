@@ -1,0 +1,7 @@
+{
+  "route": "judge_only",
+  "suspected_failure_type": "minor visual mismatch",
+  "image_mode": "unknown",
+  "reason": "The generated chart appears visually similar to the GT chart, with correct error bars, labels, and colors. No major inconsistencies are evident that require tool-assisted evidence.",
+  "evidence_goals": []
+}

@@ -1,0 +1,683 @@
+{
+  "evidence_goal": "To verify and correct the x-axis range and tick values to match the GT chart.",
+  "triage_route": "tool_assisted",
+  "triage_reason": "The x-axis range in the generated chart differs from the GT chart, causing inconsistency in the displayed values.",
+  "issue_summary": "The x-axis range in the generated chart differs from the GT chart, causing inconsistency in the displayed values.",
+  "triage_artifact_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\triage_line_1.json",
+  "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png",
+  "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\direct_line_1.png",
+  "round_index": 1,
+  "max_rounds": 1,
+  "image_context": {
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\direct_line_1.png",
+    "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\comparison_line_1.png"
+  },
+  "planning_constraints": {
+    "max_steps": 6,
+    "max_attempts_per_step": 2,
+    "allow_segmentation": true
+  },
+  "plan": {
+    "recipes": [
+      {
+        "name": "axis_range_recipe",
+        "target_ref": "axis(x)",
+        "goal": "Verify and correct the x-axis range and tick values to match the GT chart."
+      }
+    ],
+    "steps": [
+      {
+        "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+        "target_ref": "global",
+        "requires_grounding": false,
+        "recipe_name": "axis_range_recipe"
+      },
+      {
+        "step_id": "recipe_1_step_2_axis_tool",
+        "tool_name": "axis_tool",
+        "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+        "target_ref": "axis(x)",
+        "requires_grounding": false,
+        "recipe_name": "axis_range_recipe"
+      },
+      {
+        "step_id": "recipe_1_step_3_axis_confirm_tool",
+        "tool_name": "axis_confirm_tool",
+        "purpose": "Confirm final axis start/end from axis guided image and numeric probe context.",
+        "target_ref": "axis(x)",
+        "requires_grounding": false,
+        "recipe_name": "axis_range_recipe"
+      }
+    ]
+  },
+  "step_attempts": [
+    {
+      "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_bbox_ocr_payload",
+      "payload": "{\"tool_history_path\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\\\\tool_history\\\\tool_bbox_ocr_line_1.json\", \"labeled_image_path\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\\\\tool_history\\\\tool_bbox_labeled_line_1.png\", \"ocr_tool_history_path\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\\\\tool_history\\\\tool_bbox_ocr_line_1.json\", \"ocr_crops_dir\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\\\\tool_history\\\\ocr_crops_line_1\", \"num_detections\": 16, \"num_ocr_items\": 16}",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_ocr_line_1.json",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_labeled_line_1.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_ocr_line_1.json",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\ocr_crops_line_1",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\attempt_debug\\recipe_1_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "local_preparation",
+      "decision_why": "preparation_tool_is_executed_locally_without_model",
+      "decision_tool_name": "nemotron_bbox_ocr_tool",
+      "decision_tool_args": {
+        "evidence_goal": "Verify and correct the x-axis range and tick values to match the GT chart.",
+        "case_dir": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1",
+        "png_stem": "line_1",
+        "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png",
+        "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\direct_line_1.png"
+      },
+      "decision_raw_response": "",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "step_id": "recipe_1_step_2_axis_tool",
+      "tool_name": "axis_tool",
+      "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "attempt_index": 1,
+      "accepted": false,
+      "verifier_note": "tool_execution_error",
+      "payload": "",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\attempt_debug\\recipe_1_step_2_axis_tool_attempt_1.json"
+      ],
+      "error": "axis_tool missing required model arg: axis",
+      "decision_mode": "model",
+      "decision_why": "The x-axis appears to range from 5 to 20 with visible ticks at intervals of 5. Probe values include points slightly outside this range (0 and 25) to confirm boundaries.",
+      "decision_tool_name": "axis_tool",
+      "decision_tool_args": {
+        "target_ref": "axis(x)",
+        "target_role": "range_estimation",
+        "probe_values": [
+          0,
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"target_ref\": \"axis(x)\",\n    \"target_role\": \"range_estimation\",\n    \"probe_values\": [0, 5, 10, 15, 20, 25]\n  },\n  \"why\": \"The x-axis appears to range from 5 to 20 with visible ticks at intervals of 5. Probe values include points slightly outside this range (0 and 25) to confirm boundaries.\"\n}",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "step_id": "recipe_1_step_2_axis_tool",
+      "tool_name": "axis_tool",
+      "purpose": "Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "attempt_index": 2,
+      "accepted": true,
+      "verifier_note": "verified_axis_payload",
+      "payload": "{\"image_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\data\\\\direct_600\\\\line_1.png\", \"axis\": \"x\", \"target_role\": \"range_estimation\", \"visible_ticks\": [10.0, 15.0, 20.0], \"tick_step\": 5.0, \"tick_items\": [{\"value\": 10.0, \"ocr_text\": \"10\", \"pixel_box\": {\"left\": 269.0, \"top\": 649.0, \"right\": 309.0, \"bottom\": 679.0}, \"center_x\": 289.0, \"center_y\": 664.0}, {\"value\": 15.0, \"ocr_text\": \"15\", \"pixel_box\": {\"left\": 480.0, \"top\": 649.0, \"right\": 520.0, \"bottom\": 678.0}, \"center_x\": 500.0, \"center_y\": 663.5}, {\"value\": 20.0, \"ocr_text\": \"20\", \"pixel_box\": {\"left\": 691.0, \"top\": 649.0, \"right\": 733.0, \"bottom\": 679.0}, \"center_x\": 712.0, \"center_y\": 664.0}], \"estimated_axis_min\": 5.0, \"estimated_axis_max\": 25.0, \"suggested_axis_range\": [5.0, 25.0], \"suggested_axis_code\": \"ax.set_xlim(5, 25)\", \"estimation_note\": \"estimated_from_visible_ticks\", \"probe_values\": [0.0, 5.0, 10.0, 15.0, 20.0, 25.0], \"probe_points\": [{\"value\": 0.0, \"axis_pixel\": -134.0, \"crop_pixel\": {\"x\": 0.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"left_of_lowest_visible_tick\"}, {\"value\": 5.0, \"axis_pixel\": 77.5, \"crop_pixel\": {\"x\": 0.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"left_of_lowest_visible_tick\"}, {\"value\": 10.0, \"axis_pixel\": 289.0, \"crop_pixel\": {\"x\": 40.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"inside\"}, {\"value\": 15.0, \"axis_pixel\": 500.0, \"crop_pixel\": {\"x\": 251.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"inside\"}, {\"value\": 20.0, \"axis_pixel\": 712.0, \"crop_pixel\": {\"x\": 463.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"inside\"}, {\"value\": 25.0, \"axis_pixel\": 923.5, \"crop_pixel\": {\"x\": 503.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"right_of_highest_visible_tick\"}], \"axis_focus_path\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\\\\tool_history\\\\line_1_x_axis_focus.png\", \"axis_focus_guided_path\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\\\\tool_history\\\\line_1_x_axis_focus_guided.png\", \"guidance\": {\"local_axis_analysis\": true, \"preserve_visible_tick_labels\": true, \"suggest_setting_explicit_ticks\": true, \"prioritize_axis_code_range_estimation\": true}}",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\attempt_debug\\recipe_1_step_2_axis_tool_attempt_2.json"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The x-axis represents SNR, with visible ticks at 5, 10, 15, and 20. Probe values are chosen to include these ticks and extend slightly beyond the visible range to estimate the axis boundaries.",
+      "decision_tool_name": "axis_tool",
+      "decision_tool_args": {
+        "axis": "x",
+        "target_role": "range_estimation",
+        "probe_values": [
+          0,
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"axis\": \"x\",\n    \"target_role\": \"range_estimation\",\n    \"probe_values\": [0, 5, 10, 15, 20, 25]\n  },\n  \"why\": \"The x-axis represents SNR, with visible ticks at 5, 10, 15, and 20. Probe values are chosen to include these ticks and extend slightly beyond the visible range to estimate the axis boundaries.\"\n}",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "step_id": "recipe_1_step_3_axis_confirm_tool",
+      "tool_name": "axis_confirm_tool",
+      "purpose": "Confirm final axis start/end from axis guided image and numeric probe context.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_axis_confirm_payload",
+      "payload": "{\"axis\": \"x\", \"target_description\": \"Verify and correct the x-axis range and tick values to match the GT chart.\", \"confirmed_axis_min\": 0.0, \"confirmed_axis_max\": 25.0, \"confirmed_axis_range\": [0.0, 25.0], \"confirmed_axis_code\": \"ax.set_xlim(0, 25)\", \"notes\": \"Axis range confirmed based on probe points and visible ticks.\", \"decision_mode\": \"model\", \"image_path\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\\\\tool_history\\\\line_1_x_axis_focus_guided.png\", \"guided_image_path\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\\\\tool_history\\\\line_1_x_axis_focus_guided.png\", \"axis_focus_path\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\\\\tool_history\\\\line_1_x_axis_focus.png\", \"axis_payload_summary\": {\"visible_ticks\": [10.0, 15.0, 20.0], \"tick_step\": 5.0, \"estimated_axis_min\": 5.0, \"estimated_axis_max\": 25.0, \"suggested_axis_range\": [5.0, 25.0], \"probe_values\": [0.0, 5.0, 10.0, 15.0, 20.0, 25.0], \"probe_points\": [{\"value\": 0.0, \"axis_pixel\": -134.0, \"crop_pixel\": {\"x\": 0.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"left_of_lowest_visible_tick\"}, {\"value\": 5.0, \"axis_pixel\": 77.5, \"crop_pixel\": {\"x\": 0.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"left_of_lowest_visible_tick\"}, {\"value\": 10.0, \"axis_pixel\": 289.0, \"crop_pixel\": {\"x\": 40.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"inside\"}, {\"value\": 15.0, \"axis_pixel\": 500.0, \"crop_pixel\": {\"x\": 251.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"inside\"}, {\"value\": 20.0, \"axis_pixel\": 712.0, \"crop_pixel\": {\"x\": 463.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"inside\"}, {\"value\": 25.0, \"axis_pixel\": 923.5, \"crop_pixel\": {\"x\": 503.0, \"y\": 692.0}, \"relation_to_visible_ticks\": \"right_of_highest_visible_tick\"}]}, \"context\": {\"goal\": \"Verify and correct the x-axis range and tick values to match the GT chart.\", \"target_ref\": \"axis(x)\", \"step_purpose\": \"Confirm final axis start/end from axis guided image and numeric probe context.\", \"case_dir\": \"output\\\\vectorengine_gpt4o_fullchain_parallel4_20260427\\\\line_1\", \"png_stem\": \"line_1\"}}",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\attempt_debug\\recipe_1_step_3_axis_confirm_tool_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "local_preparation",
+      "decision_why": "preparation_tool_is_executed_locally_without_model",
+      "decision_tool_name": "axis_confirm_tool",
+      "decision_tool_args": {
+        "image_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+        "target_description": "Verify and correct the x-axis range and tick values to match the GT chart.",
+        "axis_payload": {
+          "image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png",
+          "axis": "x",
+          "target_role": "range_estimation",
+          "visible_ticks": [
+            10.0,
+            15.0,
+            20.0
+          ],
+          "tick_step": 5.0,
+          "tick_items": [
+            {
+              "value": 10.0,
+              "ocr_text": "10",
+              "pixel_box": {
+                "left": 269.0,
+                "top": 649.0,
+                "right": 309.0,
+                "bottom": 679.0
+              },
+              "center_x": 289.0,
+              "center_y": 664.0
+            },
+            {
+              "value": 15.0,
+              "ocr_text": "15",
+              "pixel_box": {
+                "left": 480.0,
+                "top": 649.0,
+                "right": 520.0,
+                "bottom": 678.0
+              },
+              "center_x": 500.0,
+              "center_y": 663.5
+            },
+            {
+              "value": 20.0,
+              "ocr_text": "20",
+              "pixel_box": {
+                "left": 691.0,
+                "top": 649.0,
+                "right": 733.0,
+                "bottom": 679.0
+              },
+              "center_x": 712.0,
+              "center_y": 664.0
+            }
+          ],
+          "estimated_axis_min": 5.0,
+          "estimated_axis_max": 25.0,
+          "suggested_axis_range": [
+            5.0,
+            25.0
+          ],
+          "suggested_axis_code": "ax.set_xlim(5, 25)",
+          "estimation_note": "estimated_from_visible_ticks",
+          "probe_values": [
+            0.0,
+            5.0,
+            10.0,
+            15.0,
+            20.0,
+            25.0
+          ],
+          "probe_points": [
+            {
+              "value": 0.0,
+              "axis_pixel": -134.0,
+              "crop_pixel": {
+                "x": 0.0,
+                "y": 692.0
+              },
+              "relation_to_visible_ticks": "left_of_lowest_visible_tick"
+            },
+            {
+              "value": 5.0,
+              "axis_pixel": 77.5,
+              "crop_pixel": {
+                "x": 0.0,
+                "y": 692.0
+              },
+              "relation_to_visible_ticks": "left_of_lowest_visible_tick"
+            },
+            {
+              "value": 10.0,
+              "axis_pixel": 289.0,
+              "crop_pixel": {
+                "x": 40.0,
+                "y": 692.0
+              },
+              "relation_to_visible_ticks": "inside"
+            },
+            {
+              "value": 15.0,
+              "axis_pixel": 500.0,
+              "crop_pixel": {
+                "x": 251.0,
+                "y": 692.0
+              },
+              "relation_to_visible_ticks": "inside"
+            },
+            {
+              "value": 20.0,
+              "axis_pixel": 712.0,
+              "crop_pixel": {
+                "x": 463.0,
+                "y": 692.0
+              },
+              "relation_to_visible_ticks": "inside"
+            },
+            {
+              "value": 25.0,
+              "axis_pixel": 923.5,
+              "crop_pixel": {
+                "x": 503.0,
+                "y": 692.0
+              },
+              "relation_to_visible_ticks": "right_of_highest_visible_tick"
+            }
+          ],
+          "axis_focus_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus.png",
+          "axis_focus_guided_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+          "guidance": {
+            "local_axis_analysis": true,
+            "preserve_visible_tick_labels": true,
+            "suggest_setting_explicit_ticks": true,
+            "prioritize_axis_code_range_estimation": true
+          }
+        },
+        "context": {
+          "goal": "Verify and correct the x-axis range and tick values to match the GT chart.",
+          "target_ref": "axis(x)",
+          "step_purpose": "Confirm final axis start/end from axis guided image and numeric probe context.",
+          "case_dir": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1",
+          "png_stem": "line_1"
+        }
+      },
+      "decision_raw_response": "",
+      "recipe_name": "axis_range_recipe"
+    }
+  ],
+  "evidence_records": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_ocr_line_1.json",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_labeled_line_1.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_ocr_line_1.json",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\ocr_crops_line_1",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\attempt_debug\\recipe_1_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "To verify and correct the x-axis range and tick values to match the GT chart.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "summary": "[axis_tool] Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "source": "recipe_1_step_2_axis_tool:verified_axis_payload",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\attempt_debug\\recipe_1_step_2_axis_tool_attempt_2.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "To verify and correct the x-axis range and tick values to match the GT chart.",
+        "attempt_index": 2
+      },
+      "verification_status": "accepted",
+      "recipe_name": "axis_range_recipe"
+    },
+    {
+      "summary": "[axis_confirm_tool] Confirm final axis start/end from axis guided image and numeric probe context.",
+      "source": "recipe_1_step_3_axis_confirm_tool:verified_axis_confirm_payload",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus.png",
+        "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\attempt_debug\\recipe_1_step_3_axis_confirm_tool_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "To verify and correct the x-axis range and tick values to match the GT chart.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "axis_range_recipe"
+    }
+  ],
+  "recipe_results": [
+    {
+      "recipe_name": "axis_range_recipe",
+      "goal": "Verify and correct the x-axis range and tick values to match the GT chart.",
+      "target_ref": "axis(x)",
+      "extracted": [
+        {
+          "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+          "tool_name": "nemotron_bbox_ocr_tool",
+          "verifier_note": "verified_bbox_ocr_payload",
+          "payload": {
+            "tool_history_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_ocr_line_1.json",
+            "labeled_image_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_labeled_line_1.png",
+            "ocr_tool_history_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\tool_bbox_ocr_line_1.json",
+            "ocr_crops_dir": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\ocr_crops_line_1",
+            "num_detections": 16,
+            "num_ocr_items": 16
+          },
+          "recipe_name": "axis_range_recipe"
+        },
+        {
+          "step_id": "recipe_1_step_2_axis_tool",
+          "tool_name": "axis_tool",
+          "verifier_note": "verified_axis_payload",
+          "payload": {
+            "image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\line_1.png",
+            "axis": "x",
+            "target_role": "range_estimation",
+            "visible_ticks": [
+              10.0,
+              15.0,
+              20.0
+            ],
+            "tick_step": 5.0,
+            "tick_items": [
+              {
+                "value": 10.0,
+                "ocr_text": "10",
+                "pixel_box": {
+                  "left": 269.0,
+                  "top": 649.0,
+                  "right": 309.0,
+                  "bottom": 679.0
+                },
+                "center_x": 289.0,
+                "center_y": 664.0
+              },
+              {
+                "value": 15.0,
+                "ocr_text": "15",
+                "pixel_box": {
+                  "left": 480.0,
+                  "top": 649.0,
+                  "right": 520.0,
+                  "bottom": 678.0
+                },
+                "center_x": 500.0,
+                "center_y": 663.5
+              },
+              {
+                "value": 20.0,
+                "ocr_text": "20",
+                "pixel_box": {
+                  "left": 691.0,
+                  "top": 649.0,
+                  "right": 733.0,
+                  "bottom": 679.0
+                },
+                "center_x": 712.0,
+                "center_y": 664.0
+              }
+            ],
+            "estimated_axis_min": 5.0,
+            "estimated_axis_max": 25.0,
+            "suggested_axis_range": [
+              5.0,
+              25.0
+            ],
+            "suggested_axis_code": "ax.set_xlim(5, 25)",
+            "estimation_note": "estimated_from_visible_ticks",
+            "probe_values": [
+              0.0,
+              5.0,
+              10.0,
+              15.0,
+              20.0,
+              25.0
+            ],
+            "probe_points": [
+              {
+                "value": 0.0,
+                "axis_pixel": -134.0,
+                "crop_pixel": {
+                  "x": 0.0,
+                  "y": 692.0
+                },
+                "relation_to_visible_ticks": "left_of_lowest_visible_tick"
+              },
+              {
+                "value": 5.0,
+                "axis_pixel": 77.5,
+                "crop_pixel": {
+                  "x": 0.0,
+                  "y": 692.0
+                },
+                "relation_to_visible_ticks": "left_of_lowest_visible_tick"
+              },
+              {
+                "value": 10.0,
+                "axis_pixel": 289.0,
+                "crop_pixel": {
+                  "x": 40.0,
+                  "y": 692.0
+                },
+                "relation_to_visible_ticks": "inside"
+              },
+              {
+                "value": 15.0,
+                "axis_pixel": 500.0,
+                "crop_pixel": {
+                  "x": 251.0,
+                  "y": 692.0
+                },
+                "relation_to_visible_ticks": "inside"
+              },
+              {
+                "value": 20.0,
+                "axis_pixel": 712.0,
+                "crop_pixel": {
+                  "x": 463.0,
+                  "y": 692.0
+                },
+                "relation_to_visible_ticks": "inside"
+              },
+              {
+                "value": 25.0,
+                "axis_pixel": 923.5,
+                "crop_pixel": {
+                  "x": 503.0,
+                  "y": 692.0
+                },
+                "relation_to_visible_ticks": "right_of_highest_visible_tick"
+              }
+            ],
+            "axis_focus_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus.png",
+            "axis_focus_guided_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+            "guidance": {
+              "local_axis_analysis": true,
+              "preserve_visible_tick_labels": true,
+              "suggest_setting_explicit_ticks": true,
+              "prioritize_axis_code_range_estimation": true
+            }
+          },
+          "recipe_name": "axis_range_recipe"
+        },
+        {
+          "step_id": "recipe_1_step_3_axis_confirm_tool",
+          "tool_name": "axis_confirm_tool",
+          "verifier_note": "verified_axis_confirm_payload",
+          "payload": {
+            "axis": "x",
+            "target_description": "Verify and correct the x-axis range and tick values to match the GT chart.",
+            "confirmed_axis_min": 0.0,
+            "confirmed_axis_max": 25.0,
+            "confirmed_axis_range": [
+              0.0,
+              25.0
+            ],
+            "confirmed_axis_code": "ax.set_xlim(0, 25)",
+            "notes": "Axis range confirmed based on probe points and visible ticks.",
+            "decision_mode": "model",
+            "image_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+            "guided_image_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus_guided.png",
+            "axis_focus_path": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1\\tool_history\\line_1_x_axis_focus.png",
+            "axis_payload_summary": {
+              "visible_ticks": [
+                10.0,
+                15.0,
+                20.0
+              ],
+              "tick_step": 5.0,
+              "estimated_axis_min": 5.0,
+              "estimated_axis_max": 25.0,
+              "suggested_axis_range": [
+                5.0,
+                25.0
+              ],
+              "probe_values": [
+                0.0,
+                5.0,
+                10.0,
+                15.0,
+                20.0,
+                25.0
+              ],
+              "probe_points": [
+                {
+                  "value": 0.0,
+                  "axis_pixel": -134.0,
+                  "crop_pixel": {
+                    "x": 0.0,
+                    "y": 692.0
+                  },
+                  "relation_to_visible_ticks": "left_of_lowest_visible_tick"
+                },
+                {
+                  "value": 5.0,
+                  "axis_pixel": 77.5,
+                  "crop_pixel": {
+                    "x": 0.0,
+                    "y": 692.0
+                  },
+                  "relation_to_visible_ticks": "left_of_lowest_visible_tick"
+                },
+                {
+                  "value": 10.0,
+                  "axis_pixel": 289.0,
+                  "crop_pixel": {
+                    "x": 40.0,
+                    "y": 692.0
+                  },
+                  "relation_to_visible_ticks": "inside"
+                },
+                {
+                  "value": 15.0,
+                  "axis_pixel": 500.0,
+                  "crop_pixel": {
+                    "x": 251.0,
+                    "y": 692.0
+                  },
+                  "relation_to_visible_ticks": "inside"
+                },
+                {
+                  "value": 20.0,
+                  "axis_pixel": 712.0,
+                  "crop_pixel": {
+                    "x": 463.0,
+                    "y": 692.0
+                  },
+                  "relation_to_visible_ticks": "inside"
+                },
+                {
+                  "value": 25.0,
+                  "axis_pixel": 923.5,
+                  "crop_pixel": {
+                    "x": 503.0,
+                    "y": 692.0
+                  },
+                  "relation_to_visible_ticks": "right_of_highest_visible_tick"
+                }
+              ]
+            },
+            "context": {
+              "goal": "Verify and correct the x-axis range and tick values to match the GT chart.",
+              "target_ref": "axis(x)",
+              "step_purpose": "Confirm final axis start/end from axis guided image and numeric probe context.",
+              "case_dir": "output\\vectorengine_gpt4o_fullchain_parallel4_20260427\\line_1",
+              "png_stem": "line_1"
+            }
+          },
+          "recipe_name": "axis_range_recipe"
+        }
+      ],
+      "record_summaries": [
+        {
+          "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+          "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+          "measurement_metadata": {
+            "evidence_goal": "To verify and correct the x-axis range and tick values to match the GT chart.",
+            "attempt_index": 1
+          }
+        },
+        {
+          "summary": "[axis_tool] Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+          "source": "recipe_1_step_2_axis_tool:verified_axis_payload",
+          "measurement_metadata": {
+            "evidence_goal": "To verify and correct the x-axis range and tick values to match the GT chart.",
+            "attempt_index": 2
+          }
+        },
+        {
+          "summary": "[axis_confirm_tool] Confirm final axis start/end from axis guided image and numeric probe context.",
+          "source": "recipe_1_step_3_axis_confirm_tool:verified_axis_confirm_payload",
+          "measurement_metadata": {
+            "evidence_goal": "To verify and correct the x-axis range and tick values to match the GT chart.",
+            "attempt_index": 1
+          }
+        }
+      ]
+    }
+  ],
+  "execution_stats": {
+    "step_success_rate": 1.0,
+    "retry_rate": 0.3333333333333333,
+    "total_steps": 3,
+    "total_attempts": 4,
+    "common_failure_reasons": [
+      {
+        "reason": "axis_tool missing required model arg: axis",
+        "count": 1
+      }
+    ]
+  },
+  "memory": {
+    "attempt_count": 4,
+    "accepted_attempt_count": 3
+  },
+  "evidence_items": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload"
+    },
+    {
+      "summary": "[axis_tool] Analyze axis ticks/scale and produce axis-focused evidence artifacts.",
+      "source": "recipe_1_step_2_axis_tool:verified_axis_payload"
+    },
+    {
+      "summary": "[axis_confirm_tool] Confirm final axis start/end from axis guided image and numeric probe context.",
+      "source": "recipe_1_step_3_axis_confirm_tool:verified_axis_confirm_payload"
+    }
+  ]
+}

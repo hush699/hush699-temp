@@ -1,0 +1,370 @@
+{
+  "step_id": "recipe_5_step_3_verify_tool",
+  "tool_name": "verify_tool",
+  "attempt_index": 1,
+  "decision_mode": "local_verify",
+  "decision_why": "verify_step_uses_local_runtime_args_and_image_judgement",
+  "raw_model_response": "",
+  "raw_model_tool_args": {},
+  "effective_tool_args": {
+    "image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+    "output_dir": "output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history",
+    "target_description": "Verify color consistency of the dark teal legend marker for 'Attack on Titan' between GT and Generated charts.",
+    "current_box_xyxy_norm": [
+      0.6485947179794312,
+      0.20888392627239227,
+      0.6685947179794312,
+      0.23449774086475372
+    ],
+    "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_5_step_2_segment_from_bbox\\attempt_1\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_mask.png",
+    "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_5_step_2_segment_from_bbox\\attempt_1\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_overlay.png",
+    "context": {
+      "purpose": "Verify segmented target usability and optionally refine bbox.",
+      "target_ref": "upper-right dark teal legend marker for 'Attack on Titan'",
+      "goal": "Verify color consistency of the dark teal legend marker for 'Attack on Titan' between GT and Generated charts.",
+      "check": "Verify segmented target usability and optionally refine bbox.",
+      "summary_json_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_5_step_2_segment_from_bbox\\attempt_1\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_from_bbox.json",
+      "use_model_judge": true,
+      "spatial_reference": {
+        "candidate_bboxes": [
+          {
+            "id": 0,
+            "label": "y_title",
+            "box_norm": [
+              0.012231092900037766,
+              0.4258788824081421,
+              0.029873255640268326,
+              0.5223953723907471
+            ],
+            "text": "Scores",
+            "orientation": "vertical",
+            "score": 0.9547685980796814
+          },
+          {
+            "id": 1,
+            "label": "xlabel",
+            "box_norm": [
+              0.08006500452756882,
+              0.9476078748703003,
+              0.09339403361082077,
+              0.9727239012718201
+            ],
+            "text": "",
+            "orientation": "horizontal",
+            "score": 0.88870769739151
+          },
+          {
+            "id": 2,
+            "label": "xlabel",
+            "box_norm": [
+              0.36827585101127625,
+              0.9472527503967285,
+              0.39388778805732727,
+              0.9727493524551392
+            ],
+            "text": "20",
+            "orientation": "horizontal",
+            "score": 0.9244680404663086
+          },
+          {
+            "id": 3,
+            "label": "xlabel",
+            "box_norm": [
+              0.6629247069358826,
+              0.9476748108863831,
+              0.6886585354804993,
+              0.9725645184516907
+            ],
+            "text": "40",
+            "orientation": "horizontal",
+            "score": 0.9215388894081116
+          },
+          {
+            "id": 4,
+            "label": "xlabel",
+            "box_norm": [
+              0.9568141102790833,
+              0.9471707344055176,
+              0.9838272333145142,
+              0.9729135632514954
+            ],
+            "text": "",
+            "orientation": "horizontal",
+            "score": 0.9253683090209961
+          },
+          {
+            "id": 5,
+            "label": "ylabel",
+            "box_norm": [
+              0.03978510573506355,
+              0.9169036746025085,
+              0.07261595129966736,
+              0.9424912929534912
+            ],
+            "text": "0.0",
+            "orientation": "vertical",
+            "score": 0.9329419732093811
+          },
+          {
+            "id": 6,
+            "label": "ylabel",
+            "box_norm": [
+              0.03941050544381142,
+              0.7924801111221313,
+              0.07189028710126877,
+              0.8180069923400879
+            ],
+            "text": "0.1",
+            "orientation": "vertical",
+            "score": 0.9291672110557556
+          },
+          {
+            "id": 7,
+            "label": "ylabel",
+            "box_norm": [
+              0.03978069871664047,
+              0.6702942252159119,
+              0.07197506725788116,
+              0.6957616806030273
+            ],
+            "text": "0.2",
+            "orientation": "vertical",
+            "score": 0.940011739730835
+          },
+          {
+            "id": 8,
+            "label": "ylabel",
+            "box_norm": [
+              0.03965789079666138,
+              0.5455597043037415,
+              0.07211457937955856,
+              0.5713495016098022
+            ],
+            "text": "0.3",
+            "orientation": "vertical",
+            "score": 0.9388941526412964
+          },
+          {
+            "id": 9,
+            "label": "ylabel",
+            "box_norm": [
+              0.03989790380001068,
+              0.42219552397727966,
+              0.07269671559333801,
+              0.4473517835140228
+            ],
+            "text": "0.4",
+            "orientation": "vertical",
+            "score": 0.9419070482254028
+          },
+          {
+            "id": 10,
+            "label": "ylabel",
+            "box_norm": [
+              0.03960112854838371,
+              0.2979409098625183,
+              0.07202613353729248,
+              0.32303476333618164
+            ],
+            "text": "0.5",
+            "orientation": "vertical",
+            "score": 0.9393357038497925
+          },
+          {
+            "id": 11,
+            "label": "ylabel",
+            "box_norm": [
+              0.0397355742752552,
+              0.17326463758945465,
+              0.07252714782953262,
+              0.19925303757190704
+            ],
+            "text": "0.6",
+            "orientation": "vertical",
+            "score": 0.9416371583938599
+          },
+          {
+            "id": 12,
+            "label": "ylabel",
+            "box_norm": [
+              0.03964553028345108,
+              0.049166757613420486,
+              0.07247674465179443,
+              0.07492529600858688
+            ],
+            "text": "8",
+            "orientation": "vertical",
+            "score": 0.9500449299812317
+          },
+          {
+            "id": 13,
+            "label": "legend_label",
+            "box_norm": [
+              0.6683633327484131,
+              0.04196103289723396,
+              0.8775085806846619,
+              0.06751129776239395
+            ],
+            "text": "Notre-Dame de Paris",
+            "orientation": "horizontal",
+            "score": 0.9349536895751953
+          },
+          {
+            "id": 14,
+            "label": "legend_label",
+            "box_norm": [
+              0.6691518425941467,
+              0.083726666867733,
+              0.9501246809959412,
+              0.11218743026256561
+            ],
+            "text": "Demi-Gods and Semi-Devils",
+            "orientation": "horizontal",
+            "score": 0.9319033026695251
+          },
+          {
+            "id": 15,
+            "label": "legend_label",
+            "box_norm": [
+              0.6680365800857544,
+              0.12486118823289871,
+              0.9337010979652405,
+              0.15182076394557953
+            ],
+            "text": "The Count of Monte Cristo",
+            "orientation": "horizontal",
+            "score": 0.9189586043357849
+          },
+          {
+            "id": 16,
+            "label": "legend_label",
+            "box_norm": [
+              0.6698775887489319,
+              0.16789375245571136,
+              0.84681236743927,
+              0.1941734105348587
+            ],
+            "text": "Game of Thrones",
+            "orientation": "horizontal",
+            "score": 0.9327698349952698
+          },
+          {
+            "id": 17,
+            "label": "legend_label",
+            "box_norm": [
+              0.6685947179794312,
+              0.20888392627239227,
+              0.8217224478721619,
+              0.23449774086475372
+            ],
+            "text": "Attack on Titan",
+            "orientation": "horizontal",
+            "score": 0.9465242624282837
+          }
+        ],
+        "layout_hints": {
+          "plot_area_hint": [
+            0.08269671559333801,
+            0.08,
+            0.98,
+            0.9371707344055176
+          ],
+          "rightmost_x_label": {
+            "id": 4,
+            "label": "xlabel",
+            "box_norm": [
+              0.9568141102790833,
+              0.9471707344055176,
+              0.9838272333145142,
+              0.9729135632514954
+            ],
+            "text": "",
+            "orientation": "horizontal",
+            "score": 0.9253683090209961
+          },
+          "legend_bboxes": [
+            {
+              "id": 13,
+              "label": "legend_label",
+              "box_norm": [
+                0.6683633327484131,
+                0.04196103289723396,
+                0.8775085806846619,
+                0.06751129776239395
+              ],
+              "text": "Notre-Dame de Paris",
+              "orientation": "horizontal",
+              "score": 0.9349536895751953
+            },
+            {
+              "id": 14,
+              "label": "legend_label",
+              "box_norm": [
+                0.6691518425941467,
+                0.083726666867733,
+                0.9501246809959412,
+                0.11218743026256561
+              ],
+              "text": "Demi-Gods and Semi-Devils",
+              "orientation": "horizontal",
+              "score": 0.9319033026695251
+            },
+            {
+              "id": 15,
+              "label": "legend_label",
+              "box_norm": [
+                0.6680365800857544,
+                0.12486118823289871,
+                0.9337010979652405,
+                0.15182076394557953
+              ],
+              "text": "The Count of Monte Cristo",
+              "orientation": "horizontal",
+              "score": 0.9189586043357849
+            },
+            {
+              "id": 16,
+              "label": "legend_label",
+              "box_norm": [
+                0.6698775887489319,
+                0.16789375245571136,
+                0.84681236743927,
+                0.1941734105348587
+              ],
+              "text": "Game of Thrones",
+              "orientation": "horizontal",
+              "score": 0.9327698349952698
+            },
+            {
+              "id": 17,
+              "label": "legend_label",
+              "box_norm": [
+                0.6685947179794312,
+                0.20888392627239227,
+                0.8217224478721619,
+                0.23449774086475372
+              ],
+              "text": "Attack on Titan",
+              "orientation": "horizontal",
+              "score": 0.9465242624282837
+            }
+          ]
+        }
+      }
+    }
+  },
+  "tool_outputs": [
+    {
+      "tool_name": "verify_tool",
+      "payload": "{\"ready_for_next_step\": true, \"needs_refinement\": false, \"refined_box_xyxy_norm\": [0.648595, 0.208884, 0.668595, 0.234498], \"notes\": \"The current bbox sufficiently covers the dark teal legend marker for 'Attack on Titan'.\", \"is_match\": true, \"target_description\": \"Verify color consistency of the dark teal legend marker for 'Attack on Titan' between GT and Generated charts.\", \"isolated_crop_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\recipe_5_step_2_segment_from_bbox\\\\attempt_1\\\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_isolated_crop_white.png\", \"image_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\data\\\\direct_600\\\\bar_1.png\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\recipe_5_step_2_segment_from_bbox\\\\attempt_1\\\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_mask.png\", \"overlay_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\recipe_5_step_2_segment_from_bbox\\\\attempt_1\\\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_overlay.png\", \"bbox_focus_path\": \"\", \"context\": {\"purpose\": \"Verify segmented target usability and optionally refine bbox.\", \"target_ref\": \"upper-right dark teal legend marker for 'Attack on Titan'\", \"goal\": \"Verify color consistency of the dark teal legend marker for 'Attack on Titan' between GT and Generated charts.\", \"check\": \"Verify segmented target usability and optionally refine bbox.\", \"summary_json_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\recipe_5_step_2_segment_from_bbox\\\\attempt_1\\\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_from_bbox.json\", \"use_model_judge\": true, \"spatial_reference\": {\"candidate_bboxes\": [{\"id\": 0, \"label\": \"y_title\", \"box_norm\": [0.012231092900037766, 0.4258788824081421, 0.029873255640268326, 0.5223953723907471], \"text\": \"Scores\", \"orientation\": \"vertical\", \"score\": 0.9547685980796814}, {\"id\": 1, \"label\": \"xlabel\", \"box_norm\": [0.08006500452756882, 0.9476078748703003, 0.09339403361082077, 0.9727239012718201], \"text\": \"\", \"orientation\": \"horizontal\", \"score\": 0.88870769739151}, {\"id\": 2, \"label\": \"xlabel\", \"box_norm\": [0.36827585101127625, 0.9472527503967285, 0.39388778805732727, 0.9727493524551392], \"text\": \"20\", \"orientation\": \"horizontal\", \"score\": 0.9244680404663086}, {\"id\": 3, \"label\": \"xlabel\", \"box_norm\": [0.6629247069358826, 0.9476748108863831, 0.6886585354804993, 0.9725645184516907], \"text\": \"40\", \"orientation\": \"horizontal\", \"score\": 0.9215388894081116}, {\"id\": 4, \"label\": \"xlabel\", \"box_norm\": [0.9568141102790833, 0.9471707344055176, 0.9838272333145142, 0.9729135632514954], \"text\": \"\", \"orientation\": \"horizontal\", \"score\": 0.9253683090209961}, {\"id\": 5, \"label\": \"ylabel\", \"box_norm\": [0.03978510573506355, 0.9169036746025085, 0.07261595129966736, 0.9424912929534912], \"text\": \"0.0\", \"orientation\": \"vertical\", \"score\": 0.9329419732093811}, {\"id\": 6, \"label\": \"ylabel\", \"box_norm\": [0.03941050544381142, 0.7924801111221313, 0.07189028710126877, 0.8180069923400879], \"text\": \"0.1\", \"orientation\": \"vertical\", \"score\": 0.9291672110557556}, {\"id\": 7, \"label\": \"ylabel\", \"box_norm\": [0.03978069871664047, 0.6702942252159119, 0.07197506725788116, 0.6957616806030273], \"text\": \"0.2\", \"orientation\": \"vertical\", \"score\": 0.940011739730835}, {\"id\": 8, \"label\": \"ylabel\", \"box_norm\": [0.03965789079666138, 0.5455597043037415, 0.07211457937955856, 0.5713495016098022], \"text\": \"0.3\", \"orientation\": \"vertical\", \"score\": 0.9388941526412964}, {\"id\": 9, \"label\": \"ylabel\", \"box_norm\": [0.03989790380001068, 0.42219552397727966, 0.07269671559333801, 0.4473517835140228], \"text\": \"0.4\", \"orientation\": \"vertical\", \"score\": 0.9419070482254028}, {\"id\": 10, \"label\": \"ylabel\", \"box_norm\": [0.03960112854838371, 0.2979409098625183, 0.07202613353729248, 0.32303476333618164], \"text\": \"0.5\", \"orientation\": \"vertical\", \"score\": 0.9393357038497925}, {\"id\": 11, \"label\": \"ylabel\", \"box_norm\": [0.0397355742752552, 0.17326463758945465, 0.07252714782953262, 0.19925303757190704], \"text\": \"0.6\", \"orientation\": \"vertical\", \"score\": 0.9416371583938599}, {\"id\": 12, \"label\": \"ylabel\", \"box_norm\": [0.03964553028345108, 0.049166757613420486, 0.07247674465179443, 0.07492529600858688], \"text\": \"8\", \"orientation\": \"vertical\", \"score\": 0.9500449299812317}, {\"id\": 13, \"label\": \"legend_label\", \"box_norm\": [0.6683633327484131, 0.04196103289723396, 0.8775085806846619, 0.06751129776239395], \"text\": \"Notre-Dame de Paris\", \"orientation\": \"horizontal\", \"score\": 0.9349536895751953}, {\"id\": 14, \"label\": \"legend_label\", \"box_norm\": [0.6691518425941467, 0.083726666867733, 0.9501246809959412, 0.11218743026256561], \"text\": \"Demi-Gods and Semi-Devils\", \"orientation\": \"horizontal\", \"score\": 0.9319033026695251}, {\"id\": 15, \"label\": \"legend_label\", \"box_norm\": [0.6680365800857544, 0.12486118823289871, 0.9337010979652405, 0.15182076394557953], \"text\": \"The Count of Monte Cristo\", \"orientation\": \"horizontal\", \"score\": 0.9189586043357849}, {\"id\": 16, \"label\": \"legend_label\", \"box_norm\": [0.6698775887489319, 0.16789375245571136, 0.84681236743927, 0.1941734105348587], \"text\": \"Game of Thrones\", \"orientation\": \"horizontal\", \"score\": 0.9327698349952698}, {\"id\": 17, \"label\": \"legend_label\", \"box_norm\": [0.6685947179794312, 0.20888392627239227, 0.8217224478721619, 0.23449774086475372], \"text\": \"Attack on Titan\", \"orientation\": \"horizontal\", \"score\": 0.9465242624282837}], \"layout_hints\": {\"plot_area_hint\": [0.08269671559333801, 0.08, 0.98, 0.9371707344055176], \"rightmost_x_label\": {\"id\": 4, \"label\": \"xlabel\", \"box_norm\": [0.9568141102790833, 0.9471707344055176, 0.9838272333145142, 0.9729135632514954], \"text\": \"\", \"orientation\": \"horizontal\", \"score\": 0.9253683090209961}, \"legend_bboxes\": [{\"id\": 13, \"label\": \"legend_label\", \"box_norm\": [0.6683633327484131, 0.04196103289723396, 0.8775085806846619, 0.06751129776239395], \"text\": \"Notre-Dame de Paris\", \"orientation\": \"horizontal\", \"score\": 0.9349536895751953}, {\"id\": 14, \"label\": \"legend_label\", \"box_norm\": [0.6691518425941467, 0.083726666867733, 0.9501246809959412, 0.11218743026256561], \"text\": \"Demi-Gods and Semi-Devils\", \"orientation\": \"horizontal\", \"score\": 0.9319033026695251}, {\"id\": 15, \"label\": \"legend_label\", \"box_norm\": [0.6680365800857544, 0.12486118823289871, 0.9337010979652405, 0.15182076394557953], \"text\": \"The Count of Monte Cristo\", \"orientation\": \"horizontal\", \"score\": 0.9189586043357849}, {\"id\": 16, \"label\": \"legend_label\", \"box_norm\": [0.6698775887489319, 0.16789375245571136, 0.84681236743927, 0.1941734105348587], \"text\": \"Game of Thrones\", \"orientation\": \"horizontal\", \"score\": 0.9327698349952698}, {\"id\": 17, \"label\": \"legend_label\", \"box_norm\": [0.6685947179794312, 0.20888392627239227, 0.8217224478721619, 0.23449774086475372], \"text\": \"Attack on Titan\", \"orientation\": \"horizontal\", \"score\": 0.9465242624282837}]}}}, \"decision_mode\": \"model\"}"
+    }
+  ],
+  "verified_outputs": [
+    {
+      "tool_name": "verify_tool",
+      "payload": "{\"ready_for_next_step\": true, \"needs_refinement\": false, \"refined_box_xyxy_norm\": [0.648595, 0.208884, 0.668595, 0.234498], \"notes\": \"The current bbox sufficiently covers the dark teal legend marker for 'Attack on Titan'.\", \"is_match\": true, \"target_description\": \"Verify color consistency of the dark teal legend marker for 'Attack on Titan' between GT and Generated charts.\", \"isolated_crop_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\recipe_5_step_2_segment_from_bbox\\\\attempt_1\\\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_isolated_crop_white.png\", \"image_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\data\\\\direct_600\\\\bar_1.png\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\recipe_5_step_2_segment_from_bbox\\\\attempt_1\\\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_mask.png\", \"overlay_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\recipe_5_step_2_segment_from_bbox\\\\attempt_1\\\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_overlay.png\", \"bbox_focus_path\": \"\", \"context\": {\"purpose\": \"Verify segmented target usability and optionally refine bbox.\", \"target_ref\": \"upper-right dark teal legend marker for 'Attack on Titan'\", \"goal\": \"Verify color consistency of the dark teal legend marker for 'Attack on Titan' between GT and Generated charts.\", \"check\": \"Verify segmented target usability and optionally refine bbox.\", \"summary_json_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\\\bar_1\\\\tool_history\\\\recipe_5_step_2_segment_from_bbox\\\\attempt_1\\\\upper-right_dark_teal_legend_marker_for__Attack_on_Titan__a1_from_bbox.json\", \"use_model_judge\": true, \"spatial_reference\": {\"candidate_bboxes\": [{\"id\": 0, \"label\": \"y_title\", \"box_norm\": [0.012231092900037766, 0.4258788824081421, 0.029873255640268326, 0.5223953723907471], \"text\": \"Scores\", \"orientation\": \"vertical\", \"score\": 0.9547685980796814}, {\"id\": 1, \"label\": \"xlabel\", \"box_norm\": [0.08006500452756882, 0.9476078748703003, 0.09339403361082077, 0.9727239012718201], \"text\": \"\", \"orientation\": \"horizontal\", \"score\": 0.88870769739151}, {\"id\": 2, \"label\": \"xlabel\", \"box_norm\": [0.36827585101127625, 0.9472527503967285, 0.39388778805732727, 0.9727493524551392], \"text\": \"20\", \"orientation\": \"horizontal\", \"score\": 0.9244680404663086}, {\"id\": 3, \"label\": \"xlabel\", \"box_norm\": [0.6629247069358826, 0.9476748108863831, 0.6886585354804993, 0.9725645184516907], \"text\": \"40\", \"orientation\": \"horizontal\", \"score\": 0.9215388894081116}, {\"id\": 4, \"label\": \"xlabel\", \"box_norm\": [0.9568141102790833, 0.9471707344055176, 0.9838272333145142, 0.9729135632514954], \"text\": \"\", \"orientation\": \"horizontal\", \"score\": 0.9253683090209961}, {\"id\": 5, \"label\": \"ylabel\", \"box_norm\": [0.03978510573506355, 0.9169036746025085, 0.07261595129966736, 0.9424912929534912], \"text\": \"0.0\", \"orientation\": \"vertical\", \"score\": 0.9329419732093811}, {\"id\": 6, \"label\": \"ylabel\", \"box_norm\": [0.03941050544381142, 0.7924801111221313, 0.07189028710126877, 0.8180069923400879], \"text\": \"0.1\", \"orientation\": \"vertical\", \"score\": 0.9291672110557556}, {\"id\": 7, \"label\": \"ylabel\", \"box_norm\": [0.03978069871664047, 0.6702942252159119, 0.07197506725788116, 0.6957616806030273], \"text\": \"0.2\", \"orientation\": \"vertical\", \"score\": 0.940011739730835}, {\"id\": 8, \"label\": \"ylabel\", \"box_norm\": [0.03965789079666138, 0.5455597043037415, 0.07211457937955856, 0.5713495016098022], \"text\": \"0.3\", \"orientation\": \"vertical\", \"score\": 0.9388941526412964}, {\"id\": 9, \"label\": \"ylabel\", \"box_norm\": [0.03989790380001068, 0.42219552397727966, 0.07269671559333801, 0.4473517835140228], \"text\": \"0.4\", \"orientation\": \"vertical\", \"score\": 0.9419070482254028}, {\"id\": 10, \"label\": \"ylabel\", \"box_norm\": [0.03960112854838371, 0.2979409098625183, 0.07202613353729248, 0.32303476333618164], \"text\": \"0.5\", \"orientation\": \"vertical\", \"score\": 0.9393357038497925}, {\"id\": 11, \"label\": \"ylabel\", \"box_norm\": [0.0397355742752552, 0.17326463758945465, 0.07252714782953262, 0.19925303757190704], \"text\": \"0.6\", \"orientation\": \"vertical\", \"score\": 0.9416371583938599}, {\"id\": 12, \"label\": \"ylabel\", \"box_norm\": [0.03964553028345108, 0.049166757613420486, 0.07247674465179443, 0.07492529600858688], \"text\": \"8\", \"orientation\": \"vertical\", \"score\": 0.9500449299812317}, {\"id\": 13, \"label\": \"legend_label\", \"box_norm\": [0.6683633327484131, 0.04196103289723396, 0.8775085806846619, 0.06751129776239395], \"text\": \"Notre-Dame de Paris\", \"orientation\": \"horizontal\", \"score\": 0.9349536895751953}, {\"id\": 14, \"label\": \"legend_label\", \"box_norm\": [0.6691518425941467, 0.083726666867733, 0.9501246809959412, 0.11218743026256561], \"text\": \"Demi-Gods and Semi-Devils\", \"orientation\": \"horizontal\", \"score\": 0.9319033026695251}, {\"id\": 15, \"label\": \"legend_label\", \"box_norm\": [0.6680365800857544, 0.12486118823289871, 0.9337010979652405, 0.15182076394557953], \"text\": \"The Count of Monte Cristo\", \"orientation\": \"horizontal\", \"score\": 0.9189586043357849}, {\"id\": 16, \"label\": \"legend_label\", \"box_norm\": [0.6698775887489319, 0.16789375245571136, 0.84681236743927, 0.1941734105348587], \"text\": \"Game of Thrones\", \"orientation\": \"horizontal\", \"score\": 0.9327698349952698}, {\"id\": 17, \"label\": \"legend_label\", \"box_norm\": [0.6685947179794312, 0.20888392627239227, 0.8217224478721619, 0.23449774086475372], \"text\": \"Attack on Titan\", \"orientation\": \"horizontal\", \"score\": 0.9465242624282837}], \"layout_hints\": {\"plot_area_hint\": [0.08269671559333801, 0.08, 0.98, 0.9371707344055176], \"rightmost_x_label\": {\"id\": 4, \"label\": \"xlabel\", \"box_norm\": [0.9568141102790833, 0.9471707344055176, 0.9838272333145142, 0.9729135632514954], \"text\": \"\", \"orientation\": \"horizontal\", \"score\": 0.9253683090209961}, \"legend_bboxes\": [{\"id\": 13, \"label\": \"legend_label\", \"box_norm\": [0.6683633327484131, 0.04196103289723396, 0.8775085806846619, 0.06751129776239395], \"text\": \"Notre-Dame de Paris\", \"orientation\": \"horizontal\", \"score\": 0.9349536895751953}, {\"id\": 14, \"label\": \"legend_label\", \"box_norm\": [0.6691518425941467, 0.083726666867733, 0.9501246809959412, 0.11218743026256561], \"text\": \"Demi-Gods and Semi-Devils\", \"orientation\": \"horizontal\", \"score\": 0.9319033026695251}, {\"id\": 15, \"label\": \"legend_label\", \"box_norm\": [0.6680365800857544, 0.12486118823289871, 0.9337010979652405, 0.15182076394557953], \"text\": \"The Count of Monte Cristo\", \"orientation\": \"horizontal\", \"score\": 0.9189586043357849}, {\"id\": 16, \"label\": \"legend_label\", \"box_norm\": [0.6698775887489319, 0.16789375245571136, 0.84681236743927, 0.1941734105348587], \"text\": \"Game of Thrones\", \"orientation\": \"horizontal\", \"score\": 0.9327698349952698}, {\"id\": 17, \"label\": \"legend_label\", \"box_norm\": [0.6685947179794312, 0.20888392627239227, 0.8217224478721619, 0.23449774086475372], \"text\": \"Attack on Titan\", \"orientation\": \"horizontal\", \"score\": 0.9465242624282837}]}}}, \"decision_mode\": \"model\"}",
+      "verifier_note": "verified_verify_payload"
+    }
+  ],
+  "error": ""
+}

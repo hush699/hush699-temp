@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import socket
+import time
 from abc import ABC, abstractmethod
 from urllib import error, request
 
@@ -33,12 +35,16 @@ class OpenAICompatibleModelClient(ModelClient):
         base_url: str,
         timeout_seconds: int = 60,
         default_headers: dict[str, str] | None = None,
+        max_retries: int = 3,
+        retry_backoff_seconds: float = 2.0,
     ) -> None:
         """Initialize the model client with provider connection settings."""
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.timeout_seconds = timeout_seconds
         self.default_headers = default_headers or {}
+        self.max_retries = max(0, max_retries)
+        self.retry_backoff_seconds = max(0.0, retry_backoff_seconds)
         self.logger = get_logger(__name__)
 
     def generate(self, model_request: ModelRequest) -> ModelResponse:
@@ -69,16 +75,7 @@ class OpenAICompatibleModelClient(ModelClient):
             method="POST",
         )
 
-        try:
-            with request.urlopen(http_request, timeout=self.timeout_seconds) as response:
-                raw_response = response.read().decode("utf-8")
-        except error.HTTPError as exc:
-            error_body = exc.read().decode("utf-8", errors="replace")
-            raise RuntimeError(
-                f"Model API request failed with status {exc.code}: {error_body}"
-            ) from exc
-        except error.URLError as exc:
-            raise RuntimeError(f"Model API connection failed: {exc.reason}") from exc
+        raw_response = self._send_with_retries(http_request, model_request.model_name, endpoint)
 
         parsed_response = json.loads(raw_response)
         try:
@@ -99,6 +96,51 @@ class OpenAICompatibleModelClient(ModelClient):
             content=content,
             raw_response=raw_response,
         )
+
+    def _send_with_retries(
+        self,
+        http_request: request.Request,
+        model_name: str,
+        endpoint: str,
+    ) -> str:
+        """Send an HTTP request with bounded retries for transient provider failures."""
+        last_error: Exception | None = None
+        for attempt_index in range(1, self.max_retries + 2):
+            try:
+                with request.urlopen(http_request, timeout=self.timeout_seconds) as response:
+                    return response.read().decode("utf-8")
+            except error.HTTPError as exc:
+                error_body = exc.read().decode("utf-8", errors="replace")
+                if exc.code not in {408, 409, 425, 429, 500, 502, 503, 504}:
+                    raise RuntimeError(
+                        f"Model API request failed with status {exc.code}: {error_body}"
+                    ) from exc
+                last_error = RuntimeError(
+                    f"Model API request failed with status {exc.code}: {error_body}"
+                )
+            except error.URLError as exc:
+                last_error = RuntimeError(f"Model API connection failed: {exc.reason}")
+            except (ConnectionResetError, TimeoutError, socket.timeout) as exc:
+                last_error = RuntimeError(f"Model API connection failed: {exc}")
+
+            if attempt_index > self.max_retries:
+                break
+            sleep_seconds = self.retry_backoff_seconds * attempt_index
+            log_kv(
+                self.logger,
+                "model_api_retrying",
+                model_name=model_name,
+                endpoint=endpoint,
+                attempt_index=attempt_index,
+                max_retries=self.max_retries,
+                sleep_seconds=sleep_seconds,
+                reason=str(last_error),
+            )
+            if sleep_seconds:
+                time.sleep(sleep_seconds)
+
+        assert last_error is not None
+        raise last_error
 
     def _serialize_message_content(
         self,

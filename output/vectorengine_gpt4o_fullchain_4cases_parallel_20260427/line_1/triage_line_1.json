@@ -1,0 +1,14 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Axis range mismatch",
+  "image_mode": "unknown",
+  "reason": "The x-axis range differs between the GT and the generated chart, which may affect the accuracy of the data representation.",
+  "evidence_goals": [
+    {
+      "target_ref": "axis(x)",
+      "evidence_type": "Axis Evidence",
+      "reason": "To confirm the exact x-axis range and tick values in the GT for correction.",
+      "priority": 1
+    }
+  ]
+}

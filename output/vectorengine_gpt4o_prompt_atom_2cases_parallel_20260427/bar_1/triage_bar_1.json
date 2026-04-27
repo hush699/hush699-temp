@@ -1,0 +1,44 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color and Axis mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the bars and the y-axis range appear to differ between the GT and the generated chart.",
+  "evidence_goals": [
+    {
+      "target_ref": "blue bar series for 'Notre-Dame de Paris' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The blue color of the bars for 'Notre-Dame de Paris' appears different between the GT and the generated chart.",
+      "priority": 1
+    },
+    {
+      "target_ref": "light blue bar series for 'Demi-Gods and Semi-Devils' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The light blue color of the bars for 'Demi-Gods and Semi-Devils' appears different between the GT and the generated chart.",
+      "priority": 2
+    },
+    {
+      "target_ref": "beige bar series for 'The Count of Monte Cristo' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The beige color of the bars for 'The Count of Monte Cristo' appears different between the GT and the generated chart.",
+      "priority": 3
+    },
+    {
+      "target_ref": "teal bar series for 'Game of Thrones' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The teal color of the bars for 'Game of Thrones' appears different between the GT and the generated chart.",
+      "priority": 4
+    },
+    {
+      "target_ref": "dark teal bar series for 'Attack on Titan' across the plot",
+      "evidence_type": "Color Evidence",
+      "reason": "The dark teal color of the bars for 'Attack on Titan' appears different between the GT and the generated chart.",
+      "priority": 5
+    },
+    {
+      "target_ref": "left y-axis range/ticks",
+      "evidence_type": "Axis Evidence",
+      "reason": "The y-axis range and tick values appear to differ between the GT and the generated chart.",
+      "priority": 6
+    }
+  ]
+}

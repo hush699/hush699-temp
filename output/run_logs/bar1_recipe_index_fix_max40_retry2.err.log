@@ -1,0 +1,22 @@
+2026-04-27 14:59:33,124 INFO src.pipeline.controller pipeline_started | {'user_goal': ''}
+2026-04-27 15:00:40,841 INFO src.execution.model_client model_api_retrying | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions', 'attempt_index': 1, 'max_retries': 3, 'sleep_seconds': 2.0, 'reason': 'Model API connection failed: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1017)'}
+2026-04-27 15:01:43,557 INFO src.execution.model_client model_api_retrying | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions', 'attempt_index': 2, 'max_retries': 3, 'sleep_seconds': 4.0, 'reason': 'Model API connection failed: [WinError 10054] 远程主机强迫关闭了一个现有的连接。'}
+2026-04-27 15:02:51,961 INFO src.execution.model_client model_api_retrying | {'model_name': 'gpt-4o-2024-11-20', 'endpoint': 'https://api.vectorengine.ai/v1/chat/completions', 'attempt_index': 3, 'max_retries': 3, 'sleep_seconds': 6.0, 'reason': 'Model API connection failed: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1017)'}
+Traceback (most recent call last):
+  File "D:\Anaconda\envs\agent\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "D:\Anaconda\envs\agent\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "D:\WORK\agent\loop\hush699-temp\src\full_pipeline_main.py", line 105, in <module>
+    raise SystemExit(main())
+  File "D:\WORK\agent\loop\hush699-temp\src\full_pipeline_main.py", line 75, in main
+    result = controller.run(
+  File "D:\WORK\agent\loop\hush699-temp\src\pipeline\controller.py", line 75, in run
+    generator_output = self.code_generator.run(request)
+  File "D:\WORK\agent\loop\hush699-temp\src\modules\code_generator.py", line 63, in run
+    model_response = self.model_client.generate(model_request)
+  File "D:\WORK\agent\loop\hush699-temp\src\execution\model_client.py", line 78, in generate
+    raw_response = self._send_with_retries(http_request, model_request.model_name, endpoint)
+  File "D:\WORK\agent\loop\hush699-temp\src\execution\model_client.py", line 143, in _send_with_retries
+    raise last_error
+RuntimeError: Model API connection failed: [WinError 10054] 远程主机强迫关闭了一个现有的连接。

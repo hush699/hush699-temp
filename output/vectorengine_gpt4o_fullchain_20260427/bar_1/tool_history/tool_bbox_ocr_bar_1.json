@@ -1,0 +1,1656 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+  "detections_json": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_20260427\\bar_1\\tool_history\\_tmp_tool_bbox_bar_1.json",
+  "num_detections": 18,
+  "languages": [
+    "en"
+  ],
+  "items": [
+    {
+      "id": 0,
+      "label": "y_title",
+      "score": 0.9547685980796814,
+      "box": [
+        0.012231092900037766,
+        0.4258788824081421,
+        0.029873255640268326,
+        0.5223953723907471
+      ],
+      "pixel_box": {
+        "left": 2,
+        "top": 244,
+        "right": 33,
+        "bottom": 314
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "Scores",
+        "confidence": 0.999877649508264,
+        "rotation_applied": 270,
+        "spans": [
+          {
+            "text": "Scores",
+            "confidence": 0.999877649508264,
+            "polygon": [
+              [
+                5.0,
+                7.0
+              ],
+              [
+                65.0,
+                7.0
+              ],
+              [
+                65.0,
+                25.0
+              ],
+              [
+                5.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "000_y_title.png"
+    },
+    {
+      "id": 1,
+      "label": "xlabel",
+      "score": 0.88870769739151,
+      "box": [
+        0.08006500452756882,
+        0.9476078748703003,
+        0.09339403361082077,
+        0.9727239012718201
+      ],
+      "pixel_box": {
+        "left": 58,
+        "top": 551,
+        "right": 86,
+        "bottom": 578
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "",
+        "confidence": 0.0,
+        "rotation_applied": 0,
+        "spans": []
+      },
+      "crop_file": "001_xlabel.png"
+    },
+    {
+      "id": 2,
+      "label": "xlabel",
+      "score": 0.9244680404663086,
+      "box": [
+        0.36827585101127625,
+        0.9472527503967285,
+        0.39388778805732727,
+        0.9727493524551392
+      ],
+      "pixel_box": {
+        "left": 296,
+        "top": 551,
+        "right": 335,
+        "bottom": 578
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "20",
+        "confidence": 0.9999928350432712,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "20",
+            "confidence": 0.9999928350432712,
+            "polygon": [
+              [
+                9.0,
+                3.0
+              ],
+              [
+                33.0,
+                3.0
+              ],
+              [
+                33.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "002_xlabel.png"
+    },
+    {
+      "id": 3,
+      "label": "xlabel",
+      "score": 0.9215388894081116,
+      "box": [
+        0.6629247069358826,
+        0.9476748108863831,
+        0.6886585354804993,
+        0.9725645184516907
+      ],
+      "pixel_box": {
+        "left": 540,
+        "top": 551,
+        "right": 579,
+        "bottom": 578
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "40",
+        "confidence": 0.9999976397772992,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "40",
+            "confidence": 0.9999976397772992,
+            "polygon": [
+              [
+                9.0,
+                3.0
+              ],
+              [
+                33.0,
+                3.0
+              ],
+              [
+                33.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "003_xlabel.png"
+    },
+    {
+      "id": 4,
+      "label": "xlabel",
+      "score": 0.9253683090209961,
+      "box": [
+        0.9568141102790833,
+        0.9471707344055176,
+        0.9838272333145142,
+        0.9729135632514954
+      ],
+      "pixel_box": {
+        "left": 784,
+        "top": 551,
+        "right": 823,
+        "bottom": 578
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "",
+        "confidence": 0.0,
+        "rotation_applied": 0,
+        "spans": []
+      },
+      "crop_file": "004_xlabel.png"
+    },
+    {
+      "id": 5,
+      "label": "ylabel",
+      "score": 0.9329419732093811,
+      "box": [
+        0.03978510573506355,
+        0.9169036746025085,
+        0.07261595129966736,
+        0.9424912929534912
+      ],
+      "pixel_box": {
+        "left": 24,
+        "top": 533,
+        "right": 69,
+        "bottom": 560
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "0.0",
+        "confidence": 0.9996532797813416,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "0.0",
+            "confidence": 0.9996532797813416,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                39.0,
+                5.0
+              ],
+              [
+                39.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "005_ylabel.png"
+    },
+    {
+      "id": 6,
+      "label": "ylabel",
+      "score": 0.9291672110557556,
+      "box": [
+        0.03941050544381142,
+        0.7924801111221313,
+        0.07189028710126877,
+        0.8180069923400879
+      ],
+      "pixel_box": {
+        "left": 24,
+        "top": 460,
+        "right": 68,
+        "bottom": 487
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "0.1",
+        "confidence": 0.9981406351530193,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "0.1",
+            "confidence": 0.9981406351530193,
+            "polygon": [
+              [
+                9.0,
+                7.0
+              ],
+              [
+                37.0,
+                7.0
+              ],
+              [
+                37.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "006_ylabel.png"
+    },
+    {
+      "id": 7,
+      "label": "ylabel",
+      "score": 0.940011739730835,
+      "box": [
+        0.03978069871664047,
+        0.6702942252159119,
+        0.07197506725788116,
+        0.6957616806030273
+      ],
+      "pixel_box": {
+        "left": 24,
+        "top": 388,
+        "right": 68,
+        "bottom": 415
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "0.2",
+        "confidence": 0.6520105004310608,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "0.2",
+            "confidence": 0.6520105004310608,
+            "polygon": [
+              [
+                9.0,
+                7.0
+              ],
+              [
+                39.0,
+                7.0
+              ],
+              [
+                39.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "007_ylabel.png"
+    },
+    {
+      "id": 8,
+      "label": "ylabel",
+      "score": 0.9388941526412964,
+      "box": [
+        0.03965789079666138,
+        0.5455597043037415,
+        0.07211457937955856,
+        0.5713495016098022
+      ],
+      "pixel_box": {
+        "left": 24,
+        "top": 315,
+        "right": 68,
+        "bottom": 342
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "0.3",
+        "confidence": 0.7299413084983826,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "0.3",
+            "confidence": 0.7299413084983826,
+            "polygon": [
+              [
+                9.0,
+                7.0
+              ],
+              [
+                39.0,
+                7.0
+              ],
+              [
+                39.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "008_ylabel.png"
+    },
+    {
+      "id": 9,
+      "label": "ylabel",
+      "score": 0.9419070482254028,
+      "box": [
+        0.03989790380001068,
+        0.42219552397727966,
+        0.07269671559333801,
+        0.4473517835140228
+      ],
+      "pixel_box": {
+        "left": 24,
+        "top": 242,
+        "right": 69,
+        "bottom": 269
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "0.4",
+        "confidence": 0.794562373227238,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "0.4",
+            "confidence": 0.794562373227238,
+            "polygon": [
+              [
+                9.0,
+                7.0
+              ],
+              [
+                39.0,
+                7.0
+              ],
+              [
+                39.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "009_ylabel.png"
+    },
+    {
+      "id": 10,
+      "label": "ylabel",
+      "score": 0.9393357038497925,
+      "box": [
+        0.03960112854838371,
+        0.2979409098625183,
+        0.07202613353729248,
+        0.32303476333618164
+      ],
+      "pixel_box": {
+        "left": 24,
+        "top": 169,
+        "right": 68,
+        "bottom": 196
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "0.5",
+        "confidence": 0.9997053637843696,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "0.5",
+            "confidence": 0.9997053637843696,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                39.0,
+                5.0
+              ],
+              [
+                39.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "010_ylabel.png"
+    },
+    {
+      "id": 11,
+      "label": "ylabel",
+      "score": 0.9416371583938599,
+      "box": [
+        0.0397355742752552,
+        0.17326463758945465,
+        0.07252714782953262,
+        0.19925303757190704
+      ],
+      "pixel_box": {
+        "left": 24,
+        "top": 96,
+        "right": 69,
+        "bottom": 123
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "0.6",
+        "confidence": 0.9998244281752355,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "0.6",
+            "confidence": 0.9998244281752355,
+            "polygon": [
+              [
+                9.0,
+                5.0
+              ],
+              [
+                39.0,
+                5.0
+              ],
+              [
+                39.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "011_ylabel.png"
+    },
+    {
+      "id": 12,
+      "label": "ylabel",
+      "score": 0.9500449299812317,
+      "box": [
+        0.03964553028345108,
+        0.049166757613420486,
+        0.07247674465179443,
+        0.07492529600858688
+      ],
+      "pixel_box": {
+        "left": 24,
+        "top": 23,
+        "right": 69,
+        "bottom": 50
+      },
+      "orientation": "vertical",
+      "ocr": {
+        "text": "8",
+        "confidence": 0.9966094671742809,
+        "rotation_applied": 270,
+        "spans": [
+          {
+            "text": "8",
+            "confidence": 0.9966094671742809,
+            "polygon": [
+              [
+                3.0,
+                7.0
+              ],
+              [
+                21.0,
+                7.0
+              ],
+              [
+                21.0,
+                37.0
+              ],
+              [
+                3.0,
+                37.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "012_ylabel.png"
+    },
+    {
+      "id": 13,
+      "label": "legend_label",
+      "score": 0.9349536895751953,
+      "box": [
+        0.6683633327484131,
+        0.04196103289723396,
+        0.8775085806846619,
+        0.06751129776239395
+      ],
+      "pixel_box": {
+        "left": 543,
+        "top": 19,
+        "right": 737,
+        "bottom": 46
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "Notre-Dame de Paris",
+        "confidence": 0.9918741442683571,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "Notre-Dame de Paris",
+            "confidence": 0.9918741442683571,
+            "polygon": [
+              [
+                13.0,
+                5.0
+              ],
+              [
+                187.0,
+                5.0
+              ],
+              [
+                187.0,
+                23.0
+              ],
+              [
+                13.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "013_legend_label.png"
+    },
+    {
+      "id": 14,
+      "label": "legend_label",
+      "score": 0.9319033026695251,
+      "box": [
+        0.6691518425941467,
+        0.083726666867733,
+        0.9501246809959412,
+        0.11218743026256561
+      ],
+      "pixel_box": {
+        "left": 543,
+        "top": 43,
+        "right": 797,
+        "bottom": 72
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "Demi-Gods and Semi-Devils",
+        "confidence": 0.8380556648209142,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "Demi-Gods and Semi-Devils",
+            "confidence": 0.8380556648209142,
+            "polygon": [
+              [
+                11.0,
+                5.0
+              ],
+              [
+                249.0,
+                5.0
+              ],
+              [
+                249.0,
+                25.0
+              ],
+              [
+                11.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "014_legend_label.png"
+    },
+    {
+      "id": 15,
+      "label": "legend_label",
+      "score": 0.9189586043357849,
+      "box": [
+        0.6680365800857544,
+        0.12486118823289871,
+        0.9337010979652405,
+        0.15182076394557953
+      ],
+      "pixel_box": {
+        "left": 543,
+        "top": 67,
+        "right": 784,
+        "bottom": 95
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "The Count of Monte Cristo",
+        "confidence": 0.7985885847215389,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "The Count of Monte Cristo",
+            "confidence": 0.7985885847215389,
+            "polygon": [
+              [
+                11.0,
+                5.0
+              ],
+              [
+                233.0,
+                5.0
+              ],
+              [
+                233.0,
+                25.0
+              ],
+              [
+                11.0,
+                25.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "015_legend_label.png"
+    },
+    {
+      "id": 16,
+      "label": "legend_label",
+      "score": 0.9327698349952698,
+      "box": [
+        0.6698775887489319,
+        0.16789375245571136,
+        0.84681236743927,
+        0.1941734105348587
+      ],
+      "pixel_box": {
+        "left": 545,
+        "top": 93,
+        "right": 711,
+        "bottom": 120
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "Game of Thrones",
+        "confidence": 0.6321684304356519,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "Game of Thrones",
+            "confidence": 0.6321684304356519,
+            "polygon": [
+              [
+                9.0,
+                3.0
+              ],
+              [
+                157.0,
+                3.0
+              ],
+              [
+                157.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "016_legend_label.png"
+    },
+    {
+      "id": 17,
+      "label": "legend_label",
+      "score": 0.9465242624282837,
+      "box": [
+        0.6685947179794312,
+        0.20888392627239227,
+        0.8217224478721619,
+        0.23449774086475372
+      ],
+      "pixel_box": {
+        "left": 544,
+        "top": 117,
+        "right": 690,
+        "bottom": 144
+      },
+      "orientation": "horizontal",
+      "ocr": {
+        "text": "Attack on Titan",
+        "confidence": 0.6910911573436429,
+        "rotation_applied": 0,
+        "spans": [
+          {
+            "text": "Attack on Titan",
+            "confidence": 0.6910911573436429,
+            "polygon": [
+              [
+                9.0,
+                3.0
+              ],
+              [
+                139.0,
+                3.0
+              ],
+              [
+                139.0,
+                23.0
+              ],
+              [
+                9.0,
+                23.0
+              ]
+            ]
+          }
+        ]
+      },
+      "crop_file": "017_legend_label.png"
+    }
+  ],
+  "grouped_by_label": {
+    "y_title": [
+      {
+        "id": 0,
+        "label": "y_title",
+        "score": 0.9547685980796814,
+        "box": [
+          0.012231092900037766,
+          0.4258788824081421,
+          0.029873255640268326,
+          0.5223953723907471
+        ],
+        "pixel_box": {
+          "left": 2,
+          "top": 244,
+          "right": 33,
+          "bottom": 314
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "Scores",
+          "confidence": 0.999877649508264,
+          "rotation_applied": 270,
+          "spans": [
+            {
+              "text": "Scores",
+              "confidence": 0.999877649508264,
+              "polygon": [
+                [
+                  5.0,
+                  7.0
+                ],
+                [
+                  65.0,
+                  7.0
+                ],
+                [
+                  65.0,
+                  25.0
+                ],
+                [
+                  5.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "000_y_title.png"
+      }
+    ],
+    "xlabel": [
+      {
+        "id": 1,
+        "label": "xlabel",
+        "score": 0.88870769739151,
+        "box": [
+          0.08006500452756882,
+          0.9476078748703003,
+          0.09339403361082077,
+          0.9727239012718201
+        ],
+        "pixel_box": {
+          "left": 58,
+          "top": 551,
+          "right": 86,
+          "bottom": 578
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "",
+          "confidence": 0.0,
+          "rotation_applied": 0,
+          "spans": []
+        },
+        "crop_file": "001_xlabel.png"
+      },
+      {
+        "id": 2,
+        "label": "xlabel",
+        "score": 0.9244680404663086,
+        "box": [
+          0.36827585101127625,
+          0.9472527503967285,
+          0.39388778805732727,
+          0.9727493524551392
+        ],
+        "pixel_box": {
+          "left": 296,
+          "top": 551,
+          "right": 335,
+          "bottom": 578
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "20",
+          "confidence": 0.9999928350432712,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "20",
+              "confidence": 0.9999928350432712,
+              "polygon": [
+                [
+                  9.0,
+                  3.0
+                ],
+                [
+                  33.0,
+                  3.0
+                ],
+                [
+                  33.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "002_xlabel.png"
+      },
+      {
+        "id": 3,
+        "label": "xlabel",
+        "score": 0.9215388894081116,
+        "box": [
+          0.6629247069358826,
+          0.9476748108863831,
+          0.6886585354804993,
+          0.9725645184516907
+        ],
+        "pixel_box": {
+          "left": 540,
+          "top": 551,
+          "right": 579,
+          "bottom": 578
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "40",
+          "confidence": 0.9999976397772992,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "40",
+              "confidence": 0.9999976397772992,
+              "polygon": [
+                [
+                  9.0,
+                  3.0
+                ],
+                [
+                  33.0,
+                  3.0
+                ],
+                [
+                  33.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "003_xlabel.png"
+      },
+      {
+        "id": 4,
+        "label": "xlabel",
+        "score": 0.9253683090209961,
+        "box": [
+          0.9568141102790833,
+          0.9471707344055176,
+          0.9838272333145142,
+          0.9729135632514954
+        ],
+        "pixel_box": {
+          "left": 784,
+          "top": 551,
+          "right": 823,
+          "bottom": 578
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "",
+          "confidence": 0.0,
+          "rotation_applied": 0,
+          "spans": []
+        },
+        "crop_file": "004_xlabel.png"
+      }
+    ],
+    "ylabel": [
+      {
+        "id": 5,
+        "label": "ylabel",
+        "score": 0.9329419732093811,
+        "box": [
+          0.03978510573506355,
+          0.9169036746025085,
+          0.07261595129966736,
+          0.9424912929534912
+        ],
+        "pixel_box": {
+          "left": 24,
+          "top": 533,
+          "right": 69,
+          "bottom": 560
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "0.0",
+          "confidence": 0.9996532797813416,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "0.0",
+              "confidence": 0.9996532797813416,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  39.0,
+                  5.0
+                ],
+                [
+                  39.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "005_ylabel.png"
+      },
+      {
+        "id": 6,
+        "label": "ylabel",
+        "score": 0.9291672110557556,
+        "box": [
+          0.03941050544381142,
+          0.7924801111221313,
+          0.07189028710126877,
+          0.8180069923400879
+        ],
+        "pixel_box": {
+          "left": 24,
+          "top": 460,
+          "right": 68,
+          "bottom": 487
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "0.1",
+          "confidence": 0.9981406351530193,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "0.1",
+              "confidence": 0.9981406351530193,
+              "polygon": [
+                [
+                  9.0,
+                  7.0
+                ],
+                [
+                  37.0,
+                  7.0
+                ],
+                [
+                  37.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "006_ylabel.png"
+      },
+      {
+        "id": 7,
+        "label": "ylabel",
+        "score": 0.940011739730835,
+        "box": [
+          0.03978069871664047,
+          0.6702942252159119,
+          0.07197506725788116,
+          0.6957616806030273
+        ],
+        "pixel_box": {
+          "left": 24,
+          "top": 388,
+          "right": 68,
+          "bottom": 415
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "0.2",
+          "confidence": 0.6520105004310608,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "0.2",
+              "confidence": 0.6520105004310608,
+              "polygon": [
+                [
+                  9.0,
+                  7.0
+                ],
+                [
+                  39.0,
+                  7.0
+                ],
+                [
+                  39.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "007_ylabel.png"
+      },
+      {
+        "id": 8,
+        "label": "ylabel",
+        "score": 0.9388941526412964,
+        "box": [
+          0.03965789079666138,
+          0.5455597043037415,
+          0.07211457937955856,
+          0.5713495016098022
+        ],
+        "pixel_box": {
+          "left": 24,
+          "top": 315,
+          "right": 68,
+          "bottom": 342
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "0.3",
+          "confidence": 0.7299413084983826,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "0.3",
+              "confidence": 0.7299413084983826,
+              "polygon": [
+                [
+                  9.0,
+                  7.0
+                ],
+                [
+                  39.0,
+                  7.0
+                ],
+                [
+                  39.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "008_ylabel.png"
+      },
+      {
+        "id": 9,
+        "label": "ylabel",
+        "score": 0.9419070482254028,
+        "box": [
+          0.03989790380001068,
+          0.42219552397727966,
+          0.07269671559333801,
+          0.4473517835140228
+        ],
+        "pixel_box": {
+          "left": 24,
+          "top": 242,
+          "right": 69,
+          "bottom": 269
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "0.4",
+          "confidence": 0.794562373227238,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "0.4",
+              "confidence": 0.794562373227238,
+              "polygon": [
+                [
+                  9.0,
+                  7.0
+                ],
+                [
+                  39.0,
+                  7.0
+                ],
+                [
+                  39.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "009_ylabel.png"
+      },
+      {
+        "id": 10,
+        "label": "ylabel",
+        "score": 0.9393357038497925,
+        "box": [
+          0.03960112854838371,
+          0.2979409098625183,
+          0.07202613353729248,
+          0.32303476333618164
+        ],
+        "pixel_box": {
+          "left": 24,
+          "top": 169,
+          "right": 68,
+          "bottom": 196
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "0.5",
+          "confidence": 0.9997053637843696,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "0.5",
+              "confidence": 0.9997053637843696,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  39.0,
+                  5.0
+                ],
+                [
+                  39.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "010_ylabel.png"
+      },
+      {
+        "id": 11,
+        "label": "ylabel",
+        "score": 0.9416371583938599,
+        "box": [
+          0.0397355742752552,
+          0.17326463758945465,
+          0.07252714782953262,
+          0.19925303757190704
+        ],
+        "pixel_box": {
+          "left": 24,
+          "top": 96,
+          "right": 69,
+          "bottom": 123
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "0.6",
+          "confidence": 0.9998244281752355,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "0.6",
+              "confidence": 0.9998244281752355,
+              "polygon": [
+                [
+                  9.0,
+                  5.0
+                ],
+                [
+                  39.0,
+                  5.0
+                ],
+                [
+                  39.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "011_ylabel.png"
+      },
+      {
+        "id": 12,
+        "label": "ylabel",
+        "score": 0.9500449299812317,
+        "box": [
+          0.03964553028345108,
+          0.049166757613420486,
+          0.07247674465179443,
+          0.07492529600858688
+        ],
+        "pixel_box": {
+          "left": 24,
+          "top": 23,
+          "right": 69,
+          "bottom": 50
+        },
+        "orientation": "vertical",
+        "ocr": {
+          "text": "8",
+          "confidence": 0.9966094671742809,
+          "rotation_applied": 270,
+          "spans": [
+            {
+              "text": "8",
+              "confidence": 0.9966094671742809,
+              "polygon": [
+                [
+                  3.0,
+                  7.0
+                ],
+                [
+                  21.0,
+                  7.0
+                ],
+                [
+                  21.0,
+                  37.0
+                ],
+                [
+                  3.0,
+                  37.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "012_ylabel.png"
+      }
+    ],
+    "legend_label": [
+      {
+        "id": 13,
+        "label": "legend_label",
+        "score": 0.9349536895751953,
+        "box": [
+          0.6683633327484131,
+          0.04196103289723396,
+          0.8775085806846619,
+          0.06751129776239395
+        ],
+        "pixel_box": {
+          "left": 543,
+          "top": 19,
+          "right": 737,
+          "bottom": 46
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "Notre-Dame de Paris",
+          "confidence": 0.9918741442683571,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "Notre-Dame de Paris",
+              "confidence": 0.9918741442683571,
+              "polygon": [
+                [
+                  13.0,
+                  5.0
+                ],
+                [
+                  187.0,
+                  5.0
+                ],
+                [
+                  187.0,
+                  23.0
+                ],
+                [
+                  13.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "013_legend_label.png"
+      },
+      {
+        "id": 14,
+        "label": "legend_label",
+        "score": 0.9319033026695251,
+        "box": [
+          0.6691518425941467,
+          0.083726666867733,
+          0.9501246809959412,
+          0.11218743026256561
+        ],
+        "pixel_box": {
+          "left": 543,
+          "top": 43,
+          "right": 797,
+          "bottom": 72
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "Demi-Gods and Semi-Devils",
+          "confidence": 0.8380556648209142,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "Demi-Gods and Semi-Devils",
+              "confidence": 0.8380556648209142,
+              "polygon": [
+                [
+                  11.0,
+                  5.0
+                ],
+                [
+                  249.0,
+                  5.0
+                ],
+                [
+                  249.0,
+                  25.0
+                ],
+                [
+                  11.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "014_legend_label.png"
+      },
+      {
+        "id": 15,
+        "label": "legend_label",
+        "score": 0.9189586043357849,
+        "box": [
+          0.6680365800857544,
+          0.12486118823289871,
+          0.9337010979652405,
+          0.15182076394557953
+        ],
+        "pixel_box": {
+          "left": 543,
+          "top": 67,
+          "right": 784,
+          "bottom": 95
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "The Count of Monte Cristo",
+          "confidence": 0.7985885847215389,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "The Count of Monte Cristo",
+              "confidence": 0.7985885847215389,
+              "polygon": [
+                [
+                  11.0,
+                  5.0
+                ],
+                [
+                  233.0,
+                  5.0
+                ],
+                [
+                  233.0,
+                  25.0
+                ],
+                [
+                  11.0,
+                  25.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "015_legend_label.png"
+      },
+      {
+        "id": 16,
+        "label": "legend_label",
+        "score": 0.9327698349952698,
+        "box": [
+          0.6698775887489319,
+          0.16789375245571136,
+          0.84681236743927,
+          0.1941734105348587
+        ],
+        "pixel_box": {
+          "left": 545,
+          "top": 93,
+          "right": 711,
+          "bottom": 120
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "Game of Thrones",
+          "confidence": 0.6321684304356519,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "Game of Thrones",
+              "confidence": 0.6321684304356519,
+              "polygon": [
+                [
+                  9.0,
+                  3.0
+                ],
+                [
+                  157.0,
+                  3.0
+                ],
+                [
+                  157.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "016_legend_label.png"
+      },
+      {
+        "id": 17,
+        "label": "legend_label",
+        "score": 0.9465242624282837,
+        "box": [
+          0.6685947179794312,
+          0.20888392627239227,
+          0.8217224478721619,
+          0.23449774086475372
+        ],
+        "pixel_box": {
+          "left": 544,
+          "top": 117,
+          "right": 690,
+          "bottom": 144
+        },
+        "orientation": "horizontal",
+        "ocr": {
+          "text": "Attack on Titan",
+          "confidence": 0.6910911573436429,
+          "rotation_applied": 0,
+          "spans": [
+            {
+              "text": "Attack on Titan",
+              "confidence": 0.6910911573436429,
+              "polygon": [
+                [
+                  9.0,
+                  3.0
+                ],
+                [
+                  139.0,
+                  3.0
+                ],
+                [
+                  139.0,
+                  23.0
+                ],
+                [
+                  9.0,
+                  23.0
+                ]
+              ]
+            }
+          ]
+        },
+        "crop_file": "017_legend_label.png"
+      }
+    ]
+  }
+}

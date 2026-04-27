@@ -1,0 +1,30 @@
+{
+  "image": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\bar_1.png",
+  "model_type": "vit_b",
+  "checkpoint": "D:\\WORK\\agent\\loop\\hush699-temp\\src\\tools\\sam_checkpoints\\sam_vit_b_01ec64.pth",
+  "device": "cpu",
+  "input_box_xyxy_norm": [
+    0.645,
+    0.083,
+    0.669,
+    0.112
+  ],
+  "input_box_xyxy_pixel": [
+    534,
+    49,
+    554,
+    66
+  ],
+  "sam_mask_score": 0.8043005466461182,
+  "mask_area_pixels": 171,
+  "mask_bbox_pixel": {
+    "x0": 532,
+    "y0": 52,
+    "x1": 553,
+    "y1": 63
+  },
+  "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_2_step_2_segment_from_bbox\\attempt_1\\upper-right_light_blue_legend_marker_for__Demi-Gods_and_Semi-Devils__a1_mask.png",
+  "bbox_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_2_step_2_segment_from_bbox\\attempt_1\\upper-right_light_blue_legend_marker_for__Demi-Gods_and_Semi-Devils__a1_bbox_crop.png",
+  "masked_crop_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_2_step_2_segment_from_bbox\\attempt_1\\upper-right_light_blue_legend_marker_for__Demi-Gods_and_Semi-Devils__a1_masked_crop.png",
+  "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_bar1_marker_left_prompt_bg_20260427\\bar_1\\tool_history\\recipe_2_step_2_segment_from_bbox\\attempt_1\\upper-right_light_blue_legend_marker_for__Demi-Gods_and_Semi-Devils__a1_overlay.png"
+}

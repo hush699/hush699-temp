@@ -1,0 +1,7 @@
+{
+  "route": "judge_only",
+  "suspected_failure_type": "minor alignment or label mismatch",
+  "image_mode": "unknown",
+  "reason": "The generated chart appears visually correct with minor differences in label alignment and formatting, but no tool-assisted evidence is necessary for further judgment.",
+  "evidence_goals": []
+}

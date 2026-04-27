@@ -1,0 +1,35 @@
+{
+  "step_id": "recipe_1_step_2_axis_tool",
+  "tool_name": "axis_tool",
+  "attempt_index": 1,
+  "decision_mode": "model",
+  "decision_why": "The x-axis appears to range from 5 to 20 based on visible ticks, so probe values are chosen to include the visible range and extend slightly beyond for boundary confirmation.",
+  "raw_model_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"target_ref\": \"axis(x)\",\n    \"target_role\": \"range_estimation\",\n    \"probe_values\": [0, 5, 10, 15, 20, 25]\n  },\n  \"why\": \"The x-axis appears to range from 5 to 20 based on visible ticks, so probe values are chosen to include the visible range and extend slightly beyond for boundary confirmation.\"\n}",
+  "raw_model_tool_args": {
+    "target_ref": "axis(x)",
+    "target_role": "range_estimation",
+    "probe_values": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25
+    ]
+  },
+  "effective_tool_args": {
+    "target_ref": "axis(x)",
+    "target_role": "range_estimation",
+    "probe_values": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25
+    ]
+  },
+  "tool_outputs": [],
+  "verified_outputs": [],
+  "error": "axis_tool missing required model arg: axis"
+}

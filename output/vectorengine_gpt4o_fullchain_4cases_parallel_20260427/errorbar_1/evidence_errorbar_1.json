@@ -1,0 +1,54 @@
+{
+  "evidence_goal": "No additional evidence requested; proceed to visual judging.",
+  "triage_route": "judge_only",
+  "triage_reason": "The generated chart appears visually correct with minor differences in label alignment and formatting, but no tool-assisted evidence is necessary for further judgment.",
+  "issue_summary": "The generated chart appears visually correct with minor differences in label alignment and formatting, but no tool-assisted evidence is necessary for further judgment.",
+  "triage_artifact_path": "output\\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\\errorbar_1\\triage_errorbar_1.json",
+  "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\errorbar_1.png",
+  "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\\errorbar_1\\direct_errorbar_1.png",
+  "round_index": 1,
+  "max_rounds": 1,
+  "image_context": {
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\errorbar_1.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\\errorbar_1\\direct_errorbar_1.png",
+    "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\\errorbar_1\\comparison_errorbar_1.png"
+  },
+  "planning_constraints": {
+    "max_steps": 10,
+    "max_attempts_per_step": 3,
+    "allow_segmentation": true
+  },
+  "plan": {
+    "recipes": [],
+    "steps": []
+  },
+  "step_attempts": [],
+  "evidence_records": [
+    {
+      "summary": "[goal-only] No additional evidence requested; proceed to visual judging.",
+      "source": "evidence_formatter:fallback_no_accepted_attempt",
+      "artifact_paths": [],
+      "measurement_metadata": {},
+      "verification_status": "fallback",
+      "recipe_name": ""
+    }
+  ],
+  "recipe_results": [],
+  "execution_stats": {
+    "step_success_rate": 0.0,
+    "retry_rate": 0.0,
+    "total_steps": 0,
+    "total_attempts": 0,
+    "common_failure_reasons": []
+  },
+  "memory": {
+    "attempt_count": 0,
+    "accepted_attempt_count": 0
+  },
+  "evidence_items": [
+    {
+      "summary": "[goal-only] No additional evidence requested; proceed to visual judging.",
+      "source": "evidence_formatter:fallback_no_accepted_attempt"
+    }
+  ]
+}

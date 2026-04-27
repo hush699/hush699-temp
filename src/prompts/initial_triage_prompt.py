@@ -21,25 +21,35 @@ class InitialTriagePromptBuilder:
             "and make an early routing decision.\n\n"
             "The comparison image layout is fixed: left panel is GT (reference), right panel is the rendered generated chart.\n\n"
             "You must decide one of the following routes:\n"
-            "1. accept_early: the generated chart already appears sufficiently correct and no further inspection is needed.\n"
-            "2. judge_only: continue to downstream judgement without requesting extra evidence.\n"
-            "3. tool_assisted: additional evidence is needed before final judging.\n\n"
+            "1. accept_early: use only when the main visual elements (data encodings, colors, axis ranges, and key text) "
+            "have no visible differences. Do not require pixel-perfect alignment; ignore antialiasing, font smoothing, "
+            "or tiny margin shifts.\n"
+            "2. judge_only: use only when issues exist, such as layout disorder, text errors, or abnormal shapes, "
+            "but they do not require quantitative evidence from axis or color tools.\n"
+            "3. tool_assisted: use when color mapping or numeric axis range has any visible uncertainty and evidence extraction is needed.\n\n"
             "Available evidence types (only these two):\n"
-            "1. Axis Evidence\n"
-            "- Use when axis start/end range is inconsistent and displayed values or ticks are wrong.\n"
-            "- This should drive axis_tool-based numeric evidence extraction.\n\n"
-            "2. Color Evidence\n"
-            "- Use when color mapping is inconsistent and GT color needs to be extracted for repair.\n"
-            "- This should drive color extraction evidence on GT.\n\n"
-            "Rules:\n"
-            "- Choose the smallest number of evidence goals necessary.\n"
-            "- Prefer one strongly relevant evidence type over multiple weakly relevant ones.\n"
-            "- Prioritize Color Evidence when the key mismatch is target color and GT color extraction is needed.\n"
-            "- Prioritize Axis Evidence when x/y axis start-end range mismatch causes visible numeric inconsistency.\n"
-            "- If the chart appears clearly correct with no major mismatch, choose accept_early.\n"
-            "- If issues exist but do not require tool-assisted evidence, choose judge_only.\n"
-            "- If Axis Evidence is selected, target_ref must explicitly specify which axis (x or y).\n"
-            "- If Color Evidence is selected, target_ref must briefly describe where to extract color on GT (which object/position).\n"
+            "1. Axis Evidence: axis start/end range is inconsistent, or displayed values/ticks are wrong.\n"
+            "2. Color Evidence: color mapping is inconsistent, and GT color needs to be extracted for repair.\n\n"
+            "Strict rules:\n"
+            "- Strict color audit: no quantification is needed. If there is any visible suspicion that a color is darker, "
+            "lighter, or otherwise different, choose tool_assisted.\n"
+            "- Entity granularity to avoid over-splitting:\n"
+            "  * Pie charts: each independent segment is one entity.\n"
+            "  * Bar charts: each data series is one entity. For Color Evidence, if a legend exists, prefer the legend "
+            "marker / legend item that identifies the series because it is the cleanest color target. "
+            "Use target_ref like \"upper-right blue legend marker for 'Company A'\"; do not write broad references such as "
+            "\"bar series for 'Company A' across the plot\". Refer to a bar inside the plot only when there is no legend "
+            "or when a single bar has an abnormal color.\n"
+            "  * Line charts: each line series is one entity; do not split into individual points.\n"
+            "  * Legends: each legend item and its marker is one entity.\n"
+            "- Grounding requirements:\n"
+            "  * For Color Evidence, target_ref must include object type/color, readable label or value, and spatial position. "
+            "Example: \"upper-right blue pie segment labeled '30.5%'\" or \"red line series for 'Company A' in the center\".\n"
+            "  * For Axis Evidence, target_ref must explicitly specify x-axis or y-axis and the visible issue. "
+            "Example: \"bottom x-axis range/ticks\" or \"left y-axis start/end range\".\n"
+            "- Atomic targets: do not use vague collection words such as \"Each\", \"All\", or \"Every\". "
+            "Inspect the image and create one evidence_goals item for each concrete visual entity that has a suspected mismatch.\n"
+            "- Unique priorities: when there are multiple evidence_goals, priority must be unique and increase from 1 (1, 2, 3...).\n"
             "- Do not describe low-level operations such as bbox extraction, color picking, or helper-line drawing.\n"
             "- Only decide the route, the suspected failure type, and what evidence is needed.\n\n"
             "Return only valid JSON with the following structure:\n"
@@ -49,7 +59,7 @@ class InitialTriagePromptBuilder:
             '  "reason": "<brief explanation>",\n'
             '  "evidence_goals": [\n'
             "    {\n"
-            '      "target_ref": "<axis(x/y) or concise GT color target description>",\n'
+            '      "target_ref": "<specific single target description with position and type>",\n'
             '      "evidence_type": "Axis Evidence" | "Color Evidence",\n'
             '      "reason": "<why this evidence is needed>",\n'
             '      "priority": <integer starting from 1>\n'
@@ -62,7 +72,8 @@ class InitialTriagePromptBuilder:
         user_prompt = (
             f"Task ID: {request.task_id}\n\n"
             "You are given a comparison image where LEFT is GT and RIGHT is the rendered generated chart.\n\n"
-            "Inspect the generated chart against GT and return the routing decision."
+            "Inspect the generated chart against GT. Create a separate evidence_goals item for every concrete visual "
+            "entity with a suspected color or numeric-axis mismatch; do not merge targets. Return the routing decision."
         )
 
         return [

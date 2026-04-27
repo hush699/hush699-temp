@@ -1,0 +1,6 @@
+Image: D:\WORK\agent\loop\hush699-temp\data\direct_600\bar_1.png
+Detections: 18
+Output JSON: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\bar_1\tool_history\tool_bbox_ocr_bar_1.json
+Crops saved to: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_bar1_recipe_index_fix_max40_20260427\bar_1\tool_history\ocr_crops_bar_1
+MMJudgeAgent loaded.
+RevisionAgent loaded.

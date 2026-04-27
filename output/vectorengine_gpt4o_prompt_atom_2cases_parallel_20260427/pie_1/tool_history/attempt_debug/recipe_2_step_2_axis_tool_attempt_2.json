@@ -1,0 +1,27 @@
+{
+  "step_id": "recipe_2_step_2_axis_tool",
+  "tool_name": "axis_tool",
+  "attempt_index": 2,
+  "decision_mode": "model",
+  "decision_why": "The chart represents percentage values, and the blue pie segment labeled '29.8%' suggests the axis range likely spans from 0% to at least 50%. Probe values 0 and 50 will help verify the range.",
+  "raw_model_response": "{\n  \"tool_name\": \"axis_tool\",\n  \"tool_args\": {\n    \"axis\": \"percentage\",\n    \"target_role\": \"range_estimation\",\n    \"probe_values\": [0, 50]\n  },\n  \"why\": \"The chart represents percentage values, and the blue pie segment labeled '29.8%' suggests the axis range likely spans from 0% to at least 50%. Probe values 0 and 50 will help verify the range.\"\n}",
+  "raw_model_tool_args": {
+    "axis": "percentage",
+    "target_role": "range_estimation",
+    "probe_values": [
+      0,
+      50
+    ]
+  },
+  "effective_tool_args": {
+    "axis": "percentage",
+    "target_role": "range_estimation",
+    "probe_values": [
+      0,
+      50
+    ]
+  },
+  "tool_outputs": [],
+  "verified_outputs": [],
+  "error": "axis must be 'x' or 'y'"
+}

@@ -1,0 +1,15 @@
+Image: D:\WORK\agent\loop\hush699-temp\data\direct_600\pie_1.png
+Detections: 6
+Output JSON: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\pie_1\tool_history\tool_bbox_ocr_pie_1.json
+Crops saved to: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\pie_1\tool_history\ocr_crops_pie_1
+MMJudgeAgent loaded.
+RevisionAgent loaded.
+Saved code to: output\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\pie_1\direct_pie_1.py
+Rendered image to: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\pie_1\direct_pie_1.png
+Comparison image to: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\pie_1\comparison_pie_1.png
+Repaired rendered image to: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\pie_1\direct_repair_pie_1_round1.png
+Repaired comparison image to: D:\WORK\agent\loop\hush699-temp\output\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\pie_1\comparison_repair_pie_1_round1.png
+Triage artifact to: output\vectorengine_gpt4o_fullchain_4cases_parallel_20260427\pie_1\triage_pie_1.json
+Triage route: tool_assisted
+Visual judge verdict: reject
+Post-repair passed: True

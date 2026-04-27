@@ -1,0 +1,14 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the bars in the generated chart do not match the GT chart, requiring extraction of GT colors for correction.",
+  "evidence_goals": [
+    {
+      "target_ref": "Bar colors in GT chart",
+      "evidence_type": "Color Evidence",
+      "reason": "To extract the correct colors from the GT chart for accurate mapping in the generated chart.",
+      "priority": 1
+    }
+  ]
+}

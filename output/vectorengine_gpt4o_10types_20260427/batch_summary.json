@@ -1,0 +1,90 @@
+{
+  "dataset": "direct_600",
+  "experiment_name": "vectorengine_gpt4o_10types_20260427",
+  "requested_count": 10,
+  "executed_count": 10,
+  "success_count": 5,
+  "failed_count": 5,
+  "items": [
+    {
+      "image": "3d_1.png",
+      "success": false,
+      "saved_code_path": "",
+      "rendered_image_path": "",
+      "comparison_image_path": "",
+      "error": "The read operation timed out"
+    },
+    {
+      "image": "area_1.png",
+      "success": false,
+      "saved_code_path": "",
+      "rendered_image_path": "",
+      "comparison_image_path": "",
+      "error": "The read operation timed out"
+    },
+    {
+      "image": "bar_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_20260427\\bar_1\\direct_bar_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_20260427\\bar_1\\direct_bar_1.png",
+      "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_20260427\\bar_1\\comparison_bar_1.png",
+      "error": ""
+    },
+    {
+      "image": "box_1.png",
+      "success": false,
+      "saved_code_path": "",
+      "rendered_image_path": "",
+      "comparison_image_path": "",
+      "error": "The read operation timed out"
+    },
+    {
+      "image": "contour_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_20260427\\contour_1\\direct_contour_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_20260427\\contour_1\\direct_contour_1.png",
+      "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_20260427\\contour_1\\comparison_contour_1.png",
+      "error": ""
+    },
+    {
+      "image": "density_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_20260427\\density_1\\direct_density_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_20260427\\density_1\\direct_density_1.png",
+      "comparison_image_path": "",
+      "error": ""
+    },
+    {
+      "image": "errorbar_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_20260427\\errorbar_1\\direct_errorbar_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_20260427\\errorbar_1\\direct_errorbar_1.png",
+      "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_20260427\\errorbar_1\\comparison_errorbar_1.png",
+      "error": ""
+    },
+    {
+      "image": "errorpoint_1.png",
+      "success": false,
+      "saved_code_path": "",
+      "rendered_image_path": "",
+      "comparison_image_path": "",
+      "error": "The read operation timed out"
+    },
+    {
+      "image": "graph_1.png",
+      "success": true,
+      "saved_code_path": "output\\vectorengine_gpt4o_10types_20260427\\graph_1\\direct_graph_1.py",
+      "rendered_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_20260427\\graph_1\\direct_graph_1.png",
+      "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_10types_20260427\\graph_1\\comparison_graph_1.png",
+      "error": ""
+    },
+    {
+      "image": "heatmap_1.png",
+      "success": false,
+      "saved_code_path": "",
+      "rendered_image_path": "",
+      "comparison_image_path": "",
+      "error": "The read operation timed out"
+    }
+  ]
+}

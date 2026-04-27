@@ -1,0 +1,44 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color and Axis mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the bars and legend markers appear inconsistent between GT and Generated charts, and the x-axis tick values differ visibly.",
+  "evidence_goals": [
+    {
+      "target_ref": "upper-right blue legend marker for 'Notre-Dame de Paris'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'Notre-Dame de Paris' appears darker in the Generated chart compared to GT.",
+      "priority": 1
+    },
+    {
+      "target_ref": "upper-right light blue legend marker for 'Demi-Gods and Semi-Devils'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'Demi-Gods and Semi-Devils' appears lighter in the Generated chart compared to GT.",
+      "priority": 2
+    },
+    {
+      "target_ref": "upper-right beige legend marker for 'The Count of Monte Cristo'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'The Count of Monte Cristo' appears inconsistent between GT and Generated charts.",
+      "priority": 3
+    },
+    {
+      "target_ref": "upper-right teal legend marker for 'Game of Thrones'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'Game of Thrones' appears inconsistent between GT and Generated charts.",
+      "priority": 4
+    },
+    {
+      "target_ref": "upper-right dark teal legend marker for 'Attack on Titan'",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the legend marker for 'Attack on Titan' appears inconsistent between GT and Generated charts.",
+      "priority": 5
+    },
+    {
+      "target_ref": "bottom x-axis tick values",
+      "evidence_type": "Axis Evidence",
+      "reason": "The x-axis tick values differ between GT and Generated charts, with GT showing 0, 20, 40, 60 and Generated showing 10, 30, 50.",
+      "priority": 6
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "evidence_goal": "To extract the correct colors for each segment from the GT chart for comparison and potential correction.",
+  "triage_route": "tool_assisted",
+  "triage_reason": "The colors of the pie chart segments in the generated chart do not match the colors in the GT chart, even though the segment sizes and labels appear correct.",
+  "issue_summary": "The colors of the pie chart segments in the generated chart do not match the colors in the GT chart, even though the segment sizes and labels appear correct.",
+  "triage_artifact_path": "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\triage_pie_1.json",
+  "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+  "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\direct_pie_1.png",
+  "round_index": 1,
+  "max_rounds": 1,
+  "image_context": {
+    "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+    "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\direct_pie_1.png",
+    "comparison_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\comparison_pie_1.png"
+  },
+  "planning_constraints": {
+    "max_steps": 3,
+    "max_attempts_per_step": 2,
+    "allow_segmentation": true
+  },
+  "plan": {
+    "recipes": [
+      {
+        "name": "color_mismatch_recipe",
+        "target_ref": "Each pie segment in GT",
+        "goal": "Extract and verify the colors of each pie segment in the GT chart."
+      }
+    ],
+    "steps": [
+      {
+        "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+        "tool_name": "nemotron_bbox_ocr_tool",
+        "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+        "target_ref": "global",
+        "requires_grounding": false,
+        "recipe_name": "color_mismatch_recipe"
+      },
+      {
+        "step_id": "recipe_1_step_2_segment_from_bbox",
+        "tool_name": "segment_from_bbox",
+        "purpose": "Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+        "target_ref": "Each pie segment in GT",
+        "requires_grounding": true,
+        "recipe_name": "color_mismatch_recipe"
+      }
+    ]
+  },
+  "step_attempts": [
+    {
+      "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+      "tool_name": "nemotron_bbox_ocr_tool",
+      "purpose": "Extract chart element bboxes and OCR text evidence from gt image.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_bbox_ocr_payload",
+      "payload": "{\"tool_history_path\": \"output\\\\vectorengine_gpt4o_fullchain_2cases_20260427\\\\pie_1\\\\tool_history\\\\tool_bbox_ocr_pie_1.json\", \"labeled_image_path\": \"output\\\\vectorengine_gpt4o_fullchain_2cases_20260427\\\\pie_1\\\\tool_history\\\\tool_bbox_labeled_pie_1.png\", \"ocr_tool_history_path\": \"output\\\\vectorengine_gpt4o_fullchain_2cases_20260427\\\\pie_1\\\\tool_history\\\\tool_bbox_ocr_pie_1.json\", \"ocr_crops_dir\": \"output\\\\vectorengine_gpt4o_fullchain_2cases_20260427\\\\pie_1\\\\tool_history\\\\ocr_crops_pie_1\", \"num_detections\": 6, \"num_ocr_items\": 6}",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\tool_bbox_labeled_pie_1.png",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\ocr_crops_pie_1",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "local_preparation",
+      "decision_why": "preparation_tool_is_executed_locally_without_model",
+      "decision_tool_name": "nemotron_bbox_ocr_tool",
+      "decision_tool_args": {
+        "evidence_goal": "Extract and verify the colors of each pie segment in the GT chart.",
+        "case_dir": "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1",
+        "png_stem": "pie_1",
+        "gt_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\data\\direct_600\\pie_1.png",
+        "generated_image_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\direct_pie_1.png"
+      },
+      "decision_raw_response": "",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "step_id": "recipe_1_step_2_segment_from_bbox",
+      "tool_name": "segment_from_bbox",
+      "purpose": "Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "attempt_index": 1,
+      "accepted": true,
+      "verifier_note": "verified_segment_payload",
+      "payload": "{\"summary_json_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_fullchain_2cases_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\Each_pie_segment_in_GT_a1_from_bbox.json\", \"mask_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_fullchain_2cases_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\Each_pie_segment_in_GT_a1_mask.png\", \"overlay_path\": \"D:\\\\WORK\\\\agent\\\\loop\\\\hush699-temp\\\\output\\\\vectorengine_gpt4o_fullchain_2cases_20260427\\\\pie_1\\\\tool_history\\\\recipe_1_step_2_segment_from_bbox\\\\attempt_1\\\\Each_pie_segment_in_GT_a1_overlay.png\", \"mask_area_pixels\": 583, \"grounding_bbox_xyxy_norm\": [0.19293716549873352, 0.5528275370597839, 0.28420841693878174, 0.5774692893028259]}",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Each_pie_segment_in_GT_a1_from_bbox.json",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Each_pie_segment_in_GT_a1_mask.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Each_pie_segment_in_GT_a1_overlay.png",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_2_segment_from_bbox_attempt_1.json"
+      ],
+      "error": "",
+      "decision_mode": "model",
+      "decision_why": "The target is each pie segment, and this bbox corresponds to the segment labeled '30.5%', which is one of the pie segments in the chart.",
+      "decision_tool_name": "segment_from_bbox",
+      "decision_tool_args": {
+        "bbox_xyxy_norm": [
+          0.19293716549873352,
+          0.5528275370597839,
+          0.28420841693878174,
+          0.5774692893028259
+        ]
+      },
+      "decision_raw_response": "{\n  \"tool_name\": \"segment_from_bbox\",\n  \"tool_args\": {\n    \"bbox_xyxy_norm\": [0.19293716549873352, 0.5528275370597839, 0.28420841693878174, 0.5774692893028259]\n  },\n  \"why\": \"The target is each pie segment, and this bbox corresponds to the segment labeled '30.5%', which is one of the pie segments in the chart.\",\n  \"need_retry\": false\n}",
+      "recipe_name": "color_mismatch_recipe"
+    }
+  ],
+  "evidence_records": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+      "artifact_paths": [
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\tool_bbox_labeled_pie_1.png",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\ocr_crops_pie_1",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_1_nemotron_bbox_ocr_tool_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "To extract the correct colors for each segment from the GT chart for comparison and potential correction.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "color_mismatch_recipe"
+    },
+    {
+      "summary": "[segment_from_bbox] Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "source": "recipe_1_step_2_segment_from_bbox:verified_segment_payload",
+      "artifact_paths": [
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Each_pie_segment_in_GT_a1_from_bbox.json",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Each_pie_segment_in_GT_a1_mask.png",
+        "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Each_pie_segment_in_GT_a1_overlay.png",
+        "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\attempt_debug\\recipe_1_step_2_segment_from_bbox_attempt_1.json"
+      ],
+      "measurement_metadata": {
+        "evidence_goal": "To extract the correct colors for each segment from the GT chart for comparison and potential correction.",
+        "attempt_index": 1
+      },
+      "verification_status": "accepted",
+      "recipe_name": "color_mismatch_recipe"
+    }
+  ],
+  "recipe_results": [
+    {
+      "recipe_name": "color_mismatch_recipe",
+      "goal": "Extract and verify the colors of each pie segment in the GT chart.",
+      "target_ref": "Each pie segment in GT",
+      "extracted": [
+        {
+          "step_id": "recipe_1_step_1_nemotron_bbox_ocr_tool",
+          "tool_name": "nemotron_bbox_ocr_tool",
+          "verifier_note": "verified_bbox_ocr_payload",
+          "payload": {
+            "tool_history_path": "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+            "labeled_image_path": "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\tool_bbox_labeled_pie_1.png",
+            "ocr_tool_history_path": "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\tool_bbox_ocr_pie_1.json",
+            "ocr_crops_dir": "output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\ocr_crops_pie_1",
+            "num_detections": 6,
+            "num_ocr_items": 6
+          },
+          "recipe_name": "color_mismatch_recipe"
+        },
+        {
+          "step_id": "recipe_1_step_2_segment_from_bbox",
+          "tool_name": "segment_from_bbox",
+          "verifier_note": "verified_segment_payload",
+          "payload": {
+            "summary_json_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Each_pie_segment_in_GT_a1_from_bbox.json",
+            "mask_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Each_pie_segment_in_GT_a1_mask.png",
+            "overlay_path": "D:\\WORK\\agent\\loop\\hush699-temp\\output\\vectorengine_gpt4o_fullchain_2cases_20260427\\pie_1\\tool_history\\recipe_1_step_2_segment_from_bbox\\attempt_1\\Each_pie_segment_in_GT_a1_overlay.png",
+            "mask_area_pixels": 583,
+            "grounding_bbox_xyxy_norm": [
+              0.19293716549873352,
+              0.5528275370597839,
+              0.28420841693878174,
+              0.5774692893028259
+            ]
+          },
+          "recipe_name": "color_mismatch_recipe"
+        }
+      ],
+      "record_summaries": [
+        {
+          "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+          "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload",
+          "measurement_metadata": {
+            "evidence_goal": "To extract the correct colors for each segment from the GT chart for comparison and potential correction.",
+            "attempt_index": 1
+          }
+        },
+        {
+          "summary": "[segment_from_bbox] Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+          "source": "recipe_1_step_2_segment_from_bbox:verified_segment_payload",
+          "measurement_metadata": {
+            "evidence_goal": "To extract the correct colors for each segment from the GT chart for comparison and potential correction.",
+            "attempt_index": 1
+          }
+        }
+      ]
+    }
+  ],
+  "execution_stats": {
+    "step_success_rate": 1.0,
+    "retry_rate": 0.0,
+    "total_steps": 2,
+    "total_attempts": 2,
+    "common_failure_reasons": []
+  },
+  "memory": {
+    "attempt_count": 2,
+    "accepted_attempt_count": 2
+  },
+  "evidence_items": [
+    {
+      "summary": "[nemotron_bbox_ocr_tool] Extract chart element bboxes and OCR text evidence from gt image.",
+      "source": "recipe_1_step_1_nemotron_bbox_ocr_tool:verified_bbox_ocr_payload"
+    },
+    {
+      "summary": "[segment_from_bbox] Run SAM segmentation over grounded bbox and export mask/overlay artifacts.",
+      "source": "recipe_1_step_2_segment_from_bbox:verified_segment_payload"
+    }
+  ]
+}

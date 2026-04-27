@@ -1,0 +1,14 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the bars for 'Distributional' and 'Deterministic' categories differ between the GT and the generated chart.",
+  "evidence_goals": [
+    {
+      "target_ref": "Distributional and Deterministic bars in GT",
+      "evidence_type": "Color Evidence",
+      "reason": "To extract the correct colors for the 'Distributional' and 'Deterministic' categories from the GT chart for repair.",
+      "priority": 1
+    }
+  ]
+}

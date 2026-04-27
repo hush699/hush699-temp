@@ -1,0 +1,20 @@
+{
+  "route": "tool_assisted",
+  "suspected_failure_type": "Color and numeric mismatch",
+  "image_mode": "unknown",
+  "reason": "The colors of the pie segments and the numeric value for the blue segment (29.8%) appear to differ between the GT and the generated chart.",
+  "evidence_goals": [
+    {
+      "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+      "evidence_type": "Color Evidence",
+      "reason": "The color of the blue pie segment appears to differ between the GT and the generated chart.",
+      "priority": 1
+    },
+    {
+      "target_ref": "blue pie segment labeled '29.8%' in the lower-right",
+      "evidence_type": "Axis Evidence",
+      "reason": "The numeric value for the blue pie segment (29.8%) appears to differ between the GT and the generated chart.",
+      "priority": 2
+    }
+  ]
+}
