@@ -19,6 +19,9 @@ from src.modules.initial_triage import InitialTriage
 from src.modules.post_repair_judge import PostRepairJudge
 from src.modules.visual_judge import VisualJudge
 from src.schemas.core import (
+    CodeExecutionResult,
+    CodeGeneratorOutput,
+    CodeRepairResult,
     CodeRepairRequest,
     EvidenceAgentRequest,
     GenerationRequest,
@@ -97,15 +100,15 @@ class PipelineController:
                 generated_image_path=execution_result.rendered_image_path,
                 max_rounds=1,
                 round_index=1,
-                available_tools=["nemotron_bbox_ocr_tool", "segment_from_bbox"],
+                available_tools=["nemotron_bbox_ocr_tool", "segment_from_bbox", "axis_confirm_tool", "axis_tool" ,"color_tool", "ocr_from_bboxes_tool" ,"verify_tool" ,"tool_registry" ,"tool_runner"],
                 image_context=ImageContext(
                     gt_image_path=tool_gt_image_path,
                     generated_image_path=execution_result.rendered_image_path,
                     comparison_image_path=execution_result.comparison_image_path,
                 ),
                 planning_constraints=PlanningConstraints(
-                    max_steps=3,
-                    max_attempts_per_step=2,
+                    max_steps=10,
+                    max_attempts_per_step=3,
                     allow_segmentation=True,
                 ),
             )
@@ -127,12 +130,22 @@ class PipelineController:
             )
         )
         self.repair_memory.add_proposal(repair_result.repair_proposal)
+        repaired_execution_result = self._run_repaired_code(
+            generator_output=generator_output,
+            repair_result=repair_result,
+            png_stem=png_stem,
+        )
         post_repair_result = self.post_repair_judge.run(repair_result)
         log_kv(
             self.logger,
             "pipeline_completed",
             post_repair_passed=post_repair_result.passed,
             triage_output_path=str(triage_output_path),
+            repaired_rendered_image_path=(
+                repaired_execution_result.rendered_image_path
+                if repaired_execution_result is not None
+                else ""
+            ),
         )
         return PipelineRunResult(
             generator_output=generator_output,
@@ -141,6 +154,7 @@ class PipelineController:
             evidence_result=evidence_result,
             visual_judge_result=visual_judge_result,
             repair_result=repair_result,
+            repaired_execution_result=repaired_execution_result,
             post_repair_result=post_repair_result,
         )
 
@@ -160,3 +174,29 @@ class PipelineController:
             if candidate.exists():
                 return str(candidate)
         return fallback_path
+
+    def _run_repaired_code(
+        self,
+        generator_output: CodeGeneratorOutput,
+        repair_result: CodeRepairResult,
+        png_stem: str,
+    ) -> CodeExecutionResult:
+        """Persist repaired code and execute one repair rendering round."""
+        case_dir = Path(generator_output.saved_code_path).parent
+        repaired_code_path = case_dir / f"direct_repair_{png_stem}_round1.py"
+        repaired_code_path.write_text(repair_result.new_code, encoding="utf-8")
+        repaired_generator_output = generator_output.__class__(
+            generated_code=repair_result.new_code,
+            saved_code_path=str(repaired_code_path),
+            source_image_path=generator_output.source_image_path,
+        )
+        repaired_execution_result = self.code_runner.run(repaired_generator_output)
+        log_kv(
+            self.logger,
+            "repair_round_executed",
+            repaired_code_path=str(repaired_code_path),
+            success=repaired_execution_result.success,
+            rendered_image_path=repaired_execution_result.rendered_image_path,
+            comparison_image_path=repaired_execution_result.comparison_image_path,
+        )
+        return repaired_execution_result

@@ -47,13 +47,22 @@ class Agent(ABC):
       api_key_env = self.config.get("api_key_env")
       api_base = self.config.get("api_base")
 
-      if model_name == "gpt-4o" and not api_base and not api_key_env:
-        api_key = os.getenv("OPENAI_API_KEY")
-        client = OpenAI(api_key=api_key)
-        return client
+      # Unified priority: explicit overrides > CHARTCRAFT_* > legacy env vars.
+      if api_key_env:
+        api_key = os.getenv(api_key_env)
+      else:
+        api_key = (
+          os.getenv("CHARTCRAFT_MODEL_API_KEY")
+          or os.getenv("OPENAI_API_KEY")
+          or os.getenv("DASHSCOPE_API_KEY")
+        )
 
-      api_key = os.getenv(api_key_env) if api_key_env else os.getenv("DASHSCOPE_API_KEY")
-      base_url = api_base or os.getenv("DASHSCOPE_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
+      base_url = (
+        api_base
+        or os.getenv("CHARTCRAFT_MODEL_BASE_URL")
+        or os.getenv("DASHSCOPE_BASE_URL")
+        or "https://dashscope.aliyuncs.com/compatible-mode/v1"
+      )
       client = OpenAI(api_key=api_key, base_url=base_url)
       return client
     

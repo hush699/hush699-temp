@@ -22,6 +22,10 @@ class FullPipelineMainEntryTest(unittest.TestCase):
                 rendered_image_path="output/full_cli/chart/direct_chart.png",
                 comparison_image_path="output/full_cli/chart/comparison_chart.png",
             ),
+            repaired_execution_result=SimpleNamespace(
+                rendered_image_path="output/full_cli/chart/direct_repair_chart_round1.png",
+                comparison_image_path="output/full_cli/chart/comparison_repair_chart_round1.png",
+            ),
             triage_result=SimpleNamespace(route="judge_only"),
             visual_judge_result=SimpleNamespace(verdict="reject"),
             post_repair_result=SimpleNamespace(passed=passed),

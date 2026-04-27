@@ -2749,3 +2749,107 @@ Tests
 Next recommended task
 - Add one integration smoke test that enables `CHARTCRAFT_ENABLE_MM_JUDGE=1` and `CHARTCRAFT_ENABLE_CODE_REPAIR_MODEL=1` with mocked OpenAI client calls to validate full local-vendored path end-to-end.
 - If desired, gradually migrate remaining external-agent modules into `agents/` for complete feature parity beyond judge/repair.
+
+Update - 2026-04-26 (Enabled model mode for VisualJudge and CodeRepair)
+-------------------------------------------------------------------
+Current status
+- Enabled model-backed `VisualJudge` execution via env switch.
+- Enabled model-backed `CodeRepair` execution via env switch.
+- Pinned judge/repair model names explicitly to `gpt-4o-2024-11-20` for deterministic runtime selection.
+
+Files created or changed
+- `.env`
+- `build.txt`
+
+Current interfaces
+- No code/schema/interface changes.
+- Runtime configuration change only:
+  - `CHARTCRAFT_ENABLE_MM_JUDGE=1`
+  - `CHARTCRAFT_JUDGE_MODEL_NAME=gpt-4o-2024-11-20`
+  - `CHARTCRAFT_ENABLE_CODE_REPAIR_MODEL=1`
+  - `CHARTCRAFT_REPAIR_MODEL_NAME=gpt-4o-2024-11-20`
+
+Known limitations
+- Successful model-judge/model-repair execution still depends on provider connectivity and valid API credentials.
+
+Next recommended task
+- Run one full pipeline case and verify logs include `judge_mode=model` and `repair_mode=model`.
+
+Update - 2026-04-26 (Unified vendored agent credential envs to CHARTCRAFT_*)
+----------------------------------------------------------------------------
+Current status
+- Unified vendored `agents/Agent.py` OpenAI-compatible credential/base-url resolution to prioritize ChartCraft envs.
+- New default priority for API key:
+  - explicit `api_key_env` config
+  - `CHARTCRAFT_MODEL_API_KEY`
+  - `OPENAI_API_KEY`
+  - `DASHSCOPE_API_KEY`
+- New default priority for base URL:
+  - explicit `api_base` config
+  - `CHARTCRAFT_MODEL_BASE_URL`
+  - `DASHSCOPE_BASE_URL`
+  - built-in DashScope compatible fallback
+- Removed the old special-case branch that forced `gpt-4o` to use `OPENAI_API_KEY` only.
+- Backward compatibility is preserved for legacy env vars and explicit constructor overrides.
+
+Files created or changed
+- `agents/Agent.py`
+- `tests/test_vendored_agent_env_resolution.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/interface signature changes.
+- Internal runtime behavior change only in vendored agent model client bootstrap.
+
+Known limitations
+- This update unifies key/base-url env resolution, but runtime success still depends on external provider availability and valid credentials.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_vendored_agent_env_resolution.py" -v`
+  - `python -m unittest discover -s tests -p "test_vendored_agents_loading.py" -v`
+
+Next recommended task
+- Re-run one full pipeline case (for example `direct_600/errorpoint_14`) without manual env key remapping and confirm model judge/repair still work.
+
+Update - 2026-04-26 (Repair loop now re-executes repaired code and renders repair PNG)
+----------------------------------------------------------------------------------------
+Current status
+- Added a repair execution loop after `CodeRepair` in `PipelineController`.
+- After model/fallback repair returns `new_code`, controller now:
+  - persists repaired source to `direct_repair_<png_stem>_round1.py`
+  - re-runs `CodeRunner` on repaired code
+  - produces repaired render/comparison artifacts:
+    - `direct_repair_<png_stem>_round1.png`
+    - `comparison_repair_<png_stem>_round1.png`
+- Extended pipeline output schema to carry repair-run execution result:
+  - `PipelineRunResult.repaired_execution_result: CodeExecutionResult | None`
+- Full-pipeline CLI now prints repaired render/comparison paths when available.
+
+Files created or changed
+- `src/pipeline/controller.py`
+- `src/schemas/core.py`
+- `src/full_pipeline_main.py`
+- `tests/test_pipeline_smoke.py`
+- `tests/test_full_pipeline_main.py`
+- `build.txt`
+
+Current interfaces
+- `PipelineRunResult` now includes optional:
+  - `repaired_execution_result`
+- No breaking signature changes for module `run(...)` methods.
+
+Known limitations
+- `PostRepairJudge` is still a stub and does not yet consume repaired image comparison directly.
+- Loop is currently fixed at one repair execution round (`round1`) as intended by minimal build scope.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_pipeline_smoke.py" -v`
+  - `python -m unittest discover -s tests -p "test_full_pipeline_main.py" -v`
+- Real-case validation passed:
+  - `python -m src.full_pipeline_main --dataset direct_600 --image errorpoint_14.png --exp full_loop_errorpoint14_direct600_repairloop_20260426`
+  - produced repair artifacts and `code_runner_completed` log for repair round.
+
+Next recommended task
+- Upgrade `PostRepairJudge` to judge repaired comparison artifacts instead of stub-accepting every repair.

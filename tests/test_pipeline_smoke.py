@@ -88,8 +88,8 @@ class PipelineSmokeTest(unittest.TestCase):
             tool_runner=ToolRunner(),
             tool_output_verifier=ToolOutputVerifier(),
             evidence_agent=EvidenceAgent(),
-            visual_judge=VisualJudge(),
-            code_repair=CodeRepair(),
+            visual_judge=VisualJudge(enable_model=False),
+            code_repair=CodeRepair(enable_model=False),
             post_repair_judge=PostRepairJudge(),
             evidence_memory=EvidenceMemory(),
             repair_memory=RepairMemory(),
@@ -132,6 +132,24 @@ class PipelineSmokeTest(unittest.TestCase):
             )
         )
         self.assertTrue(result.visual_judge_result.should_repair)
+        self.assertIsNotNone(result.repaired_execution_result)
+        self.assertTrue(result.repaired_execution_result.success)
+        self.assertTrue(
+            os.path.exists(result.repaired_execution_result.rendered_image_path)
+        )
+        self.assertTrue(
+            os.path.exists(result.repaired_execution_result.comparison_image_path)
+        )
+        self.assertTrue(
+            os.path.exists(
+                os.path.join(
+                    "output",
+                    "smoke_exp",
+                    "quarterly_revenue",
+                    "direct_repair_quarterly_revenue_round1.py",
+                )
+            )
+        )
         self.assertTrue(result.post_repair_result.passed)
         self.assertEqual(result.repair_result.new_code, result.generator_output.generated_code)
 

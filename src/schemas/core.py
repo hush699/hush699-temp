@@ -359,3 +359,4 @@ class PipelineRunResult:
     visual_judge_result: VisualJudgeResult
     repair_result: CodeRepairResult
     post_repair_result: PostRepairJudgeResult
+    repaired_execution_result: CodeExecutionResult | None = None

@@ -85,6 +85,15 @@ def main() -> int:
     print(f"Saved code to: {result.generator_output.saved_code_path}")
     print(f"Rendered image to: {result.execution_result.rendered_image_path}")
     print(f"Comparison image to: {result.execution_result.comparison_image_path}")
+    if result.repaired_execution_result is not None:
+        print(
+            "Repaired rendered image to: "
+            f"{result.repaired_execution_result.rendered_image_path}"
+        )
+        print(
+            "Repaired comparison image to: "
+            f"{result.repaired_execution_result.comparison_image_path}"
+        )
     print(f"Triage artifact to: {triage_path}")
     print(f"Triage route: {result.triage_result.route}")
     print(f"Visual judge verdict: {result.visual_judge_result.verdict}")
