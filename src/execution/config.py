@@ -31,6 +31,8 @@ def load_code_generator_config() -> CodeGeneratorConfig:
     base_url = os.getenv("CHARTCRAFT_MODEL_BASE_URL", "https://api.openai.com/v1")
     timeout_value = os.getenv("CHARTCRAFT_MODEL_TIMEOUT_SECONDS", "60")
     temperature_value = os.getenv("CHARTCRAFT_MODEL_TEMPERATURE", "0.0")
+    max_retries_value = os.getenv("CHARTCRAFT_MODEL_MAX_RETRIES", "3")
+    retry_backoff_value = os.getenv("CHARTCRAFT_MODEL_RETRY_BACKOFF_SECONDS", "2.0")
 
     if not model_name:
         raise ValueError("Missing environment variable: CHARTCRAFT_MODEL_NAME")
@@ -44,6 +46,8 @@ def load_code_generator_config() -> CodeGeneratorConfig:
         base_url=base_url,
         timeout_seconds=int(timeout_value),
         temperature=float(temperature_value),
+        max_retries=int(max_retries_value),
+        retry_backoff_seconds=float(retry_backoff_value),
     )
 
 

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 from src.modules.code_repair import CodeRepair
 from src.modules.visual_judge import VisualJudge
+from agents.prompts.mm_repair_prompt import repair_system_prompt
 from src.schemas.core import (
     CodeExecutionResult,
     CodeGeneratorOutput,
@@ -43,6 +45,26 @@ class FakeJudgeAgent:
             "dimensions": {},
         }
         return "system", "user", '{"overall_decision":"reject"}', normalized
+
+
+class FakeAcceptWithTargetsJudgeAgent:
+    """Fake judge that emits the contradictory accept-with-targets shape."""
+
+    def act(self, reference_image_path, generated_image_path, objective_evidence_json=None):
+        """Return accept plus repair targets to exercise local normalization."""
+        normalized = {
+            "overall_decision": "accept",
+            "global_summary": "Mostly correct but still needs a color edit.",
+            "repair_targets": [
+                {
+                    "dimension": "color_consistency",
+                    "priority": 1,
+                    "instruction": "Set Series A to #123ABC.",
+                }
+            ],
+            "dimensions": {},
+        }
+        return "system", "user", '{"overall_decision":"accept"}', normalized
 
 
 class FakeRepairAgent:
@@ -97,6 +119,19 @@ def build_request_parts():
 class VisualJudgeCodeRepairTest(unittest.TestCase):
     """Validate adapter input and output contracts."""
 
+    def test_repair_prompt_requires_axis_ticks_decoupled_from_data_groups(self) -> None:
+        """CodeRepair prompt should prevent axis tick labels from being bound to data groups."""
+        self.assertIn("Axis tick labels are sometimes independent from the data groups", repair_system_prompt)
+        self.assertIn("Do not assume that four visible axis tick labels means there must be four data groups", repair_system_prompt)
+        self.assertIn("decouple them", repair_system_prompt)
+        self.assertIn("ensure tick locations and tick labels have matching lengths", repair_system_prompt)
+        self.assertIn("Never create a mismatch such as three tick locations with four tick labels", repair_system_prompt)
+        self.assertIn("inspect whether plotted data positions are already correctly bound", repair_system_prompt)
+        self.assertIn("Axis-range edits can severely break a chart", repair_system_prompt)
+        self.assertIn("preserve the existing `x`, `y`, category, and data arrays", repair_system_prompt)
+        self.assertIn("implement the axis repair only with axis limits, tick locations, and tick labels", repair_system_prompt)
+        self.assertIn("fix only the minimal position mapping", repair_system_prompt)
+
     def test_visual_judge_maps_mm_judge_output_to_schema(self) -> None:
         """VisualJudge should expose normalized judge output as repair-ready schema."""
         generator_output, execution_result, triage_result, evidence_result = build_request_parts()
@@ -115,6 +150,25 @@ class VisualJudgeCodeRepairTest(unittest.TestCase):
         self.assertEqual(result.repair_targets[0]["dimension"], "axis_scaling")
         self.assertEqual(fake_agent.last_call[0], "data/ref.png")
         self.assertEqual(fake_agent.last_call[1], "output/test/direct_case.png")
+        self.assertTrue(Path("output/test/visual_judge_input_case.json").exists())
+
+    def test_visual_judge_forces_repair_when_targets_are_non_empty(self) -> None:
+        """Non-empty repair targets should override contradictory accept decisions."""
+        generator_output, execution_result, triage_result, evidence_result = build_request_parts()
+        result = VisualJudge(judge_agent=FakeAcceptWithTargetsJudgeAgent()).run(
+            VisualJudgeRequest(
+                generator_output=generator_output,
+                execution_result=execution_result,
+                triage_result=triage_result,
+                evidence_result=evidence_result,
+            )
+        )
+
+        self.assertEqual(result.verdict, "reject")
+        self.assertTrue(result.should_repair)
+        self.assertEqual(result.diagnosis["overall_decision"], "reject")
+        self.assertEqual(result.diagnosis["decision_source"], "repair_targets_override")
+        self.assertEqual(result.repair_targets[0]["dimension"], "color_consistency")
 
     def test_code_repair_uses_judge_json_and_returns_only_code(self) -> None:
         """CodeRepair should call revision agent without executing repaired code."""

@@ -2853,3 +2853,555 @@ Tests
 
 Next recommended task
 - Upgrade `PostRepairJudge` to judge repaired comparison artifacts instead of stub-accepting every repair.
+
+Update - 2026-04-28 (Applied remote code-only prompt/retry updates without output artifacts)
+--------------------------------------------------------------------------------------------
+Current status
+- Synced non-output code changes from `origin/codex/repair-loop-rerender-no-output` commit `ef288a2`.
+- Intentionally did not apply the large committed `output/` artifacts from that remote commit.
+- Added bounded retry/backoff support for OpenAI-compatible model calls.
+- Updated triage prompt to prefer `tool_assisted` when color or axis uncertainty is visible and to express evidence targets as concrete entities.
+- Updated evidence planner prompt so one evidence goal usually maps to one recipe, only splitting when target text explicitly names multiple separable objects.
+- Updated segment step prompt to clarify candidate bboxes are OCR anchors and legend markers are usually left of the label bbox.
+- Expanded candidate bbox context with `id`, `label`, `orientation`, and `score`.
+- Added recipe-index fallback resolution for step ids like `recipe_2_step_...`.
+- Increased controller planning `max_steps` from 10 to 40.
+
+Files created or changed
+- `data/smoke_dataset/quarterly_revenue.png`
+- `src/execution/config.py`
+- `src/execution/model_client.py`
+- `src/modules/code_generator.py`
+- `src/modules/evidence_agent.py`
+- `src/pipeline/controller.py`
+- `src/prompts/evidence_planner_prompt.py`
+- `src/prompts/execution_step_prompt.py`
+- `src/prompts/initial_triage_prompt.py`
+- `src/schemas/model.py`
+- `tests/test_evidence_agent.py`
+- `build.txt`
+
+Current interfaces
+- `CodeGeneratorConfig` now includes:
+  - `max_retries`
+  - `retry_backoff_seconds`
+- `OpenAICompatibleModelClient.__init__` now accepts:
+  - `max_retries`
+  - `retry_backoff_seconds`
+
+Known limitations
+- Local branch remains technically behind the remote commit because `output/` artifacts from the remote commit were intentionally not applied.
+- `PostRepairJudge` remains a stub.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_evidence_agent.py" -v`
+  - `python -m unittest discover -s tests -p "test_pipeline_smoke.py" -v`
+  - `python -m unittest discover -s tests -p "test_full_pipeline_main.py" -v`
+
+Next recommended task
+- Run targeted interface tests for model client/config and evidence-agent recipe/candidate-bbox behavior.
+
+Update - 2026-04-28 (Persisted VisualJudge and CodeRepair boundary inputs)
+--------------------------------------------------------------------------------
+Current status
+- Added JSON artifacts for two downstream pipeline boundaries without changing module ordering.
+- `VisualJudge` now saves the compact evidence/context package it is about to judge.
+- `PipelineController` now saves the exact `CodeRepairRequest` built from VisualJudge output before calling `CodeRepair`.
+- Artifacts are written next to the generated code:
+  - `visual_judge_input_<png_stem>.json`
+  - `code_repair_input_<png_stem>.json`
+- Boundary-save events are logged with structured logging:
+  - `visual_judge_input_saved`
+  - `code_repair_input_saved`
+
+Files created or changed
+- `src/execution/pipeline_artifact_io.py`
+- `src/modules/visual_judge.py`
+- `src/pipeline/controller.py`
+- `tests/test_pipeline_smoke.py`
+- `tests/test_visual_judge_code_repair.py`
+- `build.txt`
+
+Current interfaces
+- No public schema field changes.
+- No module execution-order changes.
+- New artifact helper functions:
+  - `resolve_pipeline_artifact_path(saved_code_path, prefix)`
+  - `save_json_artifact(path, payload)`
+
+Known limitations
+- `visual_judge_input_*.json` captures the evidence/context sent into VisualJudge, but not a separate full prompt transcript from the vendored MMJudgeAgent internals.
+- `code_repair_input_*.json` captures the request between VisualJudge and CodeRepair, while `CodeRepairResult.prompt` still remains the place where the assembled repair prompt is exposed after model repair.
+- `PostRepairJudge` remains a stub/simple check.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+  - `python -m unittest discover -s tests -p "test_pipeline_smoke.py" -v`
+  - `python -m unittest discover -s tests -p "test_full_pipeline_main.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` and inspect `visual_judge_input_bar_1.json` plus `code_repair_input_bar_1.json` to verify the exact evidence and repair-target handoff for the color-change issue.
+
+Update - 2026-04-28 (Required axis_tool model args in execution prompt)
+----------------------------------------------------------------------------
+Current status
+- Tightened the model-guided execution prompt for `axis_tool`.
+- `axis_tool` rules now explicitly state that `tool_args` MUST include:
+  - `axis` as `"x"` or `"y"`
+  - `target_role` as `"range_estimation"`
+  - `probe_values` as `list[float]`
+- Did not add any target_ref-based axis inference rule; this is prompt-only contract clarification.
+
+Files created or changed
+- `src/prompts/execution_step_prompt.py`
+- `tests/test_execution_step_prompt.py`
+- `build.txt`
+
+Current interfaces
+- No public schema or dataclass field changes.
+- No module execution-order changes.
+- Runtime tool contract is unchanged; the prompt now matches the existing `axis_tool` required args more explicitly.
+
+Known limitations
+- This reduces missing `axis` model outputs but does not add a local fallback if the model still omits `axis`.
+- VisualJudge repair-target prompt specificity is still unchanged and remains the next discussion item.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_execution_step_prompt.py" -v`
+  - `python -m unittest discover -s tests -p "test_evidence_agent.py" -v`
+
+Next recommended task
+- Discuss and update the VisualJudge prompt so repair targets preserve concrete evidence values, such as per-series colors, instead of broad instructions like matching the reference color scheme.
+
+Update - 2026-04-28 (Reworked VisualJudge prompt for evidence-grounded repair targets)
+--------------------------------------------------------------------------------------
+Current status
+- Reworked the vendored VisualJudge prompt to make the judge validate objective evidence against the visible images.
+- Removed prompt requirements for source-priority wording, markdown prohibitions, objective-evidence key-path fields, evidence_consistency, and confidence.
+- Added explicit guidance that when evidence is judged correct, repair suggestions and repair_targets must include exact evidence values such as series names and HEX colors.
+- Updated judge normalization so repair_targets no longer require confidence/evidence_consistency gates after those fields were removed from the prompt.
+- Repair target selection now keeps model-provided targets for failed dimensions with severity > 0 and otherwise selects failed dimensions by severity and fixed priority order.
+
+Files created or changed
+- `agents/prompts/mm_judge_prompt.py`
+- `agents/mm_judge_utils.py`
+- `tests/test_mm_judge_prompt_and_utils.py`
+- `build.txt`
+
+Current interfaces
+- No public dataclass/schema field changes.
+- VisualJudge normalized output shape remains compatible with existing downstream code.
+- The prompt no longer asks the model to emit `objective_evidence_used`, `evidence_consistency`, or `confidence`; normalizer still fills defaults for backward compatibility.
+
+Known limitations
+- This is a prompt and normalization update only; it has not yet been validated on a fresh real `bar_1` run.
+- CodeRepair still receives VisualJudge output rather than the full evidence bundle directly.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_mm_judge_prompt_and_utils.py" -v`
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+  - `python -m unittest discover -s tests -p "test_vendored_agents_loading.py" -v`
+
+Next recommended task
+- Review the updated Chinese prompt text, then run `direct_600/bar_1.png` again to check whether VisualJudge now emits concrete evidence-valued color repair targets.
+
+Update - 2026-04-28 (Tightened VisualJudge evidence wording and axis focus crops)
+--------------------------------------------------------------------------------
+Current status
+- Tightened the VisualJudge prompt so accepted color evidence must use the exact `selected_hex` value in suggestions and repair_targets.
+- Axis repair suggestions now explicitly instruct the repair model to modify only axis configuration, not data values, series order, category order, or bar geometry.
+- X-axis repair suggestions must state the required x-axis start, required x-axis end, and rendered x tick labels when accepted axis evidence supports those facts.
+- Updated `axis_tool` focus cropping so y-axis keeps the full vertical extent and crops left/right, while x-axis keeps the full horizontal extent and crops only a vertical band around tick labels.
+
+Files created or changed
+- `agents/prompts/mm_judge_prompt.py`
+- `src/tools/axis_tool.py`
+- `tests/test_mm_judge_prompt_and_utils.py`
+- `tests/test_local_tools.py`
+- `build.txt`
+
+Current interfaces
+- No public schema, dataclass, or module sequencing changes.
+- VisualJudge output shape remains unchanged; only prompt obligations for evidence-grounded instructions were tightened.
+- `axis_tool` public tool args remain unchanged: `axis`, `target_role`, and `probe_values`.
+
+Known limitations
+- This change has been covered by focused prompt/tool tests, but not yet validated on a fresh full `direct_600/bar_1.png` run after the crop fix.
+- CodeRepair still receives the VisualJudge repair instructions rather than the full verified evidence bundle directly.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_mm_judge_prompt_and_utils.py" -v`
+  - `python -m unittest discover -s tests -p "test_local_tools.py" -v`
+
+Next recommended task
+- Re-run the full `direct_600/bar_1.png` loop and inspect `visual_judge_input_bar_1.json`, `code_repair_input_bar_1.json`, and final rendered PNG to confirm VisualJudge uses exact `selected_hex` and x-axis evidence survives confirmation.
+
+Update - 2026-04-28 (Generalized axis repair prompt requirements)
+-------------------------------------------------------------------
+Current status
+- Generalized VisualJudge axis repair wording from x-axis-only to all axis repair suggestions and repair_targets.
+- Axis suggestions now must state the axis name, required axis start, required axis end, and rendered tick labels for any axis when evidence supports the repair.
+- The example repair instruction now uses a generic axis-configuration framing while still showing an x-axis example.
+
+Files created or changed
+- `agents/prompts/mm_judge_prompt.py`
+- `tests/test_mm_judge_prompt_and_utils.py`
+- `build.txt`
+
+Current interfaces
+- No public schema, dataclass, or module sequencing changes.
+- VisualJudge output shape remains unchanged; this is a prompt-only tightening.
+
+Known limitations
+- This has not yet been validated on a fresh full pipeline run.
+- CodeRepair still receives VisualJudge repair instructions rather than the full verified evidence bundle directly.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_mm_judge_prompt_and_utils.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` to verify axis repair_targets now use the generalized axis wording and still carry exact evidence values.
+
+Update - 2026-04-28 (Hardened selected_hex and axis repair prompts)
+--------------------------------------------------------------------
+Current status
+- Hardened the VisualJudge prompt so accepted color evidence with `selected_hex` must be copied exactly into suggestions and repair_targets when not visibly wrong.
+- VisualJudge is now explicitly forbidden from estimating, averaging, reinterpreting, or substituting visually similar HEX values for accepted `selected_hex` evidence.
+- Added CodeRepair axis repair rules that decouple axis ticks/ranges from plotted data groups or data positions.
+- CodeRepair prompt now warns that four visible axis tick labels do not imply four data groups and requires Matplotlib tick locations and tick labels to have matching lengths.
+
+Files created or changed
+- `agents/prompts/mm_judge_prompt.py`
+- `agents/prompts/mm_repair_prompt.py`
+- `tests/test_mm_judge_prompt_and_utils.py`
+- `tests/test_visual_judge_code_repair.py`
+- `build.txt`
+
+Current interfaces
+- No public schema, dataclass, or module sequencing changes.
+- VisualJudge and CodeRepair output shapes remain unchanged; this is a prompt-only tightening with focused tests.
+
+Known limitations
+- This has not yet been validated on a fresh full `direct_600/bar_1.png` run after the new prompt constraints.
+- `PostRepairJudge` remains a stub/simple check and may report pass even if repaired code execution fails.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_mm_judge_prompt_and_utils.py" -v`
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` and check whether VisualJudge copies all verified `selected_hex` values exactly and CodeRepair avoids tick-location/tick-label length mismatches.
+
+Update - 2026-04-28 (Removed color evidence visibly-wrong exception)
+---------------------------------------------------------------------
+Current status
+- Removed the VisualJudge prompt escape hatch that allowed color `selected_hex` evidence to be ignored when considered visibly wrong.
+- VisualJudge now treats any color evidence containing `selected_hex` as authoritative for suggestions and repair_targets.
+- Prompt now explicitly says not to judge the HEX values again and not to estimate, average, reinterpret, or substitute visually similar colors.
+
+Files created or changed
+- `agents/prompts/mm_judge_prompt.py`
+- `tests/test_mm_judge_prompt_and_utils.py`
+- `build.txt`
+
+Current interfaces
+- No public schema, dataclass, or module sequencing changes.
+- VisualJudge output shape remains unchanged; this is a prompt-only tightening.
+
+Known limitations
+- This has not yet been validated on a fresh full `direct_600/bar_1.png` run after removing the exception.
+- Prompt-only constraints may still be weaker than deterministic post-processing if the model ignores them.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_mm_judge_prompt_and_utils.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` and check whether VisualJudge copies all verified `selected_hex` values exactly into the color repair target.
+
+Update - 2026-04-28 (Require all color evidence HEX values in VisualJudge)
+----------------------------------------------------------------------------
+Current status
+- Tightened the VisualJudge prompt so any color-related suggestion or repair_target must include all `selected_hex` HEX values found in color evidence.
+- VisualJudge is now explicitly told not to omit a color evidence HEX value and not to replace exact HEX values with color words such as "teal" or "blue".
+- The color_consistency suggestion must list every `selected_hex` value explicitly when color evidence is present, even if only one or two colors are chosen as repair targets.
+
+Files created or changed
+- `agents/prompts/mm_judge_prompt.py`
+- `tests/test_mm_judge_prompt_and_utils.py`
+- `build.txt`
+
+Current interfaces
+- No public schema, dataclass, or module sequencing changes.
+- VisualJudge output shape remains unchanged; this is a prompt-only tightening.
+
+Known limitations
+- This has not yet been validated on a fresh full `direct_600/bar_1.png` run.
+- Prompt-only constraints may still be weaker than deterministic post-processing if the model ignores them.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_mm_judge_prompt_and_utils.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` and check whether VisualJudge now lists every color evidence `selected_hex` value instead of using color words.
+
+Update - 2026-04-28 (Removed concrete color example leakage from VisualJudge prompt)
+-------------------------------------------------------------------------------------
+Current status
+- Removed concrete case-specific series names and HEX values from the VisualJudge color suggestion examples.
+- Replaced the color evidence example with neutral placeholders such as `<series_or_category>` and `<selected_hex>`.
+- Replaced the good color suggestion example with a rule-style placeholder example that says to use only exact `selected_hex` values from provided color evidence.
+- Added tests to ensure the prompt no longer contains the previous concrete bar_1 series names or fixed example HEX values.
+
+Files created or changed
+- `agents/prompts/mm_judge_prompt.py`
+- `tests/test_mm_judge_prompt_and_utils.py`
+- `build.txt`
+
+Current interfaces
+- No public schema, dataclass, or module sequencing changes.
+- VisualJudge output shape remains unchanged; this is a prompt-only change to reduce example leakage.
+
+Known limitations
+- This has not yet been validated on a fresh full `direct_600/bar_1.png` run after removing concrete examples.
+- Prompt-only constraints may still be weaker than deterministic evidence post-processing if the model ignores them.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_mm_judge_prompt_and_utils.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` and check whether VisualJudge stops copying concrete example colors and instead uses the current run's selected_hex values from evidence.
+
+Update - 2026-04-28 (Deterministic verified color evidence handoff)
+--------------------------------------------------------------------
+Current status
+- Added a deterministic Controller-level handoff between VisualJudge and CodeRepair for verified color evidence.
+- When VisualJudge selects a `color_consistency` repair target and verified color_tool evidence exists, PipelineController rewrites that target instruction using exact `selected_hex` values from EvidenceAgent recipe results.
+- The rewritten target includes `use_verified_color_evidence=true` and a structured `verified_color_evidence` list so the saved `code_repair_input_*.json` exposes the exact values passed to CodeRepair.
+- The color diagnosis suggestion/evidence block is also updated with the same deterministic instruction and verified evidence payload.
+- This keeps VisualJudge responsible for judging whether color repair is needed, while exact color values come from verified evidence instead of model-estimated HEX values.
+
+Files created or changed
+- `src/pipeline/controller.py`
+- `tests/test_pipeline_smoke.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/dataclass field changes.
+- No module sequencing changes; PipelineController still owns the fixed execution order.
+- `repair_targets` remains a `list[dict]`; color targets may now include additional keys:
+  - `use_verified_color_evidence`
+  - `verified_color_evidence`
+
+Known limitations
+- The color evidence extractor currently relies on `color_mismatch_recipe` recipe_results and quoted series/category names in target_ref when available.
+- If EvidenceAgent does not produce verified color_tool selected_hex values, Controller leaves VisualJudge output unchanged.
+- This has not yet been validated on a fresh full `direct_600/bar_1.png` run after the deterministic handoff change.
+- `PostRepairJudge` remains a stub/simple check.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_pipeline_smoke.py" -v`
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+  - `python -m unittest discover -s tests -p "test_mm_judge_prompt_and_utils.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` and inspect `code_repair_input_bar_1.json` to confirm the color repair target is rewritten with exact verified selected_hex values before CodeRepair runs.
+
+Update - 2026-04-28 (Fixed verified color evidence recipe correlation)
+----------------------------------------------------------------------------
+Current status
+- Fixed the deterministic color evidence handoff in `PipelineController`.
+- Verified color evidence is now extracted from accepted `step_attempts` instead of aggregated `recipe_results`.
+- The extractor maps `recipe_<index>_...` step ids back to the original `EvidencePlan.recipes[index - 1].target_ref`.
+- This prevents same-name color recipes from cross-pairing every selected_hex with every target series.
+- Color repair targets still get rewritten only when VisualJudge selects `color_consistency` for repair.
+
+Files created or changed
+- `src/pipeline/controller.py`
+- `tests/test_pipeline_smoke.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/dataclass field changes.
+- No module sequencing changes; `PipelineController` still owns the VisualJudge to CodeRepair handoff.
+- `repair_targets` may still include `use_verified_color_evidence` and `verified_color_evidence` for rewritten color targets.
+
+Known limitations
+- Verified color handoff now depends on recipe-indexed step ids and `EvidencePlan.recipes` being present.
+- If a future evidence path emits verified color_tool attempts without a recipe-indexed step id, the controller will not infer a target name for that attempt.
+- `PostRepairJudge` remains a stub/simple check.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_pipeline_smoke.py" -v`
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` and inspect `code_repair_input_bar_1.json` to confirm only one verified selected_hex is assigned to each intended target series.
+
+Update - 2026-04-28 (Tightened VisualJudge accept decision rule)
+-------------------------------------------------------------------
+Current status
+- Tightened the VisualJudge user prompt decision rule.
+- The old accept rule allowed acceptance when the chart was broadly correct with only minor differences remaining.
+- The new rule accepts only when there is no issue requiring any chart code change.
+- The prompt now explicitly says to reject if any concrete repair target or actionable code change is still needed.
+- This reduces contradictory outputs where VisualJudge returns `accept` while still listing repair targets.
+
+Files created or changed
+- `agents/prompts/mm_judge_prompt.py`
+- `tests/test_mm_judge_prompt_and_utils.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/dataclass field changes.
+- No module sequencing changes.
+- VisualJudge output shape remains unchanged; this is a prompt-only decision-rule tightening.
+
+Known limitations
+- This is still prompt-level behavior; if the model emits contradictory `accept` plus non-empty repair targets, controller-side normalization may still be useful later.
+- This has not yet been validated on a fresh full `direct_600/bar_1.png` run.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_mm_judge_prompt_and_utils.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` to check whether VisualJudge now rejects when actionable color/aspect repair targets remain.
+
+Update - 2026-04-28 (Force repair when VisualJudge emits repair targets)
+----------------------------------------------------------------------------
+Current status
+- Added a local VisualJudge normalization guard for contradictory model outputs.
+- If model-backed VisualJudge returns any non-empty `repair_targets`, the final `VisualJudgeResult` now forces `verdict="reject"` and `should_repair=True`.
+- The normalized diagnosis also records `overall_decision="reject"` and `decision_source="repair_targets_override"`.
+- This ensures actionable repair targets always flow into model-backed CodeRepair instead of falling through fallback as an accepted chart.
+- The fixed pipeline order is unchanged; this is only VisualJudge output normalization.
+
+Files created or changed
+- `src/modules/visual_judge.py`
+- `tests/test_visual_judge_code_repair.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/dataclass field changes.
+- No module sequencing changes.
+- `VisualJudgeResult` fields are unchanged; only contradictory values are normalized before return.
+
+Known limitations
+- If a model emits vague or low-quality repair targets, this guard will still force a repair attempt because the target list is non-empty.
+- `PostRepairJudge` remains a stub/simple check.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+  - `python -m unittest discover -s tests -p "test_pipeline_smoke.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` to confirm the previous `accept + repair_targets` output now reaches CodeRepair as `reject + should_repair=True`.
+
+Update - 2026-04-28 (Hardened CodeRepair axis-position binding policy)
+----------------------------------------------------------------------------
+Current status
+- Tightened the CodeRepair prompt for axis repairs.
+- CodeRepair must now inspect whether plotted data positions are already correctly bound to intended data values/groups before changing axis ranges, ticks, tick labels, or categories.
+- The prompt warns that axis-range edits can severely break charts when data positions are tied to tick/category coordinates.
+- If data positions are already correct, CodeRepair should preserve existing `x`, `y`, category, and data arrays and repair only axis limits/ticks/ticklabels.
+- If positions are wrong, CodeRepair should minimally fix the position mapping without changing underlying data values.
+
+Files created or changed
+- `agents/prompts/mm_repair_prompt.py`
+- `tests/test_visual_judge_code_repair.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/dataclass field changes.
+- No module sequencing changes.
+- CodeRepair output shape remains unchanged; this is a prompt-only safety policy update.
+
+Known limitations
+- This is prompt-level guidance; it does not yet enforce axis-position preservation with static code analysis.
+- `PostRepairJudge` remains a stub/simple check.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+
+Next recommended task
+- Re-run `direct_600/bar_1.png` and compare the repaired code to confirm axis edits preserve existing data positions when they are already correct.
+
+Update - 2026-04-29 (Removed vendored agent remote-model allowlist)
+---------------------------------------------------------------------
+Current status
+- Vendored `agents.Agent` no longer restricts OpenAI-compatible remote calls to a hard-coded model-name allowlist.
+- Hosted model names such as `gpt-5.4` are now controlled by the existing ChartCraft environment variables and provider endpoint configuration.
+- `t2t_generate`, `v2t_generate`, and `multi_image_v2t_generate` all use the OpenAI-compatible branch for any non-local remote model name.
+- The local `llama3_2` special case remains isolated and still bypasses the OpenAI-compatible client.
+- This fixes VisualJudge failures where `MMJudgeAgent.multi_image_v2t_generate(...)` raised `NotImplementedError` for env-selected models not listed in `Agent.py`.
+
+Files created or changed
+- `agents/Agent.py`
+- `tests/test_vendored_agent_env_resolution.py`
+- `build.txt`
+
+Current interfaces
+- No public schema/dataclass field changes.
+- No pipeline sequencing changes; `PipelineController` remains the only orchestrator.
+- Vendored agent model selection now follows environment/provider configuration rather than a fixed remote-model allowlist.
+
+Known limitations
+- Providers must still support the requested capability for the selected model, especially image and multi-image input.
+- If a provider accepts the model name but does not support vision payloads, the API call may still fail at provider runtime.
+
+Tests
+- Passed:
+  - `python -m unittest discover -s tests -p "test_vendored_agent_env_resolution.py" -v`
+  - `python -m unittest discover -s tests -p "test_vendored_agents_loading.py" -v`
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+
+Next recommended task
+- Re-run the varied direct_600 sample loop with all relevant `CHARTCRAFT_*_MODEL_NAME` values set to `gpt-5.4` and confirm VisualJudge advances past multi-image generation.
+
+Update - 2026-04-29 (Server deployment requirements and ignore rules)
+-----------------------------------------------------------------------
+Current status
+- Replaced the broad local-environment `requirements.txt` freeze with a focused ChartCraft server/runtime dependency list.
+- Requirements now cover OpenAI-compatible API clients, chart/image/data rendering, local evidence tools, SAM/Nemotron/YOLOX runtime dependencies, EasyOCR, and optional Chart2Code metric utilities.
+- Removed Windows-only and unrelated local packages from the requirements file so server installation is less fragile.
+- Added explicit `.gitignore` rules for `.tmp/` and `output/` to avoid committing generated runtime artifacts.
+- Kept the fixed pipeline and all public schemas unchanged.
+
+Files created or changed
+- `requirements.txt`
+- `.gitignore`
+- `build.txt`
+
+Current interfaces
+- No public schema/dataclass field changes.
+- No module sequencing changes; `PipelineController` still owns the fixed pipeline order.
+- Server dependency installation remains standard `pip install -r requirements.txt`, with PyTorch CUDA/CPU wheel selection noted in the requirements comments.
+
+Known limitations
+- Server PyTorch installation may need a CUDA-specific index URL depending on the target machine.
+- EasyOCR may download OCR model weights on first use unless the server cache is pre-populated.
+- Providers must still support the selected env model's text, image, and multi-image payloads.
+
+Tests
+- No code behavior changed in this dependency update.
+- Previously passed after the agent allowlist change:
+  - `python -m unittest discover -s tests -p "test_vendored_agent_env_resolution.py" -v`
+  - `python -m unittest discover -s tests -p "test_vendored_agents_loading.py" -v`
+  - `python -m unittest discover -s tests -p "test_visual_judge_code_repair.py" -v`
+
+Next recommended task
+- Commit and push a new branch for server deployment, excluding `output/`, `.tmp/`, `.env`, and other local generated artifacts.

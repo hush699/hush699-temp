@@ -62,6 +62,9 @@ class ExecutionStepPromptBuilderTest(unittest.TestCase):
         messages = builder.build_messages(model_input)
         system_prompt = messages[0].content
         self.assertIn("Tool-specific rules for `axis_tool`:", system_prompt)
+        self.assertIn('tool_args MUST include axis ("x" or "y")', system_prompt)
+        self.assertIn('target_role ("range_estimation")', system_prompt)
+        self.assertIn("probe_values (list[float])", system_prompt)
         self.assertIn("Use the chart image as primary evidence", system_prompt)
         self.assertNotIn("axis='y'", system_prompt)
         self.assertNotIn("axis_context", system_prompt)

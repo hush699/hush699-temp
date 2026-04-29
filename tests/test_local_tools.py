@@ -201,6 +201,44 @@ class LocalToolsTest(unittest.TestCase):
             focus_image = Image.open(result["axis_focus_path"]).convert("RGB")
             self.assertEqual(focus_image.size[1], 120)
 
+    def test_axis_tool_x_focus_keeps_full_width_and_crops_height(self) -> None:
+        """X-axis focus crop should preserve horizontal range and crop vertically."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            image_path = Path(temp_dir) / "img.png"
+            ocr_path = Path(temp_dir) / "tool_bbox_ocr.json"
+            output_dir = Path(temp_dir) / "axis"
+            image = np.full((160, 240, 3), 255, dtype=np.uint8)
+            Image.fromarray(image).save(image_path)
+            ocr_payload = {
+                "detections": [
+                    {
+                        "label": "xlabel",
+                        "ocr_text": "20",
+                        "box_xyxy_pixel": {"left": 70, "top": 130, "right": 90, "bottom": 145},
+                    },
+                    {
+                        "label": "xlabel",
+                        "ocr_text": "40",
+                        "box_xyxy_pixel": {"left": 150, "top": 130, "right": 170, "bottom": 145},
+                    },
+                ]
+            }
+            ocr_path.write_text(json.dumps(ocr_payload, ensure_ascii=False), encoding="utf-8")
+
+            result = AxisTool().run(
+                image_path=str(image_path),
+                axis="x",
+                probe_values=[0.0, 20.0, 40.0, 60.0],
+                output_dir=str(output_dir),
+                ocr_tool_history_path=str(ocr_path),
+            )
+
+            focus_image = Image.open(result["axis_focus_path"]).convert("RGB")
+            self.assertEqual(focus_image.size[0], 240)
+            self.assertLess(focus_image.size[1], 160)
+            self.assertEqual(result["probe_points"][0]["relation_to_visible_ticks"], "left_of_lowest_visible_tick")
+            self.assertEqual(result["probe_points"][-1]["relation_to_visible_ticks"], "right_of_highest_visible_tick")
+
     def test_verify_model_judge_uses_overlay_only(self) -> None:
         """Verify model input should include only overlay image, not bbox crop."""
         with tempfile.TemporaryDirectory() as temp_dir:

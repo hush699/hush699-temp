@@ -1387,9 +1387,30 @@ class EvidenceAgentTest(unittest.TestCase):
             ocr_path = Path(temp_dir) / "tool_bbox_ocr.json"
             ocr_payload = {
                 "items": [
-                    {"label": "legend_label", "box": [0.1, 0.2, 0.3, 0.4], "ocr": {"text": "A"}},
-                    {"label": "x_axis_label", "box": [0.1, 0.2, 0.3, 0.4], "ocr": {"text": "dup"}},
-                    {"label": "marker_label", "box": [0.5, 0.6, 0.7, 0.8], "ocr": {"text": "B"}},
+                    {
+                        "id": 13,
+                        "label": "legend_label",
+                        "score": 0.94,
+                        "box": [0.1, 0.2, 0.3, 0.4],
+                        "orientation": "horizontal",
+                        "ocr": {"text": "A"},
+                    },
+                    {
+                        "id": 14,
+                        "label": "x_axis_label",
+                        "score": 0.88,
+                        "box": [0.1, 0.2, 0.3, 0.4],
+                        "orientation": "horizontal",
+                        "ocr": {"text": "dup"},
+                    },
+                    {
+                        "id": 15,
+                        "label": "marker_label",
+                        "score": 0.91,
+                        "box": [0.5, 0.6, 0.7, 0.8],
+                        "orientation": "horizontal",
+                        "ocr": {"text": "B"},
+                    },
                 ]
             }
             ocr_path.write_text(json.dumps(ocr_payload, ensure_ascii=False), encoding="utf-8")
@@ -1397,9 +1418,12 @@ class EvidenceAgentTest(unittest.TestCase):
 
         self.assertIn("candidate_bboxes", context)
         self.assertEqual(len(context["candidate_bboxes"]), 3)
+        self.assertEqual(context["candidate_bboxes"][0]["id"], 13)
+        self.assertEqual(context["candidate_bboxes"][0]["label"], "legend_label")
         self.assertEqual(context["candidate_bboxes"][0]["box_norm"], [0.1, 0.2, 0.3, 0.4])
         self.assertEqual(context["candidate_bboxes"][0]["text"], "A")
-        self.assertNotIn("label", context["candidate_bboxes"][0])
+        self.assertEqual(context["candidate_bboxes"][0]["orientation"], "horizontal")
+        self.assertEqual(context["candidate_bboxes"][0]["score"], 0.94)
 
     def test_segment_model_contract_prunes_noise_and_full_image_suggestion(self) -> None:
         """Segment model-visible contract should drop axis noise and full-image fallback bbox."""

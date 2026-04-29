@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+import copy
+import json
+import re
 from pathlib import Path
+from typing import Any
 
 from src.execution.code_runner import CodeRunner
 from src.execution.logging_utils import get_logger, log_kv
+from src.execution.pipeline_artifact_io import (
+    resolve_pipeline_artifact_path,
+    save_json_artifact,
+)
 from src.execution.triage_artifact_io import (
     resolve_triage_output_path,
     save_triage_result,
@@ -26,8 +34,10 @@ from src.schemas.core import (
     EvidenceAgentRequest,
     GenerationRequest,
     ImageContext,
+    EvidenceAgentResult,
     PipelineRunResult,
     PlanningConstraints,
+    VisualJudgeResult,
     VisualJudgeRequest,
 )
 from src.tools.tool_runner import ToolRunner
@@ -107,7 +117,7 @@ class PipelineController:
                     comparison_image_path=execution_result.comparison_image_path,
                 ),
                 planning_constraints=PlanningConstraints(
-                    max_steps=10,
+                    max_steps=40,
                     max_attempts_per_step=3,
                     allow_segmentation=True,
                 ),
@@ -122,13 +132,17 @@ class PipelineController:
                 evidence_result=evidence_result,
             )
         )
-        repair_result = self.code_repair.run(
-            CodeRepairRequest(
-                generator_output=generator_output,
-                execution_result=execution_result,
-                visual_judge_result=visual_judge_result,
-            )
+        visual_judge_result = self._merge_verified_evidence_for_repair(
+            visual_judge_result=visual_judge_result,
+            evidence_result=evidence_result,
         )
+        code_repair_request = CodeRepairRequest(
+            generator_output=generator_output,
+            execution_result=execution_result,
+            visual_judge_result=visual_judge_result,
+        )
+        code_repair_input_path = self._save_code_repair_input(code_repair_request)
+        repair_result = self.code_repair.run(code_repair_request)
         self.repair_memory.add_proposal(repair_result.repair_proposal)
         repaired_execution_result = self._run_repaired_code(
             generator_output=generator_output,
@@ -141,6 +155,7 @@ class PipelineController:
             "pipeline_completed",
             post_repair_passed=post_repair_result.passed,
             triage_output_path=str(triage_output_path),
+            code_repair_input_path=str(code_repair_input_path),
             repaired_rendered_image_path=(
                 repaired_execution_result.rendered_image_path
                 if repaired_execution_result is not None
@@ -174,6 +189,177 @@ class PipelineController:
             if candidate.exists():
                 return str(candidate)
         return fallback_path
+
+    def _merge_verified_evidence_for_repair(
+        self,
+        visual_judge_result: VisualJudgeResult,
+        evidence_result: EvidenceAgentResult,
+    ) -> VisualJudgeResult:
+        """Inject deterministic verified evidence into repair targets before repair."""
+        color_evidence = self._extract_verified_color_evidence(evidence_result)
+        if not color_evidence:
+            return visual_judge_result
+
+        merged = copy.deepcopy(visual_judge_result)
+        color_instruction = self._build_verified_color_instruction(color_evidence)
+        updated_targets = []
+        changed = False
+        for target in merged.repair_targets:
+            if not isinstance(target, dict):
+                updated_targets.append(target)
+                continue
+            updated_target = dict(target)
+            if str(updated_target.get("dimension", "")).strip() == "color_consistency":
+                updated_target["instruction"] = color_instruction
+                updated_target["use_verified_color_evidence"] = True
+                updated_target["verified_color_evidence"] = list(color_evidence)
+                changed = True
+            updated_targets.append(updated_target)
+        if changed:
+            merged.repair_targets = updated_targets
+            self._update_color_diagnosis_with_verified_evidence(
+                merged.diagnosis,
+                color_instruction,
+                color_evidence,
+            )
+            log_kv(
+                self.logger,
+                "verified_color_evidence_merged",
+                color_evidence_count=len(color_evidence),
+            )
+        return merged
+
+    def _extract_verified_color_evidence(
+        self,
+        evidence_result: EvidenceAgentResult,
+    ) -> list[dict[str, str]]:
+        """Extract selected HEX values from verified per-step color attempts."""
+        recipe_targets = self._build_recipe_index_target_map(evidence_result)
+        color_by_series: dict[str, str] = {}
+        series_order: list[str] = []
+        for attempt in evidence_result.step_attempts:
+            if not attempt.accepted:
+                continue
+            if attempt.tool_name != "color_tool":
+                continue
+            if attempt.verifier_note != "verified_color_payload":
+                continue
+            selected_hex = self._extract_selected_hex(attempt.payload)
+            if not selected_hex:
+                continue
+            recipe_index = self._extract_recipe_index(attempt.step_id)
+            target_ref = recipe_targets.get(recipe_index, "")
+            series_name = self._extract_series_name_from_target(target_ref)
+            if series_name not in color_by_series:
+                series_order.append(series_name)
+            color_by_series[series_name] = selected_hex
+        return [
+            {"series": series_name, "selected_hex": color_by_series[series_name]}
+            for series_name in series_order
+        ]
+
+    def _build_recipe_index_target_map(
+        self,
+        evidence_result: EvidenceAgentResult,
+    ) -> dict[int, str]:
+        """Map one-based recipe indexes to their original target references."""
+        if evidence_result.evidence_plan is None:
+            return {}
+        return {
+            index: recipe.target_ref or recipe.goal
+            for index, recipe in enumerate(evidence_result.evidence_plan.recipes, start=1)
+        }
+
+    def _extract_recipe_index(self, step_id: str) -> int:
+        """Extract the one-based recipe index from a planned step id."""
+        match = re.match(r"recipe_(\d+)_", step_id)
+        if not match:
+            return 0
+        return int(match.group(1))
+
+    def _extract_series_name_from_target(self, target_ref: str) -> str:
+        """Extract a readable series/category name from a recipe target reference."""
+        quoted = re.search(r"'([^']+)'", target_ref)
+        if quoted:
+            return quoted.group(1).strip()
+        normalized = target_ref.strip()
+        if normalized:
+            return normalized
+        return "unknown_series"
+
+    def _extract_selected_hex(self, payload: Any) -> str:
+        """Extract and normalize selected_hex from a color tool payload."""
+        parsed = payload
+        if isinstance(parsed, str):
+            try:
+                parsed = json.loads(parsed)
+            except json.JSONDecodeError:
+                return ""
+        if not isinstance(parsed, dict):
+            return ""
+        selected_hex = str(parsed.get("selected_hex", "")).strip().upper()
+        if not selected_hex:
+            return ""
+        if not selected_hex.startswith("#"):
+            selected_hex = f"#{selected_hex}"
+        if not re.fullmatch(r"#[0-9A-F]{6}", selected_hex):
+            return ""
+        return selected_hex
+
+    def _build_verified_color_instruction(self, color_evidence: list[dict[str, str]]) -> str:
+        """Build deterministic color repair instruction from verified evidence."""
+        pairs = []
+        for item in color_evidence:
+            series = item.get("series", "unknown_series")
+            selected_hex = item.get("selected_hex", "")
+            pairs.append(f"{series} -> {selected_hex}")
+        evidence_text = "; ".join(pairs)
+        return (
+            "Update chart colors using verified color evidence: "
+            f"{evidence_text}. "
+            "Use these exact HEX values only. Keep all data values, series order, "
+            "category order, bar heights, axis settings, and layout unchanged unless "
+            "another repair target explicitly instructs otherwise."
+        )
+
+    def _update_color_diagnosis_with_verified_evidence(
+        self,
+        diagnosis: dict[str, Any],
+        color_instruction: str,
+        color_evidence: list[dict[str, str]],
+    ) -> None:
+        """Mirror deterministic color evidence into the normalized diagnosis block."""
+        dimensions = diagnosis.get("dimensions")
+        if not isinstance(dimensions, dict):
+            return
+        color_dimension = dimensions.get("color_consistency")
+        if not isinstance(color_dimension, dict):
+            return
+        color_dimension["suggestion"] = color_instruction
+        color_dimension["evidence"] = {
+            "verified_color_evidence": list(color_evidence),
+        }
+
+    def _save_code_repair_input(self, request: CodeRepairRequest) -> Path:
+        """Persist the exact request passed from VisualJudge to CodeRepair."""
+        artifact_path = resolve_pipeline_artifact_path(
+            request.generator_output.saved_code_path,
+            "code_repair_input",
+        )
+        save_json_artifact(
+            artifact_path,
+            {
+                "generator_output": request.generator_output,
+                "execution_result": request.execution_result,
+                "visual_judge_result": request.visual_judge_result,
+            },
+        )
+        log_kv(
+            self.logger,
+            "code_repair_input_saved",
+            artifact_path=str(artifact_path),
+        )
+        return artifact_path
 
     def _run_repaired_code(
         self,

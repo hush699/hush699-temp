@@ -166,29 +166,13 @@ def select_repair_targets(diagnosis, max_targets=2):
         entry = dimensions.get(key, DEFAULT_DIMENSION_ENTRY)
         status = _safe_status(entry.get("status"))
         severity = _safe_severity(entry.get("severity"))
-        consistency = _safe_consistency(entry.get("evidence_consistency"))
-        confidence = _safe_confidence(entry.get("confidence"))
-        visual_evidence = _safe_text(entry.get("visual_evidence"))
         if status == "fail" or severity > 0:
-            # Dual-lane gate:
-            # 1) Cross-validated lane: consistent evidence + medium/high confidence.
-            # 2) Visual-dominant lane: objective evidence insufficient but mismatch is severe and obvious.
-            eligible_cross = severity >= 2 and confidence >= 0.75 and consistency == "consistent"
-            eligible_visual = (
-                severity >= 3
-                and confidence >= 0.80
-                and consistency == "insufficient"
-                and visual_evidence != ""
-            )
-            eligible = eligible_cross or eligible_visual
-            if not eligible:
+            if severity <= 0:
                 continue
             failed_dimensions.append(
                 {
                     "dimension": key,
                     "severity": severity,
-                    "confidence": confidence,
-                    "evidence_consistency": consistency,
                     "instruction": _safe_text(entry.get("suggestion"))
                     or _safe_text(entry.get("reason"))
                     or f"Fix the {key.replace('_', ' ')} issue.",
@@ -286,21 +270,7 @@ def normalize_judge_output(raw_or_dict, max_targets=2, validate_decision=True):
 
                 dim_entry = normalized["dimensions"].get(dimension, DEFAULT_DIMENSION_ENTRY)
                 dim_severity = _safe_severity(dim_entry.get("severity"))
-                dim_confidence = _safe_confidence(dim_entry.get("confidence"))
-                dim_consistency = _safe_consistency(dim_entry.get("evidence_consistency"))
-                dim_visual_evidence = _safe_text(dim_entry.get("visual_evidence"))
-                dim_eligible_cross = (
-                    dim_severity >= 2
-                    and dim_confidence >= 0.75
-                    and dim_consistency == "consistent"
-                )
-                dim_eligible_visual = (
-                    dim_severity >= 3
-                    and dim_confidence >= 0.80
-                    and dim_consistency == "insufficient"
-                    and dim_visual_evidence != ""
-                )
-                if not (dim_eligible_cross or dim_eligible_visual):
+                if dim_severity <= 0:
                     continue
 
                 candidate.append(

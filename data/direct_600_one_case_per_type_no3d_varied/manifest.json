@@ -1,0 +1,212 @@
+﻿[
+    {
+        "type":  "area",
+        "case":  "area_11",
+        "number":  11,
+        "files":  [
+                      "area_11.png",
+                      "area_11.py",
+                      "area_11.pdf"
+                  ]
+    },
+    {
+        "type":  "bar",
+        "case":  "bar_41",
+        "number":  41,
+        "files":  [
+                      "bar_41.png",
+                      "bar_41.py",
+                      "bar_41.pdf"
+                  ]
+    },
+    {
+        "type":  "box",
+        "case":  "box_13",
+        "number":  13,
+        "files":  [
+                      "box_13.png",
+                      "box_13.py",
+                      "box_13.pdf"
+                  ]
+    },
+    {
+        "type":  "CB",
+        "case":  "CB_16",
+        "number":  16,
+        "files":  [
+                      "CB_16.png",
+                      "CB_16.py",
+                      "CB_16.pdf"
+                  ]
+    },
+    {
+        "type":  "contour",
+        "case":  "contour_11",
+        "number":  11,
+        "files":  [
+                      "contour_11.png",
+                      "contour_11.py",
+                      "contour_11.pdf"
+                  ]
+    },
+    {
+        "type":  "density",
+        "case":  "density_11",
+        "number":  11,
+        "files":  [
+                      "density_11.png",
+                      "density_11.py",
+                      "density_11.pdf"
+                  ]
+    },
+    {
+        "type":  "errorbar",
+        "case":  "errorbar_16",
+        "number":  16,
+        "files":  [
+                      "errorbar_16.png",
+                      "errorbar_16.py",
+                      "errorbar_16.pdf"
+                  ]
+    },
+    {
+        "type":  "errorpoint",
+        "case":  "errorpoint_11",
+        "number":  11,
+        "files":  [
+                      "errorpoint_11.png",
+                      "errorpoint_11.py",
+                      "errorpoint_11.pdf"
+                  ]
+    },
+    {
+        "type":  "graph",
+        "case":  "graph_11",
+        "number":  11,
+        "files":  [
+                      "graph_11.png",
+                      "graph_11.py",
+                      "graph_11.pdf"
+                  ]
+    },
+    {
+        "type":  "heatmap",
+        "case":  "heatmap_16",
+        "number":  16,
+        "files":  [
+                      "heatmap_16.png",
+                      "heatmap_16.py",
+                      "heatmap_16.pdf"
+                  ]
+    },
+    {
+        "type":  "hist",
+        "case":  "hist_11",
+        "number":  11,
+        "files":  [
+                      "hist_11.png",
+                      "hist_11.py",
+                      "hist_11.pdf"
+                  ]
+    },
+    {
+        "type":  "HR",
+        "case":  "HR_13",
+        "number":  13,
+        "files":  [
+                      "HR_13.png",
+                      "HR_13.py",
+                      "HR_13.pdf"
+                  ]
+    },
+    {
+        "type":  "line",
+        "case":  "line_36",
+        "number":  36,
+        "files":  [
+                      "line_36.png",
+                      "line_36.py",
+                      "line_36.pdf"
+                  ]
+    },
+    {
+        "type":  "multidiff",
+        "case":  "multidiff_13",
+        "number":  13,
+        "files":  [
+                      "multidiff_13.png",
+                      "multidiff_13.py",
+                      "multidiff_13.pdf"
+                  ]
+    },
+    {
+        "type":  "pie",
+        "case":  "pie_11",
+        "number":  11,
+        "files":  [
+                      "pie_11.png",
+                      "pie_11.py",
+                      "pie_11.pdf"
+                  ]
+    },
+    {
+        "type":  "PIP",
+        "case":  "PIP_11",
+        "number":  11,
+        "files":  [
+                      "PIP_11.png",
+                      "PIP_11.py",
+                      "PIP_11.pdf"
+                  ]
+    },
+    {
+        "type":  "quiver",
+        "case":  "quiver_11",
+        "number":  11,
+        "files":  [
+                      "quiver_11.png",
+                      "quiver_11.py",
+                      "quiver_11.pdf"
+                  ]
+    },
+    {
+        "type":  "radar",
+        "case":  "radar_11",
+        "number":  11,
+        "files":  [
+                      "radar_11.png",
+                      "radar_11.py",
+                      "radar_11.pdf"
+                  ]
+    },
+    {
+        "type":  "scatter",
+        "case":  "scatter_13",
+        "number":  13,
+        "files":  [
+                      "scatter_13.png",
+                      "scatter_13.py",
+                      "scatter_13.pdf"
+                  ]
+    },
+    {
+        "type":  "tree",
+        "case":  "tree_11",
+        "number":  11,
+        "files":  [
+                      "tree_11.png",
+                      "tree_11.py",
+                      "tree_11.pdf"
+                  ]
+    },
+    {
+        "type":  "violin",
+        "case":  "violin_11",
+        "number":  11,
+        "files":  [
+                      "violin_11.png",
+                      "violin_11.py",
+                      "violin_11.pdf"
+                  ]
+    }
+]

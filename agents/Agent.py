@@ -32,17 +32,7 @@ class Agent(ABC):
       os.environ["NO_PROXY"] = "*"
       os.environ["no_proxy"] = "*"
 
-    openai_compatible_models = {
-      "gpt-4o-2024-11-20",
-      "gpt-4o",
-      "qwen3.5-27b",
-      "qwen3.5-plus",
-      "qwen-vl-plus",
-      "qwen-vl-max",
-      "qwen2.5-vl-72b-instruct",
-    }
-
-    if model_name in openai_compatible_models or self.config.get("api_base") or self.config.get("api_key_env"):
+    if self._uses_openai_compatible_endpoint(model_name):
       dotenv.load_dotenv()
       api_key_env = self.config.get("api_key_env")
       api_base = self.config.get("api_base")
@@ -81,6 +71,11 @@ class Agent(ABC):
       return None
     
   def _openai_compatible_model_names(self):
+    """Return legacy model names known to work with OpenAI-compatible APIs.
+
+    The runtime no longer restricts OpenAI-compatible calls to this list. It is
+    kept for compatibility with older callers that may inspect known defaults.
+    """
     return {
       "gpt-4o-2024-11-20",
       "gpt-4o",
@@ -90,6 +85,15 @@ class Agent(ABC):
       "qwen-vl-max",
       "qwen2.5-vl-72b-instruct",
     }
+
+  def _uses_openai_compatible_endpoint(self, model_name):
+    """Decide whether a model should use the configured compatible API.
+
+    ChartCraft controls hosted model selection through environment variables,
+    so vendored agents should not hard-code an allowlist of remote model names.
+    Local special-case models can still opt out here.
+    """
+    return model_name != "llama3_2"
 
   def _resolve_temperature(self, override=None):
     if override is not None:
@@ -110,7 +114,7 @@ class Agent(ABC):
     
     model_name = self.model_name
     
-    if model_name in self._openai_compatible_model_names() or self.config.get("api_base") or self.config.get("api_key_env"):
+    if self._uses_openai_compatible_endpoint(model_name):
       model = self.model
       response = model.chat.completions.create(
           model=model_name,
@@ -152,7 +156,7 @@ class Agent(ABC):
       mime_type = self._guess_mime_type(image_path)
       model_name = self.model_name
       
-      if model_name in self._openai_compatible_model_names() or self.config.get("api_base") or self.config.get("api_key_env"):
+      if self._uses_openai_compatible_endpoint(model_name):
         model = self.model
         response = model.chat.completions.create(
             model=model_name,
@@ -200,7 +204,7 @@ class Agent(ABC):
       if not isinstance(image_paths, list) or len(image_paths) == 0:
           raise ValueError("image_paths must be a non-empty list")
 
-      if model_name in self._openai_compatible_model_names() or self.config.get("api_base") or self.config.get("api_key_env"):
+      if self._uses_openai_compatible_endpoint(model_name):
           content = [{"type": "text", "text": user_prompt}]
           for image_path in image_paths:
               with open(image_path, "rb") as image_file:

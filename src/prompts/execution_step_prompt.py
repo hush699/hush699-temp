@@ -158,6 +158,7 @@ class ExecutionStepPromptBuilder:
         if tool_name == "axis_tool":
             return [
                 "- Primary goal: estimate code-usable axis start/end values, not only visible ticks.",
+                '- tool_args MUST include axis ("x" or "y"), target_role ("range_estimation"), and probe_values (list[float]).',
                 "- Always prefer target_role='range_estimation' for axis-range tasks.",
                 "- Use the chart image as primary evidence to infer likely lower/upper bound behavior.",
                 "- probe_values should bracket both edges: include values below first visible tick and above last visible tick.",
@@ -169,7 +170,10 @@ class ExecutionStepPromptBuilder:
             return [
                 "- Use step.target_ref and step.purpose to infer the intended region, then return bbox_xyxy_norm as 4 normalized floats in [0,1].",
                 "- Treat tool_contract.goal_context.goal as the primary target semantics (for example: rightmost blue marker), not only generic marker/region text.",
-                "- Use tool_contract.segment_context.candidate_bboxes (box_norm + text) as evidence candidates.",
+                "- Use tool_contract.segment_context.candidate_bboxes as OCR text/number anchors only; they are not visual markers, bars, lines, points, pie segments, or chart symbols.",
+                "- For legend marker targets, candidate_bboxes usually identify the label text, not the marker itself.",
+                "- In standard legends, the marker is usually immediately LEFT of the matching label text bbox, with a similar vertical span.",
+                "- Do not return the label text bbox itself for a legend marker target; infer a small bbox just left of the label text bbox.",
                 "- Use tool_contract.segment_context.layout_hints for relative-location inference (plot area, rightmost x-label, legend region).",
                 "- Prefer candidates whose text semantics and relative layout best match the target intent.",
                 "- Use spatial reasoning across candidates (position, proximity, cluster pattern, scale) to pick the most likely region.",

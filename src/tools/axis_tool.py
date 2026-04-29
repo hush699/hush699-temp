@@ -246,6 +246,8 @@ class AxisTool:
         width, height = image.size
         left = min(item["pixel_box"]["left"] for item in tick_items)
         right = max(item["pixel_box"]["right"] for item in tick_items)
+        tick_top = min(item["pixel_box"]["top"] for item in tick_items)
+        tick_bottom = max(item["pixel_box"]["bottom"] for item in tick_items)
         margin = 20
         # Keep full vertical extent to avoid clipping probe lines above/below visible ticks.
         top = 0
@@ -258,11 +260,12 @@ class AxisTool:
                 int(bottom),
             )
         else:
+            # Keep full horizontal extent so x-axis range probes can extend beyond visible ticks.
             crop_box = (
-                int(max(0, left - margin)),
-                int(top),
-                int(min(width, right + margin)),
-                int(bottom),
+                0,
+                int(max(0, tick_top - 80)),
+                int(width),
+                int(min(height, tick_bottom + margin)),
             )
         return image.crop(crop_box), crop_box
 

@@ -60,3 +60,5 @@ class CodeGeneratorConfig:
     timeout_seconds: int = 60
     temperature: float = 0.0
     default_headers: dict[str, str] = field(default_factory=dict)
+    max_retries: int = 3
+    retry_backoff_seconds: float = 2.0

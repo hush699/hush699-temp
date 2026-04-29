@@ -9,6 +9,10 @@ from pathlib import Path
 from typing import Any
 
 from src.execution.logging_utils import get_logger, log_kv
+from src.execution.pipeline_artifact_io import (
+    resolve_pipeline_artifact_path,
+    save_json_artifact,
+)
 from src.schemas.core import VisualJudgeRequest, VisualJudgeResult
 
 
@@ -41,10 +45,11 @@ class VisualJudge:
 
     def run(self, request: VisualJudgeRequest) -> VisualJudgeResult:
         """Judge the current generated chart and return repair targets."""
+        objective_evidence_json = self._build_objective_evidence_json(request)
+        self._save_visual_judge_input(request, objective_evidence_json)
         if self.judge_agent is None:
             return self._fallback_result(request)
 
-        objective_evidence_json = self._build_objective_evidence_json(request)
         _, _, raw_response, normalized = self.judge_agent.act(
             request.generator_output.source_image_path,
             request.execution_result.rendered_image_path,
@@ -58,10 +63,14 @@ class VisualJudge:
         repair_targets = normalized.get("repair_targets", [])
         if not isinstance(repair_targets, list):
             repair_targets = []
+        if repair_targets:
+            verdict = "reject"
+            normalized["overall_decision"] = "reject"
+            normalized["decision_source"] = "repair_targets_override"
         result = VisualJudgeResult(
             verdict=verdict,
             reasoning=reasoning,
-            should_repair=verdict == "reject",
+            should_repair=bool(repair_targets) or verdict == "reject",
             diagnosis=normalized,
             repair_targets=repair_targets,
             raw_response=raw_response,
@@ -75,6 +84,32 @@ class VisualJudge:
             judge_mode="model",
         )
         return result
+
+    def _save_visual_judge_input(
+        self,
+        request: VisualJudgeRequest,
+        objective_evidence_json: dict[str, Any],
+    ) -> None:
+        """Persist the exact compact evidence package sent to VisualJudge."""
+        artifact_path = resolve_pipeline_artifact_path(
+            request.generator_output.saved_code_path,
+            "visual_judge_input",
+        )
+        save_json_artifact(
+            artifact_path,
+            {
+                "reference_image_path": request.generator_output.source_image_path,
+                "generated_image_path": request.execution_result.rendered_image_path,
+                "comparison_image_path": request.execution_result.comparison_image_path,
+                "triage": request.triage_result,
+                "objective_evidence_json": objective_evidence_json,
+            },
+        )
+        log_kv(
+            self.logger,
+            "visual_judge_input_saved",
+            artifact_path=str(artifact_path),
+        )
 
     def _load_default_judge_agent(self) -> Any:
         """Load vendored `agents.MMJudgeAgent` from the local repository."""

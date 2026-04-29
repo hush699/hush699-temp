@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -61,7 +62,58 @@ class VendoredAgentEnvResolutionTest(unittest.TestCase):
                 base_url="https://chartcraft.example/v1",
             )
 
+    def test_unlisted_remote_model_uses_chartcraft_openai_compatible_envs(self) -> None:
+        """Remote model names should be controlled by envs, not an allowlist."""
+        with patch.dict(
+            os.environ,
+            {
+                "CHARTCRAFT_MODEL_API_KEY": "chartcraft-key",
+                "CHARTCRAFT_MODEL_BASE_URL": "https://chartcraft.example/v1",
+            },
+            clear=True,
+        ):
+            with patch("openai.OpenAI") as mock_openai_class, patch("dotenv.load_dotenv"):
+                agent = _DummyAgent("DummyAgent", "gpt-5.4")
+            mock_openai_class.assert_called_once_with(
+                api_key="chartcraft-key",
+                base_url="https://chartcraft.example/v1",
+            )
+            self.assertTrue(agent._uses_openai_compatible_endpoint("gpt-5.4"))
+
+    def test_unlisted_remote_model_supports_multi_image_generation(self) -> None:
+        """Multi-image judge calls should not reject env-selected model names."""
+        with patch.dict(
+            os.environ,
+            {
+                "CHARTCRAFT_MODEL_API_KEY": "chartcraft-key",
+                "CHARTCRAFT_MODEL_BASE_URL": "https://chartcraft.example/v1",
+            },
+            clear=True,
+        ):
+            with patch("openai.OpenAI") as mock_openai_class, patch("dotenv.load_dotenv"):
+                mock_client = mock_openai_class.return_value
+                mock_choice = mock_client.chat.completions.create.return_value.choices[0]
+                mock_choice.message.content = "judge response"
+                agent = _DummyAgent("DummyAgent", "gpt-5.4")
+
+                test_dir = Path("output/test/vendored_agent_env_resolution")
+                test_dir.mkdir(parents=True, exist_ok=True)
+                image_a = test_dir / "image_a.png"
+                image_b = test_dir / "image_b.png"
+                image_a.write_bytes(b"fake-png-a")
+                image_b.write_bytes(b"fake-png-b")
+                result = agent.multi_image_v2t_generate(
+                    "compare",
+                    [str(image_a), str(image_b)],
+                )
+
+            self.assertEqual(result, "judge response")
+            mock_client.chat.completions.create.assert_called_once()
+            self.assertEqual(
+                mock_client.chat.completions.create.call_args.kwargs["model"],
+                "gpt-5.4",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
-

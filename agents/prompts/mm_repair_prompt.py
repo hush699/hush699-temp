@@ -18,6 +18,15 @@ Rules:
 - Treat dimension.evidence and repair_targets.instruction as the authoritative source of exact values/text/positions/colors when provided.
 - If evidence includes explicit numeric or textual facts, reflect those facts directly in code changes.
 - If evidence includes axis tick start/end/step, axis anchor, or canvas width/height/aspect ratio values, apply those values literally in axis limits/ticks/figure size settings.
+- Axis repair policy:
+  - Modify only the axis configuration when the repair target asks for axis changes; do not change data values, data group counts, series order, category order, or bar heights unless the diagnosis explicitly asks for data changes.
+  - Before changing any axis range, tick list, tick label list, or category list, inspect whether plotted data positions are already correctly bound to the intended data values/groups. Axis-range edits can severely break a chart if the original data positions are tied to tick/category coordinates.
+  - If the plotted data positions are already correct, preserve the existing `x`, `y`, category, and data arrays; implement the axis repair only with axis limits, tick locations, and tick labels.
+  - If the plotted data positions are wrong, fix only the minimal position mapping needed to align data with its intended visual coordinates, and do not change the underlying data values.
+  - Axis tick labels are sometimes independent from the data groups or plotted positions. Do not assume that four visible axis tick labels means there must be four data groups.
+  - When the required axis range/ticks differ from the data group positions, decouple them: keep the plotted data positions that encode the data, and separately set axis limits and tick locations/labels.
+  - For Matplotlib, ensure tick locations and tick labels have matching lengths. Prefer patterns like `ax.set_xlim(start, end); ax.set_xticks([...])` or `ax.set_yticks([...])` over changing the data array just to create tick labels.
+  - Never create a mismatch such as three tick locations with four tick labels.
 - Do-no-harm policy:
   - Modify only parameters directly tied to selected repair_targets.
   - Preserve all dimensions that are marked pass.
